@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Story & Lore — Untitled Loop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=Frank+Ruhl+Libre:wght@500;600;700&family=Noto+Serif+Hebrew:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ece3d0;
+    --bg-stripe: #e2d6bc;
+    --ink: #2a1e17;
+    --ink-soft: #55452f;
+    --blood: #6b1e1e;
+    --blood-dim: #8a3a3a;
+    --gold: #a9834a;
+    --dark: #15100c;
+    --dark-text: #e7ddc9;
+    --rule: rgba(107, 30, 30, 0.35);
+    --max: 680px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse at top, rgba(107,30,30,0.05), transparent 60%);
+    color: var(--ink);
+    font-family: 'Spectral', Georgia, serif;
+    font-size: 17px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    text-align: center;
+    padding: 96px 24px 64px;
+  }
+  .seal {
+    width: 84px;
+    height: 84px;
+    margin: 0 auto 28px;
+    color: var(--blood);
+    opacity: 0;
+    animation: sealIn 1.4s ease-out 0.2s forwards;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .seal { animation: none; opacity: 1; }
+  }
+  @keyframes sealIn {
+    from { opacity: 0; transform: rotate(-18deg) scale(0.85); }
+    to   { opacity: 1; transform: rotate(0deg) scale(1); }
+  }
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    font-size: 46px;
+    letter-spacing: 0.01em;
+    margin: 0 0 10px;
+    color: var(--ink);
+  }
+  .tagline {
+    font-style: italic;
+    color: var(--ink-soft);
+    font-size: 17px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .tagline .refs { color: var(--blood); font-style: normal; }
+
+  /* ---------- Section dividers ---------- */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 64px 0 20px;
+  }
+  .divider svg {
+    width: 22px; height: 22px;
+    color: var(--blood);
+    flex: none;
+  }
+  .divider .line {
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+  h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    font-size: 28px;
+    margin: 0 0 22px;
+    color: var(--ink);
+  }
+  h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    font-size: 20px;
+    color: var(--blood);
+    margin: 28px 0 8px;
+  }
+  p { margin: 0 0 14px; color: var(--ink); }
+  ul, ol { margin: 0 0 16px; padding-left: 22px; }
+  li { margin-bottom: 9px; }
+  strong { color: var(--blood); font-weight: 600; }
+  em { color: var(--ink-soft); }
+  .note { color: var(--ink-soft); font-size: 14px; font-style: italic; }
+
+  /* ---------- Timeline (Prologue + Parts) ---------- */
+  .beat { position: relative; padding: 4px 0 4px 54px; margin-bottom: 34px; }
+  .beat::before {
+    content: attr(data-n);
+    position: absolute;
+    left: 0; top: 2px;
+    width: 38px; height: 38px;
+    border: 1px solid var(--blood-dim);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    color: var(--blood);
+    background: var(--bg-stripe);
+  }
+  .beat h3 { margin-top: 0; }
+
+  /* ---------- Truth box ---------- */
+  .truth {
+    background: var(--dark);
+    color: var(--dark-text);
+    border: 1px solid #3a2f22;
+    border-radius: 2px;
+    padding: 30px 30px 6px;
+    margin: 20px 0 40px;
+  }
+  .truth .divider svg { color: var(--gold); }
+  .truth .divider .line { background: rgba(169,131,74,0.3); }
+  .truth h2 { color: var(--dark-text); }
+  .truth p { color: var(--dark-text); }
+  .truth strong { color: var(--gold); }
+  .truth .note { color: #a99a7d; }
+
+  /* ---------- Table ---------- */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 24px;
+    font-size: 14.5px;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  th {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--bg);
+    background: var(--blood);
+  }
+  tr:nth-child(even) td { background: var(--bg-stripe); }
+
+  /* ---------- Pending / open questions ---------- */
+  .pending {
+    border: 1px dashed var(--gold);
+    background: rgba(169,131,74,0.08);
+    padding: 20px 24px;
+    margin: 20px 0 60px;
+  }
+  .pending h2 { margin-bottom: 12px; }
+  .pending li { color: var(--ink-soft); }
+
+  footer {
+    text-align: center;
+    padding: 40px 24px 80px;
+    color: var(--ink-soft);
+    font-size: 13px;
+    font-style: italic;
+  }
+
+  @media (max-width: 480px) {
+    h1 { font-size: 36px; }
+    .hero { padding: 64px 20px 48px; }
+    .beat { padding-left: 46px; }
+    .beat::before { width: 32px; height: 32px; font-size: 13px; }
+  }
+
+  /* ---------- Language toggle ---------- */
+  .langbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 0;
+    background: rgba(236,227,208,0.94);
+    border-bottom: 1px solid var(--rule);
+    z-index: 100;
+    font-family: 'Spectral', serif;
+  }
+  .lang-btn {
+    background: none;
+    border: 1px solid transparent;
+    cursor: pointer;
+    padding: 4px 14px;
+    border-radius: 20px;
+    color: var(--ink-soft);
+    font-family: inherit;
+    font-size: 13px;
+    letter-spacing: 0.03em;
+    transition: color 0.15s, border-color 0.15s, background 0.15s;
+  }
+  .lang-btn:hover { color: var(--blood); }
+  .lang-btn.active {
+    color: var(--blood);
+    border-color: var(--blood-dim);
+    background: rgba(107,30,30,0.07);
+  }
+  .langsep { color: var(--rule); font-size: 12px; }
+  body { padding-top: 42px; }
+
+  /* ---------- Hebrew content block ---------- */
+  #content-he { font-family: 'Noto Serif Hebrew', serif; }
+  #content-he h1, #content-he h2, #content-he h3 { font-family: 'Frank Ruhl Libre', serif; }
+  #content-he .beat {
+    position: relative;
+    padding: 4px 54px 4px 0;
+    margin-bottom: 34px;
+  }
+  #content-he .beat::before {
+    content: attr(data-n);
+    position: absolute;
+    right: 0; left: auto; top: 2px;
+    width: 38px; height: 38px;
+    border: 1px solid var(--blood-dim);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Frank Ruhl Libre', serif;
+    font-size: 15px;
+    color: var(--blood);
+    background: var(--bg-stripe);
+  }
+  #content-he table th, #content-he table td { text-align: right; }
+  @media (max-width: 480px) {
+    #content-he .beat { padding-right: 46px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="langbar" dir="ltr">
+  <button id="btn-en" class="lang-btn active" onclick="setLang('en')">EN</button>
+  <span class="langsep">/</span>
+  <button id="btn-he" class="lang-btn" onclick="setLang('he')">עברית</button>
+</div>
+
+<div id="content-en" lang="en" dir="ltr">
+<header class="hero">
+  <svg class="seal" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1">
+    <circle cx="50" cy="50" r="46"/>
+    <circle cx="50" cy="50" r="34"/>
+    <g>
+      <line x1="50" y1="4" x2="50" y2="14"/>
+      <line x1="50" y1="86" x2="50" y2="96"/>
+      <line x1="4" y1="50" x2="14" y2="50"/>
+      <line x1="86" y1="50" x2="96" y2="50"/>
+      <line x1="17" y1="17" x2="24" y2="24"/>
+      <line x1="76" y1="76" x2="83" y2="83"/>
+      <line x1="17" y1="83" x2="24" y2="76"/>
+      <line x1="76" y1="24" x2="83" y2="17"/>
+    </g>
+    <rect x="46" y="8" width="8" height="8" transform="rotate(45 50 12)"/>
+    <rect x="46" y="84" width="8" height="8" transform="rotate(45 50 88)"/>
+    <rect x="8" y="46" width="8" height="8" transform="rotate(45 12 50)"/>
+    <rect x="84" y="46" width="8" height="8" transform="rotate(45 88 50)"/>
+  </svg>
+  <h1>Story &amp; Lore</h1>
+  <p class="tagline">A mystery/indie horror game, told in a loop.<br><span class="refs">Inspired by Inscryption &amp; Fran Bow.</span></p>
+</header>
+
+<div class="wrap">
+
+  <div class="divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><div class="line"></div></div>
+  <h2>Vibe &amp; Inspiration</h2>
+  <ul>
+    <li>Genre: narrative adventure, indie, mystery/creepy.</li>
+    <li>Art style and gameplay genre shift from chapter to chapter; unpredictable story; fourth-wall breaks.</li>
+    <li>Structure: Prologue + 6 parts. Part 2 is itself a "game within the game," with 7 sub-chapters — the floors of Hell.</li>
+  </ul>
+
+  <div class="divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><div class="line"></div></div>
+  <h2>World Rules</h2>
+  <ol>
+    <li><strong>Never take objects, food, or drink from anyone in Hell.</strong> Whoever does gets stuck there forever. The protagonist breaks this rule right at the start, taking his bag back from the ferryman — before he's even told the rule exists.</li>
+    <li><strong>Time flows differently in Hell</strong> — faster than in the real world.</li>
+    <li><strong>You can't die of hunger there</strong>, but hunger becomes unbearable. Not a survival mechanic — a psychological one: as hunger rises, the protagonist's stress threshold drops. He reacts more sharply, more anxiously, to people and to his surroundings.</li>
+    <li><strong>The mirror is a memory anchor.</strong> Whoever holds it remembers the previous loop.</li>
+    <li><strong>Most souls in Hell are not looping at all.</strong> Only the protagonist, and a handful of other "chosen" souls, loop.</li>
+    <li><strong>The Travelers</strong> — the name for looping souls. Unlike ordinary souls, confined to one floor, Travelers move freely between floors. This is who the resistance in Part 4 is recruited from.</li>
+    <li><strong>The pit behind the cabin holds only the protagonist's own corpses</strong> — not other Travelers'. Entirely personal.</li>
+    <li><strong>Hell is real Hell, not a metaphorical limbo.</strong> Purgatory is a separate place. Travelers are pulled from it into the Fingers' loop-game — an internal intervention between the Fingers, not a sanctioned process "from above."</li>
+  </ol>
+
+  <div class="divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><div class="line"></div></div>
+  <h2>Main Characters</h2>
+  <ul>
+    <li><strong>The Protagonist</strong> (unnamed) — stuck in the loop; eventually revealed to be both "the old man" and "the man with the eyepatch," different loop-versions of himself.</li>
+    <li><strong>The Girlfriend</strong> (faceless) — murdered; the emotional core of most of the game. (Full truth below.)</li>
+    <li><strong>The Guide — "Mr. Sunday,"</strong> real name <strong>Corvin</strong> — a robed, hooded figure, revealed to be the Seventh Finger. He is, in fact, the girlfriend's own unborn son — she was murdered while pregnant, before she'd even had the chance to tell the protagonist. Satan claimed him as the seventh Finger, which is why he isn't blood-related to the other six. "Mr. Sunday" sounds cheerful and harmless — it's later revealed the murder happened on a Sunday, which is why he chose the name. Appearance: a skeleton with "serious," sophisticated features — a suit and an oversized head/hat — clever, creepy, and threatening, yet almost childish in the same breath.</li>
+    <li><strong>The Six Fingers</strong> — Satan's "children." Most aren't biological: souls promoted to "Finger" rank for extreme loyalty or cruelty. This makes the Guide the true outlier — the only one who's actually someone's blood.</li>
+    <li><strong>Satan</strong> — father of them all, at the bottom, on the seventh floor.</li>
+    <li><strong>The old man in the cabin</strong> — a future loop-version of the protagonist.</li>
+    <li><strong>The man with the eyepatch</strong> — another version of the protagonist, the one who hands the mirror to his younger self.</li>
+    <li><strong>The nurse</strong> in the hospital.</li>
+  </ul>
+
+  <div class="divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><div class="line"></div></div>
+  <h2>The Land of the Dead — Structure &amp; History</h2>
+  <h3>Structure</h3>
+  <p><strong>Inferno</strong> — real, not metaphorical. 7 floors, each ruled by a Finger, Satan at the bottom.<br>
+  <strong>Purgatorio</strong> — entirely separate from Hell; where the Fingers pull Traveler souls from.<br>
+  <strong>Paradiso</strong> — visible from the highest floor as a distant, unreachable landscape. Pink whales and floating creatures drift in its sky, so it feels alive.</p>
+  <h3>The Origin of Satan and Hell</h3>
+  <p>Satan was once a legitimate figure in the machinery of the afterlife — a gatekeeper in Purgatory, responsible for sorting souls. He discovered that souls carrying unusual grief, trauma, or love "resonate" more strongly, and can be skimmed off the proper process. He built a parallel kingdom from stolen Purgatorial "tissue" — the ground, the stone, even the light are forcibly borrowed from somewhere else, which is why everything there feels slightly <em>wrong</em>, like a bad copy of the original.</p>
+  <p class="note">Reveal pacing: at first everything feels "normal." Over time — and sharply once the second loop begins — things start looking wrong: subtle environmental distortion, colors and textures that don't quite fit, as if the world itself is cracked.</p>
+  <h3>Why exactly 7 floors</h3>
+  <p>Seven is the number of sons Satan intended to have — an empty seventh floor waited even before the Guide was ever born. Satan expected the murder, and may have nudged the protagonist toward it. <span class="note">Revealed only in the very final, true ending.</span></p>
+
+  <div class="divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><div class="line"></div></div>
+  <h2>Full Plot Structure</h2>
+
+  <div class="beat" data-n="P">
+    <h3>Prologue</h3>
+    <p>Boards a flight, sits, closes his eyes → a flashback of his girlfriend, faceless.</p>
+  </div>
+
+  <div class="beat" data-n="1">
+    <h3>The Island <span class="note">(POV + art style à la Firewatch)</span></h3>
+    <p>Opens his eyes; a robed man ferries him across at night. "Sir, you forgot your bag" → he takes it (breaking the first rule, before he's even told it exists). A fork in the path — right to a cabin, left unmarked. In the cabin: a thin old man, a scarred face, one eye, a warding circle of talismans outside. He only says "No, that's not right," "I don't believe it." Takes a night lamp; finds a bottomless floor-hatch and closes it, unopened. Second path leads to a heavenly castle marked "Heaven." The Guide reappears, reminds him of his goal — find and bring back his girlfriend — and offers to accompany him.</p>
+  </div>
+
+  <div class="beat" data-n="2">
+    <h3>"Heaven" <span class="note">(actually Hell — after Dante's Inferno)</span></h3>
+    <p>7 floors, each ruled by a different Finger, each with its own gameplay and art style, and its own creepy sub-story. <strong>Floor 3:</strong> falls into a pit without the Guide; a mysterious robed man with an eyepatch gives him a mirror, tells him he'll know what to do with it "when the time comes." He hides this from the Guide. <strong>Floor 7:</strong> the Guide is revealed as the Seventh Finger. Satan admires the journey undertaken for the girlfriend, reveals it was all a scheme by the seventh son to prove himself, and sends him back. Wakes up in a hospital, back to 3D POV.</p>
+  </div>
+
+  <div class="beat" data-n="3">
+    <h3>Waking Up and the Discovery</h3>
+    <p>The nurse thinks he's lost it when he tries to tell her about the journey. On the TV: the plane he was meant to board crashes. A call from his girlfriend — lucky he missed his flight, she says. He swears he did board it, asks how he ended up in the hospital — a car accident, she says. He's suspicious, but lets it go. Walks home, head aching, calls for her — no answer. Finds her murdered in the bedroom (the Prologue's flashback "closes"). A PTSD attack; he scratches at his own face and eyes.</p>
+    <p>Hears laughter — Mr. Sunday, reminding him he took the bag at the start, and that you never take anything in Hell. Reveals he's still in Hell, in a limbo loop, about to relive it all.</p>
+    <p><strong>Mr. Sunday says "see you next time" — but this time he isn't looking at the character.</strong> A tight close-up on his eyes, staring straight through the screen at the player. A fourth-wall break.<br>
+    <strong>The screen goes dark, the eyes close — and this literally exits the game to a corrupted Main Menu.</strong></p>
+  </div>
+
+  <div class="beat" data-n="4">
+    <h3>The Second Loop: The Rebellion</h3>
+    <p>Opens on clicking <strong>New Game</strong> on the corrupted menu — the plane scene again, eyes closing, the boat — and this time the bag holds the mirror, faintly glitching. Looking at it brings the memories back; he decides to fight the loop. Enters through a side door into the pit, recruits a resistance from Travelers he met in the first loop. Moves between floors through the pit's 7 doors, gathering abilities from each Finger. The Guide is nowhere to be seen this time. On floor 7, he loses to Satan — the Guide saves him on a flying whale, reveals he's looping too, that their loops are entangled, and that he's being punished for trying to kill his siblings and his father. He frees the protagonist, but Satan drags him back inside.</p>
+  </div>
+
+  <div class="beat" data-n="5">
+    <h3>Back to the Cabin</h3>
+    <p>Runs to the old man's cabin — he's already dead. Throws him into the pit. Sits where the old man sat, closes his eyes, tells himself he stopped the loop, that if he stays, they won't take him back.</p>
+  </div>
+
+  <div class="beat" data-n="6">
+    <h3>The Final Twist</h3>
+    <p>Opens his eyes, looks at his hands — aged, wrinkled from all the time that's passed. Footsteps — someone who looks like him walks in, asks what this place is. He answers: "No, that's not right," "I don't believe it" — the old man's exact words from Part 1. He was the old man all along, and he's still in the loop. The man leaves; a panic attack, a heart attack, dead on the spot. Five minutes later, another version of himself throws his body into the pit — which is full of nothing but his own old bodies. He was only ever a small cog.</p>
+  </div>
+
+  <div class="truth">
+    <div class="divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><div class="line"></div></div>
+    <h2>The Real Truth <span class="note">(revealed only in the very final ending)</span></h2>
+    <p>The protagonist murdered his girlfriend himself <span class="note">(reason still open — see Open Questions)</span>. She was pregnant at the time — a pregnancy she hadn't yet told him about; this is the true origin of the Guide's soul. He suffered a psychotic break and repressed the act entirely, sincerely believing she was alive, waiting at her parents' house in another state. He boarded a flight to reach her — the Prologue's flight — and it crashed. He died.</p>
+    <p><strong>Everything from that flight onward — including the entire "return to reality" in Part 3 — takes place after his death.</strong> It was never really going home; it's another layer inside Hell. The phone call ("lucky you missed your flight," "a car accident") is a quiet inconsistency, a clue for attentive players.</p>
+    <p>His own understanding of his goal, from the start: to find her soul and bring <em>both</em> of them back to life. The real motive beneath the love: guilt and self-compensation, revealed only at the very end, with misleading hints throughout. The whole journey with his unborn son doubles as a grief journey — denial, anger, bargaining — and he only truly understands what he did at the very end.</p>
+  </div>
+
+  <div class="divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><div class="line"></div></div>
+  <h2>Timing of the Murder Reveal</h2>
+  <p>Two approaches, combined: plant subtle hints throughout via the <strong>mirror-that-doesn't-reflect-correctly</strong> motif — then deliver the confirmation as its own beat, separate from "I am the old man": a further climax, shortly after, when the mirror finally shows the correct reflection — his, at the exact moment of the murder. Each reveal gets its own standalone moment.</p>
+
+  <div class="divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><div class="line"></div></div>
+  <h2>Psychology / Mindfuck</h2>
+  <ul>
+    <li><strong>A memory that changes with every loop</strong> — the girlfriend flashback recurs, growing gradually more distorted, strange, and horrifying: illogical details, accumulating grotesque elements, the room itself shifting. His mind isn't editing the memory — it's cracking under repression.</li>
+    <li><strong>The illusion of choice</strong> — dialogues and puzzles that offer options which all lead to the same outcome, until one moment where the choice actually matters.</li>
+    <li><strong>Hunger as a stress-threshold modifier</strong> — a felt effect on how he reacts, not a meter to manage.</li>
+    <li><strong>A mirror that doesn't reflect correctly</strong> — a different version of him appears at random, older or younger or wrong-expressioned, vanishing the moment he looks straight at it.</li>
+    <li><strong>Environmental gaslighting</strong> — NPCs insist "you already told me this" when the player is certain it's the first time.</li>
+  </ul>
+
+  <div class="divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><div class="line"></div></div>
+  <h2>Hidden Background Threads</h2>
+  <p class="note">Planted without suspicion, closed off later.</p>
+  <ul>
+    <li>A fixed detail that recurs in every scene — later tied to the exact moment of the murder.</li>
+    <li>A photograph of the girlfriend, subtly more burned or torn at the edges with every loop.</li>
+    <li>The man with the eyepatch, following from a distance the whole game.</li>
+    <li>A locked door in the cabin, opening only at the very end.</li>
+    <li>A tune that "feels familiar for no reason," heard in different arrangements on several floors — later revealed as a song she used to hum.</li>
+    <li>The dog, reacting to things no one else notices — the only one who truly remembers between loops.</li>
+    <li>A recurring number, always tied to the seventh floor.</li>
+  </ul>
+
+  <div class="divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><div class="line"></div></div>
+  <h2>Companions on the Journey</h2>
+  <ul>
+    <li><strong>The half-skull dog</strong> — perhaps a real dog that belonged to them both, now dead, stuck half-here half-there. Doesn't speak; leads down illogical paths that always turn out right, because he remembers.</li>
+    <li><strong>A Collected Soul</strong> — joined in a previous loop, doesn't remember why it's there, speaks of itself in the third person.</li>
+    <li><strong>A girl skipping rope at the edges</strong> — only ever at the edge of the frame.</li>
+    <li><strong>The shadow walking backward</strong> — always the wrong direction, never explains itself.</li>
+  </ul>
+
+  <div class="divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><div class="line"></div></div>
+  <h2>Floor Style Concepts <span class="note">(early draft)</span></h2>
+  <table>
+    <tr><th>Floor</th><th>Sin</th><th>Finger</th><th>Genre</th></tr>
+    <tr><td>1</td><td>Gluttony</td><td>A heavy, hosting Finger</td><td>Cozy cooking-sim that turns cannibalistic</td></tr>
+    <tr><td>2</td><td>Greed</td><td>A merchant Finger</td><td>Deckbuilder — trading memories instead of cards</td></tr>
+    <tr><td>3</td><td>Lust</td><td>A seductive Finger</td><td>Dating-sim that unravels into horror</td></tr>
+    <tr><td>4</td><td>Wrath</td><td>A warrior Finger</td><td>Crude 2D beat-'em-up</td></tr>
+    <tr><td>5</td><td>Sloth</td><td>A dormant Finger</td><td>Slow, wordless, surreal puzzle-platformer</td></tr>
+    <tr><td>6</td><td>Violence</td><td>A hunter Finger</td><td>Survival-horror with a chase</td></tr>
+    <tr><td>7</td><td>Deceit</td><td>The Guide (Seventh Finger)</td><td>Text-adventure with an unreliable narrator</td></tr>
+  </table>
+  <p class="note">Satan's floor blends moments from all six styles, so the player recognizes home from every floor.</p>
+
+  <div class="divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><div class="line"></div></div>
+  <h2>Directing the Murder Discovery</h2>
+  <ul>
+    <li>A false sense of safety — a long stretch of domestic calm, exactly like a normal reward beat after a victory.</li>
+    <li>Unreliability through the UI — the hospital and home shown in a clean, calm frame that implies "this is real," making the break worse.</li>
+    <li>No warning music — silence, or homey music that gets cut off.</li>
+    <li>A gap between control and perception — the character keeps moving and talking normally for a few seconds after the eyes have already seen the body.</li>
+  </ul>
+
+  <div class="divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><div class="line"></div></div>
+  <h2>Fourth-Wall Breaks</h2>
+  <ul>
+    <li>Achievements that speak to the player directly — "You've been here before, haven't you?"</li>
+    <li>Fake save files, dated months or years before the player ever started — opening one glitches straight back to the title screen.</li>
+    <li>The game references the system clock or time of day in dialogue.</li>
+    <li>At a climactic moment, the Guide addresses the player, not the character.</li>
+    <li>A fake crash screen that's actually part of the story.</li>
+  </ul>
+
+  <div class="divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><div class="line"></div></div>
+  <h2>Main Menu — End of the First Loop</h2>
+  <p>After Mr. Sunday's laugh and "see you next time," the screen darkens, eyes close, and we're back at the Main Menu.</p>
+  <ul>
+    <li><strong>Continue</strong> — old and crumbling, as if never once clicked.</li>
+    <li><strong>Quit</strong> — physically falls off the screen when clicked, with a small, inhuman thud.</li>
+    <li><strong>Options</strong> — difficulty: "Eternal." Subtitles: "They can't hear you either." Volume: "Muffled (Recommended)." Language: gibberish symbols. Brightness: "Blind Man's View." Autosave: "i want to die i want to die i want to die." Field of View: "Frog Eyes." Player name: a name the player never entered.</li>
+  </ul>
+  <p>Gently nudges toward <strong>New Game</strong> — which doesn't start a new game. It starts the second loop.</p>
+  <p class="note">No visible loop counter.</p>
+
+  <div class="pending">
+    <div class="divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><div class="line"></div></div>
+    <h2>Open Questions</h2>
+    <ul>
+      <li>The reason for the murder — still open. Needs to be heavy and dark (infidelity has been floated, not settled).</li>
+      <li>Death trigger vs. reset trigger — does every death restart the loop, or is there a difference between an ordinary death and a limbo reset?</li>
+    </ul>
+  </div>
+
+</div>
+
+<footer>a game about a man who keeps opening his eyes</footer>
+
+</div><!-- /content-en -->
+
+<div id="content-he" lang="he" dir="rtl" style="display:none">
+<header class="hero">
+  <svg class="seal" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1">
+    <circle cx="50" cy="50" r="46"/>
+    <circle cx="50" cy="50" r="34"/>
+    <g>
+      <line x1="50" y1="4" x2="50" y2="14"/>
+      <line x1="50" y1="86" x2="50" y2="96"/>
+      <line x1="4" y1="50" x2="14" y2="50"/>
+      <line x1="86" y1="50" x2="96" y2="50"/>
+      <line x1="17" y1="17" x2="24" y2="24"/>
+      <line x1="76" y1="76" x2="83" y2="83"/>
+      <line x1="17" y1="83" x2="24" y2="76"/>
+      <line x1="76" y1="24" x2="83" y2="17"/>
+    </g>
+    <rect x="46" y="8" width="8" height="8" transform="rotate(45 50 12)"/>
+    <rect x="46" y="84" width="8" height="8" transform="rotate(45 50 88)"/>
+    <rect x="8" y="46" width="8" height="8" transform="rotate(45 12 50)"/>
+    <rect x="84" y="46" width="8" height="8" transform="rotate(45 88 50)"/>
+  </svg>
+  <h1>מסמך עלילה ולור</h1>
+  <p class="tagline">משחק מסתורין/אינדי, מסופר בלופ.<br><span class="refs">בהשראת Inscryption ו-Fran Bow.</span></p>
+</header>
+
+<div class="wrap">
+
+  <div class="divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><div class="line"></div></div>
+  <h2>וייב וכיווני השראה</h2>
+  <ul>
+    <li>ז'אנר: הרפתקה סיפורית, אינדי, מסתורין/קריפי.</li>
+    <li>סגנון משחק וגרפיקה שמשתנים מפרק לפרק; עלילה לא צפויה; שבירות קיר רביעי.</li>
+    <li>מבנה: פרולוג + 6 חלקים. חלק 2 הוא בעצמו "משחק בתוך משחק" עם 7 תתי-פרקים — קומות הגיהנום.</li>
+  </ul>
+
+  <div class="divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><div class="line"></div></div>
+  <h2>חוקי עולם קבועים</h2>
+  <ol>
+    <li><strong>אסור לקחת חפצים/אוכל/שתייה מאף אחד בגיהנום.</strong> מי שעושה זאת נתקע שם לנצח. הגיבור שובר את זה כבר בהתחלה כשהוא לוקח את התיק מהמלווה על הסירה — עוד לפני ששומע את הכלל.</li>
+    <li><strong>הזמן זורם אחרת בגיהנום</strong> — מהר יותר מהעולם האמיתי.</li>
+    <li><strong>אי אפשר למות מרעב</strong>, אבל הרעב הופך בלתי-נסבל. לא מכניקת הישרדות — אפקט פסיכולוגי: ככל שהרעב גובר, סף הסטרס של הגיבור יורד, והוא מגיב בחדות רבה יותר לאנשים ולסביבה.</li>
+    <li><strong>המראה = עוגן זיכרון.</strong> מי שמחזיק בה זוכר את הלופ הקודם.</li>
+    <li><strong>רוב הנשמות בגיהנום אינן בלופ בכלל.</strong> רק הגיבור וכמה "נבחרים" נוספים חווים לופ חוזר.</li>
+    <li><strong>ה-Travelers</strong> — כינוי לנשמות בלופ. יכולות לנוע בחופשיות בין הקומות, בניגוד לנשמות רגילות שכלואות בקומה שלהן. מהן הגיבור מגייס את המחתרת בחלק 4.</li>
+    <li><strong>הבור בבקתה מלא אך ורק בגופות של הגיבור עצמו</strong> — לא של travelers אחרים. נשאר אישי לחלוטין.</li>
+    <li><strong>הגיהנום הוא גיהנום אמיתי, לא לימבו מטאפורי.</strong> Purgatory הוא מקום נפרד לחלוטין; ה-Travelers נשלפים ממנו אל תוך לופ-המשחק שבנו האצבעות — כסוג של תחרות פנימית ביניהן, לא בסנקציה רשמית "מלמעלה".</li>
+  </ol>
+
+  <div class="divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><div class="line"></div></div>
+  <h2>דמויות מרכזיות</h2>
+  <ul>
+    <li><strong>הגיבור</strong> (ללא שם) — תקוע בלופ; מתגלה שהוא גם "האיש הזקן" וגם "האיש עם הרטייה", בגרסאות שונות של עצמו.</li>
+    <li><strong>בת הזוג</strong> (ללא פנים) — נרצחה; המניע הרגשי המרכזי לאורך רוב המשחק. (האמת המלאה — בסעיף "האמת האמיתית" בהמשך.)</li>
+    <li><strong>ה-Guide — "מר סאנדיי" (Mr. Sunday)</strong>, שמו ה"רגיל" קורווין (Corvin) — בעל חלוק, מתגלה כ-Seventh Finger. הוא בעצם הבן שלא נולד <strong>של בת הזוג עצמה</strong> — היא נרצחה כשהייתה בהריון, עוד לפני שהספיקה לספר לגיבור על כך. השטן "אימץ"/תבע אותו כאצבע שביעית, ולכן הוא לא-דם ביחס לשש האצבעות האחרות. הכינוי "מר סאנדיי" נשמע שמח ותמים-לכאורה, אך מתגלה שהרצח קרה ביום ראשון — ולכן בחר לקרוא לעצמו כך. מראה: שלד עם מאפיינים "רציניים" — חליפה וכובע-ראש גדול — מתוחכם, קריפי ומאיים, אך שטותי וילדותי כמעט באותה נשימה.</li>
+    <li><strong>שש האצבעות (Six Fingers)</strong> — "ילדי" השטן. רובן אינן ביולוגיות: נשמות שהוכיחו נאמנות/אכזריות קיצונית וקודמו לדרגת "אצבע". זה הופך את ה-Guide ליוצא-דופן אמיתי: היחיד שהוא "דם" של מישהו, לא רק מאומץ בתפקיד.</li>
+    <li><strong>השטן</strong> — אבי כולם, בתחתית/בקומה השביעית.</li>
+    <li><strong>האיש הזקן בבקתה</strong> — גרסה עתידית-בלופ של הגיבור.</li>
+    <li><strong>האיש עם הרטייה</strong> — גרסה נוספת של הגיבור, מעביר את המראה לגרסה הצעירה שלו.</li>
+    <li><strong>האחות</strong> בבית החולים.</li>
+  </ul>
+
+  <div class="divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><div class="line"></div></div>
+  <h2>עולם המתים — מבנה והיסטוריה</h2>
+  <h3>מבנה</h3>
+  <p><strong>Inferno</strong> — אמיתי, לא מטאפורי. 7 קומות, כל קומה בשליטת אצבע, השטן בתחתית.<br>
+  <strong>Purgatorio</strong> — נפרד לחלוטין מהגיהנום; משם האצבעות שולפות נשמות-טרוולרים.<br>
+  <strong>Paradiso</strong> — נראה מהקומה הגבוהה ביותר כנוף רחוק ובלתי-מושג. לוויתנים ורודים ויצורים מרחפים בשמיים שם, כדי שהמקום ירגיש חי.</p>
+  <h3>מקור השטן והגיהנום</h3>
+  <p>השטן היה פעם בעל תפקיד רשמי במערכת המתים — סוג של "שומר סף" ב-Purgatory, אחראי על מיון נשמות. גילה שנשמות עם עוצמת-אבל/טראומה/אהבה חריגה "מהדהדות" חזק יותר וניתן לגזול אותן מהתהליך. בנה ממלכה מקבילה מ"רקמה" גנובה של Purgatory עצמו — האדמה, האבנים, אפילו האור — הכול "שאול" בכוח, ולכן הכול קצת <em>לא נכון</em>, כמו עותק גרוע של המקור.</p>
+  <p class="note">קצב החשיפה: בהתחלה הכול מרגיש "רגיל". עם הזמן — ובאופן בולט עם הכניסה ללופ השני — דברים מתחילים להיראות "לא נכון": עיוותים עדינים בסביבה, טקסטורות וצבעים שלא מתאימים, כאילו העולם עצמו סדוק.</p>
+  <h3>למה בדיוק 7 קומות</h3>
+  <p>7 הוא מספר הבנים שהשטן "התכוון" שיהיו לו — קומה שביעית ריקה חיכתה עוד לפני שה-Guide בכלל נולד. השטן ציפה לרצח, ואולי אפילו דחף את הגיבור לבצע אותו. <span class="note">נחשף רק ממש בסוף הסופי.</span></p>
+
+  <div class="divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><div class="line"></div></div>
+  <h2>מבנה עלילתי מלא</h2>
+
+  <div class="beat" data-n="פ">
+    <h3>פרולוג</h3>
+    <p>עולה על טיסה, יושב, עוצם עיניים ← פלאשבק על בת הזוג, ללא פנים.</p>
+  </div>
+
+  <div class="beat" data-n="1">
+    <h3>האי <span class="note">(POV + גרפיקה בסגנון Firewatch)</span></h3>
+    <p>פוקח עיניים; איש חלוק משיט אותו בסירה בלילה. "אדוני, שכחת את התיק שלך" ← לוקח אותו (שבירת החוק הראשונה, עוד לפני שהוא נאמר). באי: פיצול שביל — ימינה שלט "לבקתה", שמאלה בלי כיתוב. בבקתה: זקן רזה, פנים עם צלקת, עין אחת, מעגל-הגנה מלא טליסמנים בחוץ. אומר רק "לא, לא נכון", "לא מאמין". לוקח מנורת לילה; דלת רצפה בקצה הבקתה — בור בלי תחתית נראית — סוגר אותה, לא נכנס. שביל שני מוביל לטירה שמימית, שלט "Heaven". ה-Guide מזכיר לו את המטרה — למצוא ולהחזיר את בת הזוג — ומציע ללוות אותו.</p>
+  </div>
+
+  <div class="beat" data-n="2">
+    <h3>"גן עדן" <span class="note">(שהוא בעצם גיהנום — בהשראת ה-Inferno של דנטה)</span></h3>
+    <p>7 קומות, כל קומה בשליטת אצבע אחרת, עם סגנון משחק וגרפיקה שונים ועם סיפור-משנה קריפי משלה. <strong>קומה 3:</strong> נופל לבור בלי ה-Guide; איש מסתורי עם חלוק ורטייה נותן לו מראה, אומר שידע מה לעשות איתה "בבוא הזמן". מסתיר זאת מה-Guide. <strong>קומה 7:</strong> מתגלה שה-Guide הוא ה-Seventh Finger. פגישה עם השטן — מעריך את המסע למען בת הזוג, מגלה שזו הייתה מזימה של הבן השביעי להוכיח את עצמו. השטן שולח אותו בחזרה. פוקח עיניים בבית חולים בעולם האמיתי.</p>
+  </div>
+
+  <div class="beat" data-n="3">
+    <h3>ההתעוררות והגילוי</h3>
+    <p>שואל את האחות מה קורה; היא חושבת שהשתגע כשהוא מנסה לספר לה על המסע. בטלוויזיה: המטוס שהיה אמור לעלות עליו מתרסק. מקבל שיחה מבת הזוג — איזה מזל שלא הספיק לטיסה. הוא נשבע שכן עלה עליה, שואל איך הגיע לבית החולים — תאונת דרכים, היא אומרת. חושד, אך מרפה. הולך הביתה, כואב לו הראש, קורא לה — אין תשובה. נכנס לחדר שינה ← רואה אותה רצוחה (הפלאשבק "נסגר"). התקף פוסט-טראומה, שורט לעצמו פנים ועיניים.</p>
+    <p>שומע צחוק — Mr. Sunday, מזכיר לו שלקח את התיק בהתחלה, ושאסור לקחת דברים בגיהנום. מגלה שהוא עדיין בגיהנום, בלופ לימבו.</p>
+    <p><strong>Mr. Sunday אומר "see you next time" — אבל הפעם הוא לא מסתכל על הדמות:</strong> תקריב על העיניים שלו, מביט ישר דרך המסך אל השחקן עצמו — שבירת קיר רביעי.<br>
+    <strong>המסך מחשיך, העיניים נעצמות — וזה בפועל מוציא את השחקן מהמשחק חזרה ל-Main Menu המעוות.</strong></p>
+  </div>
+
+  <div class="beat" data-n="4">
+    <h3>הלופ השני: המרד</h3>
+    <p>נפתח כשלוחצים <strong>New Game</strong> בתפריט המעוות — שוב סצנת הטיסה, עיניים נעצמות, איש בחלוק בסירה, והפעם בתיק יש את המראה, עם glitch עדין. הסתכלות עליה מחזירה זיכרונות — מחליט להילחם בלופ. נכנס דרך כניסה צדדית לבור, אוסף כנופיה מ-Travelers מהלופ הראשון, מקים מחתרת נגד האצבע השביעית והשטן. עובר בין הקומות דרך 7 דלתות, הפעם עם יכולות שנאספות מכל אצבע. ה-Guide לא נראה באף קומה. בקומה 7: מפסיד לשטן — ה-Guide מחלץ אותו על לוויתן מעופף, מגלה שגם הוא בלופ, ושהלופים שלהם קשורים; נענש על שניסה להרוג את אחיו ואת אביו. מצליח לחלץ את הגיבור, אך השטן תופס אותו ולוקח אותו חזרה פנימה.</p>
+  </div>
+
+  <div class="beat" data-n="5">
+    <h3>חזרה לבקתה</h3>
+    <p>רץ מתנשף לבקתת הזקן — הזקן כבר מת. זורק אותו לבור. יושב במקומו, עוצם עיניים, נרדם, אומר לעצמו שלפחות עצר את הלופ.</p>
+  </div>
+
+  <div class="beat" data-n="6">
+    <h3>הטוויסט הסופי</h3>
+    <p>פוקח עיניים, מסתכל על ידיו — התבגר וקימט. שומע צעדים — מישהו שדומה לו נכנס, שואל מה המקום הזה. עונה: "לא, לא נכון", "לא מאמין" — אותן מילים שהזקן אמר לו בחלק 1. הבנה: הוא היה הזקן מההתחלה, ועדיין בלופ. האיש יוצא; הגיבור נכנס להתקף היפרונטילציה ולב, מת במקום. חמש דקות אחר כך — גרסה נוספת של עצמו זורקת אותו לבור, שמלא בגופות זקנות שלו בלבד — הוא רק "בורג קטן".</p>
+  </div>
+
+  <div class="truth">
+    <div class="divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><div class="line"></div></div>
+    <h2>האמת האמיתית <span class="note">(נחשפת רק בסוף הסופי)</span></h2>
+    <p>הגיבור רצח בעצמו את בת זוגו <span class="note">(הסיבה — עדיין פתוחה, ראו נקודות פתוחות)</span>. בזמן הרצח היא הייתה בהריון — הריון שעוד לא הספיקה לספר עליו לגיבור (זהו מקור נשמתו של ה-Guide). בעקבות הרצח נכנס להתקף פסיכוטי והדחיק את המעשה — היה בטוח בתום לב שהיא בחיים, מחכה לו אצל הוריה, ב-state אחר בארה"ב. עלה על טיסה כדי להגיע אליה — זו הטיסה מהפרולוג — והמטוס התרסק. הוא מת בהתרסקות.</p>
+    <p><strong>כלומר: כל מה שקורה מרגע העלייה על הטיסה ואילך — כולל "החזרה לעולם האמיתי" בחלק 3 — מתרחש כבר אחרי מותו.</strong> זו לא באמת חזרה הביתה; זו עוד שכבה בתוך הגיהנום. שיחת הטלפון ("מזל שלא הספקת לטיסה", "תאונת דרכים") היא אי-התאמה סמויה, רמז לשחקנים קשובים.</p>
+    <p><strong>מטרת הגיבור, כפי שהוא מבין אותה:</strong> למצוא את נשמת בת הזוג ולהחזיר את שניהם — לא רק אותה — לחיים.</p>
+    <p><strong>המניע האמיתי מתחת לאהבה:</strong> מנגנון פיצוי ואשמה, לצד האהבה. נחשף רק בסוף, עם רמזים מתעתעים לאורך הדרך. כל המסע עם בנו שלא נולד הוא בפועל גם מסע התמודדות עם אבל.</p>
+  </div>
+
+  <div class="divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><div class="line"></div></div>
+  <h2>תזמון גילוי "הגיבור הוא הרוצח"</h2>
+  <p>שילוב של שתי גישות: זריעת רמזים דרך מוטיב <strong>המראה שלא משקפת נכון</strong> לאורך המשחק — ואז מתן ה"אישור" הסופי כרגע נפרד מגילוי "אני הזקן": כשהמראה סוף-סוף מראה השתקפות נכונה, שלו, ברגע הרצח עצמו. כך לכל גילוי יש את הרגע העצמאי שלו.</p>
+
+  <div class="divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><div class="line"></div></div>
+  <h2>פסיכולוגיה / Mindfuck</h2>
+  <ul>
+    <li><strong>זיכרון שמשתנה בין לופים</strong> — הפלאשבק חוזר, ובכל פעם הופך בהדרגה למעוות, מוזר ומחריד יותר. המוח לא רק "עורך" את הזיכרון — הוא נסדק לאט תחת עומס ההדחקה.</li>
+    <li><strong>אשליית בחירה</strong> — כמה אפשרויות שכולן מובילות לאותה תוצאה, עד לרגע אחד שבו הבחירה כן משנה.</li>
+    <li><strong>רעב כמשפיע על סף הסטרס</strong> — לא מכניקת הישרדות, אלא השפעה מורגשת על תגובות הגיבור.</li>
+    <li><strong>מראה שלא משקפת נכון</strong> — גרסה אחרת מופיעה באקראי, ונעלמת כשמסתכלים ישר.</li>
+    <li><strong>גזלייטינג סביבתי</strong> — NPCים שטוענים "כבר סיפרת לי את זה".</li>
+  </ul>
+
+  <div class="divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><div class="line"></div></div>
+  <h2>חוטים סמויים ברקע</h2>
+  <p class="note">נפתחים בלי חשד, נסגרים בהמשך.</p>
+  <ul>
+    <li>פרט קבוע שחוזר בכל סצנה, קשור בסוף לרגע הרצח.</li>
+    <li>תמונה של בת הזוג שנשחקת בעדינות בכל לופ.</li>
+    <li>"האיש עם הרטייה" עוקב מרחוק לאורך כל המשחק.</li>
+    <li>דלת/חדר נעול בבקתה, נפתח רק בסוף.</li>
+    <li>שיר שבת הזוג נהגה לזמזם, בעיבודים שונים בכל קומה.</li>
+    <li>הכלב מזהה משהו שאתה לא — הוא היחיד שבאמת זוכר.</li>
+    <li>מספר קבוע שחוזר, תמיד קשור לקומה השביעית.</li>
+  </ul>
+
+  <div class="divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><div class="line"></div></div>
+  <h2>דמויות מלוות למסע</h2>
+  <ul>
+    <li><strong>הכלב חצי-גולגולת</strong> — אולי כלב אמיתי שהיה שייך לשניהם, מת, תקוע חצי-שם חצי-כאן. לא מדבר, מוביל בדרכים לא-הגיוניות שמתבררות כנכונות.</li>
+    <li><strong>נשמה-שסופחה</strong> — הצטרפה בלופ קודם, מדברת בגוף שלישי.</li>
+    <li><strong>ילדה שמדלגת בחבל בשוליים</strong> — רק בקצה שדה הראייה.</li>
+    <li><strong>הצל שהולך אחורה</strong> — תמיד בכיוון ההפוך.</li>
+  </ul>
+
+  <div class="divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><div class="line"></div></div>
+  <h2>הצעות סגנון לקומות <span class="note">(טיוטה ראשונית)</span></h2>
+  <table>
+    <tr><th>קומה</th><th>חטא</th><th>האצבע</th><th>ז'אנר</th></tr>
+    <tr><td>1</td><td>זלילה</td><td>אצבע שמנה, מארחת</td><td>סים-בישול שהופך קניבליסטי</td></tr>
+    <tr><td>2</td><td>חמדנות</td><td>אצבע-סוחרת</td><td>דק-בילדינג — סוחרים בזיכרונות</td></tr>
+    <tr><td>3</td><td>תאווה</td><td>אצבע מפתה</td><td>דייטינג-סים שמתפרק לאימה</td></tr>
+    <tr><td>4</td><td>כעס</td><td>אצבע לוחמת</td><td>ביט-אם-אפ 2D גס</td></tr>
+    <tr><td>5</td><td>עצלות</td><td>אצבע רדומה</td><td>פאזל-פלטפורמר סוריאליסטי, כמעט בלי טקסט</td></tr>
+    <tr><td>6</td><td>אלימות</td><td>אצבע צייד</td><td>סרוויוואל-הורור עם רדיפה</td></tr>
+    <tr><td>7</td><td>הונאה</td><td>ה-Guide (Seventh Finger)</td><td>הרפתקה טקסטואלית עם מספר לא אמין</td></tr>
+  </table>
+  <p class="note">השטן בתחתית משלב רגעים מכל 6 הסגנונות בקרב הסופי.</p>
+
+  <div class="divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><div class="line"></div></div>
+  <h2>בניית ההלם של גילוי הרצח</h2>
+  <ul>
+    <li>תת-תקווה מזויפת — רגע ארוך של רוגע ביתי.</li>
+    <li>חוסר-אמינות דרך ה-UI — מסגרת נקייה ורגועה יחסית.</li>
+    <li>בלי מוזיקת אזהרה — שקט או מוזיקה נעימה שנקטעת.</li>
+    <li>פער בין שליטה לתפיסה — הדמות ממשיכה לזוז/לדבר רגיל אחרי שהעיניים כבר ראו.</li>
+  </ul>
+
+  <div class="divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><div class="line"></div></div>
+  <h2>שבירת קיר רביעי</h2>
+  <ul>
+    <li><strong>הישגים שפונים לשחקן</strong> — "היית כאן כבר, נכון?"</li>
+    <li><strong>שמירות מזויפות</strong> — תאריך של חודשים/שנים לפני שהשחקן התחיל. ניסיון לפתוח גורם ל-glitch חזרה למסך הפתיחה.</li>
+    <li><strong>המשחק "יודע" פרטים אמיתיים</strong> — שעון המערכת, בדיאלוג.</li>
+    <li><strong>דמות פונה לשחקן, לא לדמות</strong> — ברגע שיא.</li>
+    <li><strong>קריסה מזויפת</strong> — חלק מהסיפור.</li>
+  </ul>
+
+  <div class="divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><div class="line"></div></div>
+  <h2>תפריט ראשי — סוף הלופ הראשון</h2>
+  <p>אחרי "see you next time" — המסך מחשיך, העיניים נעצמות, חוזרים ל-Main Menu.</p>
+  <ul>
+    <li><strong>Continue</strong> — ישן ומפורר, כאילו מעולם לא נלחץ.</li>
+    <li><strong>Quit</strong> — נופל פיזית עם קול חבטה לא-אנושי.</li>
+    <li><strong>Options</strong> — קושי: "Eternal". כתוביות: "הם גם לא שומעים אותך". עוצמת שמע: "מוחנק (מומלץ)". שפה: ג'יבריש. בהירות: "Blind Man's View". שמירה אוטומטית: "i want to die i want to die i want to die". Field of View: "Frog Eyes". שם השחקן: שם שמעולם לא הוזן.</li>
+  </ul>
+  <p>מוביל בעדינות ל-<strong>New Game</strong> — שמתחיל בפועל לופ שני, לא משחק חדש.</p>
+  <p class="note">אין מונה לופים גלוי.</p>
+
+  <div class="pending">
+    <div class="divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><div class="line"></div></div>
+    <h2>נקודות פתוחות</h2>
+    <ul>
+      <li>סיבת הרצח — עדיין פתוח. צריך להיות סיבה כבדה ואפלה (בגידה הועלתה, לא סופי).</li>
+      <li>טריגר המוות מול טריגר האיפוס — האם כל מוות מפעיל את הלופ מחדש?</li>
+    </ul>
+  </div>
+
+</div>
+
+<footer>משחק על גבר שממשיך לפקוח עיניים</footer>
+</div><!-- /content-he -->
+
+
+<script>
+function setLang(lang) {
+  var en = document.getElementById('content-en');
+  var he = document.getElementById('content-he');
+  var ben = document.getElementById('btn-en');
+  var bhe = document.getElementById('btn-he');
+  if (lang === 'en') {
+    en.style.display = '';
+    he.style.display = 'none';
+    ben.classList.add('active'); bhe.classList.remove('active');
+    document.documentElement.setAttribute('lang','en');
+    document.documentElement.setAttribute('dir','ltr');
+  } else {
+    en.style.display = 'none';
+    he.style.display = '';
+    bhe.classList.add('active'); ben.classList.remove('active');
+    document.documentElement.setAttribute('lang','he');
+    document.documentElement.setAttribute('dir','rtl');
+  }
+}
+</script>
+
+</body>
+</html>

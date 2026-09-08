@@ -7,7 +7,7 @@ Index of the living documentation for the Godot project. The story bible (`site/
 - Godot 4.7.2 skeleton: menu (clean + corrupted), prologue placeholder, boat placeholder.
 - Autoloads: `GameState` (run + loop state, save file) and `SceneRouter` (eyelid transitions).
 - Headless smoke test at `tests/smoke.tscn`.
-- Deploy: GitHub Actions exports Web on push to `main`, force-pushes `dist/` to the `deploy` branch, Vercel serves `deploy`.
+- Deploy: GitHub Actions exports Web on push to `main`, force-pushes `dist/` to the `deploy` branch, Vercel serves `deploy`. Pipeline is green; Vercel production branch switch is pending (see [deploy](deploy.md)).
 
 ## Architecture
 

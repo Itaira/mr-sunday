@@ -10,6 +10,12 @@
 - `site/vercel.json` (copied to the deploy branch root) sets COOP/COEP headers on `/play/*` and the wasm content type.
 - Production URL: https://mr-sunday-eight.vercel.app/ (bible) and `/play/` (game).
 
+## Status (2026-09-08)
+
+- First run of the action succeeded: the `deploy` branch exists with `index.html`, `old.html`, `vercel.json`, and `play/` (wasm ≈ 39 MB).
+- Vercel already builds `deploy` as a preview (SSO-protected). **Pending:** switch the project's Production Branch to `deploy` in the Vercel dashboard (Settings → Git). Until then, the production URL still serves the old static site and `/play/` is 404.
+- Local Web export verified in Chrome: menu renders, New Game blinks into the prologue, no console errors. Note the Web preset is a release export, so debug-only dev shortcuts (`L`, `[dev]` buttons) are absent in the browser build.
+
 ## Local checks
 
     godot --headless --path . --import

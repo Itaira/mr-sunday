@@ -1,9 +1,9 @@
 # Mechanics proposals: eight additions drawn from the references
 
+**Status:** approved by the user 2026-09-08 and written into the bible under "Third draft" (`site/index.html#additions`). The slice carries the squint, the Polaroid, the aside and tidy up; the other four wait for floors or loop 2. This file keeps the longer rationale and costs.
+
 Proposed 2026-09-08 from the research in [research/mechanics-references.md](research/mechanics-references.md).
-Each one extends the bible without contradicting "The night." None is in the bible until the user
-approves it; approved ones get added to `site/index.html` under the relevant section and to the scene
-docs. Costs are rough, for a solo developer.
+Each one extends the bible without contradicting "The night." Costs are rough, for a solo developer.
 
 The bible already contains most of the meta-horror the references are famous for: the corrupted menu,
 the save dated before install, the narrator that renames you, the crash that isn't, the achievements

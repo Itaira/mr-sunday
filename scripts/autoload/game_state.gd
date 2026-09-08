@@ -74,6 +74,12 @@ func refuse() -> void:
 	hunger_changed.emit(hunger)
 	save_game()
 
+func squint() -> void:
+	## Looking closer is the only mechanic that costs. A little, each time.
+	hunger = minf(hunger + 0.04, 1.0)
+	hunger_changed.emit(hunger)
+	save_game()
+
 func earn(reward_id: String) -> void:
 	## Rewards are never handed over. They turn up later. This just logs
 	## that the world owes him one; the receiving scene checks the ledger.

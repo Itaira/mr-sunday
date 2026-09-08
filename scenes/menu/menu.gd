@@ -56,6 +56,16 @@ func _ready() -> void:
 	_build()
 	# the game arrives with the lids closed; open them.
 	SceneRouter.open_eyes(1.2)
+	_dev_jump()
+
+func _dev_jump() -> void:
+	## dev, web debug builds only: open .../index.html#boat to land on a scene directly.
+	if not (OS.is_debug_build() and OS.has_feature("web")):
+		return
+	var hash: String = str(JavaScriptBridge.eval("location.hash", true))
+	var scenes := {"#boat": "res://scenes/island/boat.tscn", "#fork": "res://scenes/island/fork.tscn", "#prologue": PROLOGUE}
+	if scenes.has(hash):
+		SceneRouter.blink_to(scenes[hash], 0.1)
 
 func _build() -> void:
 	var corrupted := GameState.is_corrupted()

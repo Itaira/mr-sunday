@@ -1,0 +1,18 @@
+{
+	"opening": ["[oars]", "[water. it's warm.]"],
+	"forgot": "You forgot your bag, sir.",
+	"leave": [
+		{"who": "narration", "text": "The boat doesn't land."},
+		{"who": "guide", "text": "You'll want it, sir."},
+		{"who": "guide", "text": "Everyone comes back for it."}
+	],
+	"took": "The bag holds a one-way ticket. It's dated Sunday.",
+	"took_loop2": "Something in the bag is glitching, faintly, like a screen that won't settle.",
+	"she_said": "She said you'd take it.",
+	"aside": "you'll want to remember that. not him.",
+	"sorry": "Sorry — I say things.",
+	"turn": "The boat turns toward the shore.",
+	"squint": "[the water is a floor]",
+	"closed": "You closed your eyes.",
+	"choices": {"take": "Take the bag", "leave": "Leave it"}
+}

@@ -1,7 +1,7 @@
 extends Node
 func _ready() -> void:
 	var errs := 0
-	for p in ["res://scenes/menu/menu.tscn","res://scenes/prologue/prologue.tscn","res://scenes/island/boat.tscn"]:
+	for p in ["res://scenes/menu/menu.tscn","res://scenes/prologue/prologue.tscn","res://scenes/island/boat.tscn","res://scenes/island/fork.tscn"]:
 		var ps = load(p)
 		if ps == null:
 			print("LOAD FAIL ", p); errs += 1; continue

@@ -4,7 +4,7 @@ Index of the living documentation for the Godot project. The story bible (`site/
 
 ## Current state (2026-09-08)
 
-- Godot 4.7.2: the menu is built in the approved look (paper, pencil, typewriter, the boat flat, cut-paper lids); prologue and boat are placeholders restyled to the palette. The shared look kit (palette, theme, paper shader, pencil) is in place; the 960×540 posterize pipeline and the island diorama are next.
+- Godot 4.7.2: the menu is built in the approved look (paper, pencil, typewriter, the boat flat, cut-paper lids); prologue and boat are placeholders restyled to the palette. The boat is the first island station, built for real: the 960×540 posterize pipeline, paper flats in a wrong-perspective 3D room, data-driven lines, the bag choice, the squint. Drawings are code placeholders until scanned art exists. Next: the fork, the cabin, the road.
 - Bible is at its third draft: new sections "How it looks" (medium, wrong-perspective island, palette, per-floor animation) and "Third draft" (eight approved mechanics).
 - Autoloads: `GameState` (run + loop state, save file) and `SceneRouter` (eyelid transitions).
 - Headless smoke test at `tests/smoke.tscn`.

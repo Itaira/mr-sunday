@@ -139,7 +139,8 @@ SubViewport's update rate from Hunter distance; floor 7 is a RichTextLabel with 
 
 ## Built so far (2026-09-08)
 
-- Palette autoload, Theme with the three voices, paper shader, pencil line, cut-paper lids, the menu in full (clean and corrupted), the boat flat rowing at 12 fps with its down-screen shadow. Not yet: the 960×540 SubViewport and posterize/palette-clamp shader, the flat mesh + camera rig, the Puppet and GuideLine scenes, any photographed placeholders.
+- Palette autoload, Theme with the three voices, paper shader, pencil line, cut-paper lids, the menu in full (clean and corrupted), the boat flat rowing at 12 fps with its down-screen shadow.
+- The boat station: the 960×540 SubViewport and the look shader (posterize darks, palette pull, grain), `Flat` (wrong-scale, bands, billboard, reflection laid on the water, shadow, peripheral), `sheet.gdshader` for sea/sky with the squint's linoleum, `Crayon` drawings as code placeholders, `GuideLine`, the squint through `SceneRouter.set_squint`. Not yet: the camera rail between stations, the Puppet scene with replacement parts, any photographed or scanned assets, hands, ash, sound.
 
 ## Production plan
 

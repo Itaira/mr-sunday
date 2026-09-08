@@ -44,6 +44,7 @@ var _top: Lid
 var _bottom: Lid
 var _busy := false
 var _current := 0.0
+var _squint_tw: Tween
 
 func _ready() -> void:
 	layer = 100
@@ -84,6 +85,15 @@ func open_eyes(duration := 0.8) -> void:
 	tw.tween_method(_set_lids, _current, 0.0, duration)
 	await tw.finished
 	eyes_opened.emit()
+
+func set_squint(amount: float, duration := 0.22) -> void:
+	## Half-closed. Through the slit the room is what it actually is. Not a scene change.
+	if _busy:
+		return
+	if _squint_tw and _squint_tw.is_valid():
+		_squint_tw.kill()
+	_squint_tw = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+	_squint_tw.tween_method(_set_lids, _current, amount, duration)
 
 func blink_to(scene_path: String, hold := 0.35) -> void:
 	## Close, swap, wait in the dark, open.

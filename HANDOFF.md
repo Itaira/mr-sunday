@@ -33,11 +33,8 @@ cd build/web && python3 -m http.server 8060                # open http://127.0.0
 |---|---|---|
 | Menu | built in the approved look, clean and corrupted | `scenes/menu/` |
 | Prologue (the plane) | placeholder text, airline-blue flood | `scenes/prologue/` |
-| Boat | built: first island station, lines, bag choice, squint, the aside | `scenes/island/boat.*` |
-| Fork | built: mouse-look, the sign, the dog at the edge of the lens, both paths go to the cabin | `scenes/island/fork.*` |
-| Cabin, outside | built: circle, burned photo, clock, nailed hat, talismans, sandwich, knock/go in, then the road | `scenes/island/cabin.*`, `cabin.json` |
-| Cabin, inside | built: the old man's lines, the locked door and the humming, the lamp, the hatch, the photo wall | `scenes/island/cabin_inside.*` |
-| Road | built: fire, traveler, the bread offer, footprints, the Guide's return, bag question, "Fine"; ends the loop for now | `scenes/island/road.*`, `road.json` |
+| Boat | built: first island station, seated, lines, bag choice, squint, the aside; blinks to the island | `scenes/island/boat.*` |
+| The island | built: one continuous first-person space. Shore, fork, the wood and the dog, the cabin you walk into (door, old man, locked door, lamp, hatch, photo wall), the yard, the road and the fire, the bread offer, the Guide's return, the gate that ends the loop for now | `scenes/island/island.*`, `island.json` |
 | Heaven floors, hospital, home, loop end | not built | |
 
 The shared kit, all reusable:
@@ -63,15 +60,16 @@ station has a typewriter dev bar top-left (menu / boat / fork / cabin / inside /
 - `GameState.take(id)` = picked up. `accept(id)` = accepted an offer (permanent mark). `refuse()` = shortens the fuse. `squint()` = a little fuse. Never show hunger as a number; `fuse()` is 0–3 and hides dialogue options, polite ones first.
 - Rewards are never handed over: the giver calls `GameState.earn(id)`; a later scene checks `ledger` and puts it in the bag.
 - Lines live in a JSON per scene (`boat.json`, `fork.json`, `cabin.json`, `road.json`). No nested ifs for dialogue.
-- Anything he can reach is a hotspot on a flat, named in the system voice under the cursor. Tests poke hotspots by name; keep labels stable (`the lamp`, `the old man`, `the bread`).
+- Anything he can reach is a hotspot on a flat, named in the system voice under the crosshair. Tests poke hotspots by name; keep labels stable (`the door`, `the lamp`, `the old man`, `the locked door`, `the bread`).
+- Flats are placed by their centre; `island.gd`'s `_stand()` places by the feet. Getting this wrong buries everything half underground (it happened; the smoke test does not catch it, only eyes do).
 - The art direction's anti-template checklist in `docs/art-direction.md` applies to every asset: no gradients, no glitch overlays, no screen shake, no lights or fog in Hell, no colours outside the palette, faces never photographed, every figure has one over-precise wrong thing.
 - Nothing jump-scares. Hell is domestic. Airline blue is the only blue.
 
 ## What to build next, in order
 
-1. **The camera rail.** Stations blink between each other; inside a station the player now walks freely (WASD) and the authored walks (up to the cabin door, out to the road) are camera tweens. The bible wants the walks *between* stations through the diorama too: `IslandStation` has the camera, add a rail path and a `walk_to()`, and let the fork's cabin flat become the cabin station's front without a cut.
-2. **Hospital → home → loop end**, so loop 1 closes properly. Right now the road ends the loop with `complete_loop()` + `reset_loop_to(menu)` because Heaven doesn't exist; keep that hand-off point (`road.gd`, `_go_on`) and put the castle gate there. The hospital and home use the same station system with the settings turned right (true scale, true perspective, photographic sheets).
-3. **The Polaroid** (approved, in the bible): at loop end the Guide "takes a photograph". Store a small dictionary per loop in loop state (bag, fuse, lies, floors) and paste a drawn photo of it on the cabin wall next loop, oldest at the bottom. `photo_wall.gd` is where it lands; `Flat.canvas().set()` + `redraw()` is how a drawing takes data.
+1. **Polish the island as a place.** The cabin's side walls are plain dark sheets; the roof is only on the front drawing; the path is a laid drawing. A drawn side/back for the cabin, a roof flat on top, and a few more things to reach for (the well behind the cabin from the bible, the boat you arrived in) would make the walk richer. The wrong-scale is clamped now; tune `scale_min`/`scale_max` per flat. The bible wants the walks *between* stations through the diorama too: `IslandStation` has the camera, add a rail path and a `walk_to()`, and let the fork's cabin flat become the cabin station's front without a cut.
+2. **Hospital → home → loop end**, so loop 1 closes properly. Right now the gate zone ends the loop with `complete_loop()` + `reset_loop_to(menu)` because Heaven doesn't exist; keep that hand-off point (`island.gd`, `_enter_gate`) and put the castle there. The hospital and home use the same station system with the settings turned right (true scale, true perspective, photographic sheets).
+3. **The Polaroid** (approved, in the bible): at loop end the Guide "takes a photograph". Store a small dictionary per loop in loop state (bag, fuse, lies, floors) and paste a drawn photo of it on the cabin wall next loop, oldest at the bottom. `photo_wall.gd` is where it lands (the right wall inside the cabin); `Flat.canvas().set()` + `redraw()` is how a drawing takes data.
 4. **Tidy up** (approved): a free verb on domestic objects that pastes a child's drawing of the clean object over it and counts silently. Cabin and floor 3 first. The hotspot system is the hook; a tidied flat swaps its drawing.
 5. **The Puppet scene** for the per-floor animation styles, then floor 3.
 6. **The third line.** `ledger.third_line` unlocks the old man's "It's in the bag." Nothing earns it yet; floor 5's lighthouse window does.

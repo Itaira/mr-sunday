@@ -1,7 +1,0 @@
-[gd_scene load_steps=3 format=3]
-
-[ext_resource type="PackedScene" path="res://scenes/island/station.tscn" id="1_station"]
-[ext_resource type="Script" path="res://scenes/island/cabin_inside.gd" id="2_inside"]
-
-[node name="CabinInside" instance=ExtResource("1_station")]
-script = ExtResource("2_inside")

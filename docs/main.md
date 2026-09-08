@@ -8,7 +8,7 @@ session-to-session summary see [HANDOFF.md](../HANDOFF.md).
 
 - Godot 4.7.2, GL Compatibility, Web export. Pipeline green; the site and the game are live from the `deploy` branch (see [deploy](deploy.md)).
 - The bible is at its third draft: "How it looks" (medium, wrong-perspective island, palette, per-floor animation) and "Third draft" (eight approved mechanics).
-- Built in the approved look: the menu (clean and corrupted), the boat, the fork, the cabin outside and inside, the road. Loop 1 plays from the boat to the end of the road without dev buttons; the road ends the loop the real way until Heaven exists.
+- Built in the approved look: the menu (clean and corrupted), the boat, and the island as one continuous first-person space (shore, fork, wood, cabin you walk into, road, gate). Loop 1 plays from the boat to the gate with no navigation buttons; the gate ends the loop the real way until Heaven exists.
 - The island station base now has hotspots (click a flat by name), free roam inside each station (WASD, bounds, walk-to-reach), night with painted lights, ambient lines on a timer, indoor rooms, list offers, and a debug dev bar. The island is dark: the window, the lamp and the fire are the only light. `tests/smoke.gd` pokes the cabin and road hotspots and checks the state rules.
 - Placeholders: the prologue (airline-blue flood). Every drawing is code, waiting for scans; every "photograph" is flat colour marked placeholder (`ph_bedroom_door` is the first squint plate).
 
@@ -37,4 +37,4 @@ Reviewed game-dev / 3D / shader skills are staged one folder up, in `../skills-t
 
 ## Next milestone
 
-The camera rail between stations, then hospital → home → loop end so loop 1 closes properly, then the Polaroid on the cabin wall. Order and detail in [HANDOFF.md](../HANDOFF.md).
+Hospital → home → loop end so loop 1 closes properly, then the Polaroid on the cabin wall, then tidy up. Order and detail in [HANDOFF.md](../HANDOFF.md).

@@ -2,7 +2,7 @@
 ## The first station of the island. The bag choice that isn't one.
 extends IslandStation
 
-const FORK := "res://scenes/island/fork.tscn"
+const ISLAND := "res://scenes/island/island.tscn"
 
 var _refusals := 0
 var _bag: Flat
@@ -81,4 +81,4 @@ func _take() -> void:
 	var tw := create_tween().set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(camera, "rotation_degrees:y", -14.0, 3.2)
 	await wait(3.0)
-	SceneRouter.blink_to(FORK, 0.8)
+	SceneRouter.blink_to(ISLAND, 0.8)

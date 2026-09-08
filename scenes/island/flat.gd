@@ -23,6 +23,9 @@ const FLAT_SHADER := preload("res://assets/shaders/flat.gdshader")
 @export var shadow := true                    ## a paper shadow, down-screen, toward floor 7
 @export var peripheral := false               ## only visible at the edge of the lens
 @export var pivot_bottom := true              ## upright flats scale from their feet, so they stay on the ground
+@export var hinge_left := false               ## pivot on the left edge too, so it can swing like a door
+@export var scale_min := 0.45                 ## the wrongness has limits, or a walked-up-to cabin becomes a dollhouse
+@export var scale_max := 2.6
 
 var lit_step := 0.6                           ## set by the station from the painted lights
 var _pivoted := false
@@ -134,14 +137,15 @@ func _process(_delta: float) -> void:
 		_pivoted = true
 		# by now the scene has laid flat what lies flat. upright things get their feet as the pivot.
 		if pivot_bottom and absf(rotation.x) < 0.01:
-			(mesh as QuadMesh).center_offset = Vector3(0, height * 0.5, 0)
+			var q := mesh as QuadMesh
+			q.center_offset = Vector3(q.size.x * 0.5 if hinge_left else 0.0, height * 0.5, 0)
 			position.y -= height * 0.5
 			if _mirror:
 				_mirror.position.y += height * 0.5
 	var d := global_position.distance_to(cam.global_position)
 	if reference_distance <= 0.0:
 		reference_distance = d
-	var s := pow(d / reference_distance, wrong_scale)
+	var s := clampf(pow(d / reference_distance, wrong_scale), scale_min, scale_max)
 	scale = Vector3.ONE * s
 	if billboard:
 		var target := Vector3(cam.global_position.x, global_position.y, cam.global_position.z)

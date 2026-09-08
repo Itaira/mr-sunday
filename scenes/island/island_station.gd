@@ -47,6 +47,27 @@ var lights: Array[Vector3] = []
 ## lines that happen on a timer, never twice
 var ambient: Array = []
 var _ambient_t := 0.0
+var _ambient_used: Array = []
+## things he can't walk through: wall segments (a, b in xz) and pillars (centre, radius)
+var _segments: Array = []
+var _pillars: Array = []
+const BODY_RADIUS := 0.32
+## places: walking into one fires its callable. the smallest containing zone is the current one.
+class Zone:
+	var name: String
+	var centre: Vector2
+	var radius: float
+	var rect: Rect2
+	var on_enter: Callable
+	func has(p: Vector2) -> bool:
+		if rect.size != Vector2.ZERO:
+			return rect.has_point(p)
+		return p.distance_to(centre) <= radius
+	func area() -> float:
+		return rect.get_area() if rect.size != Vector2.ZERO else PI * radius * radius
+var zones: Array[Zone] = []
+var zone_now := ""
+var ambient_by_zone: Dictionary = {}
 
 ## a thing in the room he can reach for. named, so tests and dev tools can poke it.
 class Hotspot:
@@ -242,6 +263,105 @@ func make_room(floor_colour: Color, wall_colour: Color, half_width := 3.2, back 
 	env.environment = e
 	world.add_child(env)
 
+func wall(a: Vector2, b: Vector2, height: float, colour: Color, blocks := true) -> MeshInstance3D:
+	## a hung sheet between two points on the ground, and something he can't walk through
+	var mi := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(a.distance_to(b), height)
+	mi.mesh = qm
+	mi.position = Vector3((a.x + b.x) * 0.5, height * 0.5, (a.y + b.y) * 0.5)
+	mi.rotation_degrees = Vector3(0, rad_to_deg(atan2(-(b.y - a.y), b.x - a.x)), 0)
+	mi.material_override = _sheet(colour, 0.04, 30.0, 1, P.KITCHEN.darkened(0.1), 12.0)
+	world.add_child(mi)
+	if blocks:
+		block(a, b)
+	return mi
+
+func ceiling(rect: Rect2, height: float, colour: Color) -> void:
+	var mi := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = rect.size
+	mi.mesh = pm
+	mi.position = Vector3(rect.get_center().x, height, rect.get_center().y)
+	mi.material_override = _sheet(colour, 0.04, 30.0, 0, colour, 12.0)
+	world.add_child(mi)
+
+func floor_sheet(rect: Rect2, colour: Color, y := 0.012) -> void:
+	var mi := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = rect.size
+	mi.mesh = pm
+	mi.position = Vector3(rect.get_center().x, y, rect.get_center().y)
+	mi.material_override = _sheet(colour, 0.03, 60.0, 0, P.KITCHEN, 0.8)
+	world.add_child(mi)
+
+func block(a: Vector2, b: Vector2) -> void:
+	_segments.append([a, b])
+
+func pillar(c: Vector2, r: float) -> void:
+	_pillars.append([c, r])
+
+func zone(name: String, centre: Vector2, radius: float, on_enter: Callable, rect := Rect2()) -> Zone:
+	var z := Zone.new()
+	z.name = name
+	z.centre = centre
+	z.radius = radius
+	z.rect = rect
+	z.on_enter = on_enter
+	zones.append(z)
+	return z
+
+func in_zone(name: String) -> bool:
+	return zone_now == name
+
+func teleport(pos: Vector3, yaw := 0.0) -> void:
+	camera.position = Vector3(pos.x, 0.9, pos.z)
+	body_yaw = yaw - base_yaw
+	_yaw = yaw
+	camera.rotation_degrees.y = yaw
+	zone_now = ""
+
+func _resolve_blockers(p: Vector3, from: Vector3) -> Vector3:
+	## keep him on the side of every wall he came from
+	var q := Vector2(p.x, p.z)
+	var f := Vector2(from.x, from.z)
+	for i in 3:
+		for seg in _segments:
+			var a: Vector2 = seg[0]
+			var b: Vector2 = seg[1]
+			var ab := b - a
+			var t := clampf((q - a).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
+			var closest := a + ab * t
+			var d := q.distance_to(closest)
+			if d < BODY_RADIUS:
+				var n := Vector2(-ab.y, ab.x).normalized()
+				var side := signf((f - closest).dot(n))
+				if side == 0.0:
+					side = 1.0
+				q = closest + n * side * BODY_RADIUS
+		for pil in _pillars:
+			var c: Vector2 = pil[0]
+			var r: float = pil[1] + BODY_RADIUS
+			var d := q.distance_to(c)
+			if d < r and d > 0.0001:
+				q = c + (q - c).normalized() * r
+	return Vector3(q.x, p.y, q.y)
+
+func _process_zones() -> void:
+	var p := Vector2(camera.position.x, camera.position.z)
+	var best: Zone = null
+	for z in zones:
+		if z.has(p) and (best == null or z.area() < best.area()):
+			best = z
+	var name := best.name if best else ""
+	if name != zone_now:
+		zone_now = name
+		if ambient_by_zone.has(name):
+			ambient = (ambient_by_zone[name] as Array).filter(func(l): return not _ambient_used.has(l))
+			_ambient_t = randf_range(12.0, 24.0)
+		if best and best.on_enter.is_valid():
+			best.on_enter.call()
+
 func _sheet(colour: Color, grain: float, density: float, plane: int, lino_colour: Color, tile: float) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = SHEET
@@ -404,6 +524,8 @@ func _process(delta: float) -> void:
 	_process_hotspots()
 	_process_lights()
 	_process_ambient(delta)
+	if roam and not zones.is_empty():
+		_process_zones()
 
 func _process_roam(delta: float) -> void:
 	var dir := 0.0
@@ -424,6 +546,7 @@ func _process_roam(delta: float) -> void:
 		var p := camera.position + move * walk_speed * delta
 		p.x = clampf(p.x, roam_bounds.position.x, roam_bounds.end.x)
 		p.z = clampf(p.z, roam_bounds.position.y, roam_bounds.end.y)
+		p = _resolve_blockers(p, camera.position)
 		camera.position.x = p.x
 		camera.position.z = p.z
 
@@ -451,6 +574,7 @@ func _process_ambient(delta: float) -> void:
 	_ambient_t = randf_range(22.0, 40.0)
 	var text: String = ambient.pick_random()
 	ambient.erase(text)
+	_ambient_used.append(text)
 	say(text)
 	get_tree().create_timer(3.2).timeout.connect(func(): if subtitle.text == text: say(""))
 
@@ -537,11 +661,7 @@ func _add_dev_bar() -> void:
 	bar.position = Vector2(24, 8)
 	bar.add_theme_constant_override("separation", 14)
 	$UI.add_child(bar)
-	var places := {
-		"menu": "res://scenes/menu/menu.tscn", "boat": "res://scenes/island/boat.tscn",
-		"fork": "res://scenes/island/fork.tscn", "cabin": "res://scenes/island/cabin.tscn",
-		"inside": "res://scenes/island/cabin_inside.tscn", "road": "res://scenes/island/road.tscn",
-	}
+	var places := {"menu": "res://scenes/menu/menu.tscn", "boat": "res://scenes/island/boat.tscn"}
 	for k in places:
 		var b := Button.new()
 		b.flat = true
@@ -550,6 +670,18 @@ func _add_dev_bar() -> void:
 		b.theme_type_variation = &"Typewriter"
 		b.add_theme_font_size_override("font_size", 12)
 		b.pressed.connect(func(): SceneRouter.blink_to(places[k], 0.2))
+		bar.add_child(b)
+	for spot in ["shore", "fork", "yard", "inside", "road", "gate"]:
+		var b := Button.new()
+		b.flat = true
+		b.focus_mode = Control.FOCUS_NONE
+		b.text = "[dev] " + spot
+		b.theme_type_variation = &"Typewriter"
+		b.add_theme_font_size_override("font_size", 12)
+		b.pressed.connect(func():
+			var island := load("res://scenes/island/island.gd")
+			island.spawn = spot
+			SceneRouter.blink_to("res://scenes/island/island.tscn", 0.2))
 		bar.add_child(b)
 	var end := Button.new()
 	end.flat = true

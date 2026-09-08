@@ -16,7 +16,7 @@ Rules that scenes must follow:
 - `refuse()` — shortens the fuse (hunger +0.12). Leaving the bag, refusing a dish.
 - `squint()` — a little fuse (hunger +0.04). Every time the eyes half-close.
 - `earn(reward_id)` — the giver logs a debt in the ledger. A *later* scene checks `ledger` and puts the item in the bag itself.
-- `set_flag(name)` / `has_flag(name)` — scene-to-scene facts: `squinted`, `fork_left`, `fork_right`, `followed_dog`, `prologue_choice_*`; cabin: `cabin_visits` (int, counted on arrival from the path, not on coming back out: `cabin_returning`), `cabin_inside_done`, `humming_stopped`, `hatch_closed`, `third_line_said`, `cabin_storeys` (1–3, the cabin grows); road: `lies` (int, "Nothing" with things in the bag), `showed_mirror`.
+- `set_flag(name)` / `has_flag(name)` — scene-to-scene facts: `squinted`, `fork_left`, `fork_right`, `followed_dog`, `prologue_choice_*`; island places said once: `island_shore_said`, `island_fork_said`, `inside_said`, `road_said`; cabin: `cabin_visits` (int, counted each time the yard is entered from elsewhere; `yard_now` is the hysteresis), `cabin_inside_done` (the door was opened), `humming_stopped`, `hatch_closed`, `third_line_said`, `cabin_storeys` (1–3, the cabin grows); road: `lies` (int, "Nothing" with things in the bag), `showed_mirror`, `road_dog_said`. `set_flag` takes any JSON value, so counts are ints, not bools.
 - `ledger` entries read so far: `third_line` unlocks the old man's third line (nothing earns it yet; floor 5's lighthouse window will).
 - `fuse()` — 0–3. Never show hunger as a number; hide dialogue options, polite ones first.
 - `is_corrupted()` — true once a loop has completed. Drives the corrupted menu and the loop-2 variants.

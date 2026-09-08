@@ -14,8 +14,8 @@ The game is Godot 4.7 and is published under `/play/`.
 Dev shortcuts (debug builds only):
 
 - On the menu, press **L** to toggle the corrupted state without playing a loop.
-- In a web debug build, open `index.html#boat` (or `#fork`, `#cabin`, `#inside`, `#road`, `#prologue`) to land on a scene directly.
-- Every island station shows a typewriter dev bar top-left (menu / boat / fork / cabin / inside / road / end loop). `end loop` completes the loop and resets to the menu the real way — eyes close, run state wiped, menu corrupted.
+- In a web debug build, open `index.html#boat`, `#island` or `#prologue` to land on a scene, or `#shore`, `#fork`, `#yard`, `#inside`, `#road`, `#gate` to land on a spot on the island.
+- The island shows a typewriter dev bar top-left with the same spots and `end loop`, which completes the loop and resets to the menu the real way — eyes close, run state wiped, menu corrupted.
 - Click things: anything he can reach names itself under the cursor.
 - On the island: click once to take the mouse, then look with it, walk with **WASD** (arrows turn), click what the crosshair rests on, **Esc** frees the mouse, hold **space** to squint.
 - Save lives at `user://sunday.save` (on Linux: `~/.local/share/godot/app_userdata/Mr Sunday/`). Delete it to start clean, or call `GameState.wipe()` from a script.

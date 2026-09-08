@@ -30,8 +30,8 @@ func _draw() -> void:
 	draw_rect(win, P.INK if GameState.has_item("lamp") else P.TALLOW)
 	outline(PackedVector2Array([win.position, win.position + Vector2(win.size.x, 0), win.end, win.position + Vector2(0, win.size.y)]), P.INK, 3.0, 23)
 	stroke(Vector2(139, 302), Vector2(139, 352), P.INK, 2.0, 24, 0.5)
-	# the doorway. the door itself stands in front of this, drawn correctly.
-	draw_rect(Rect2(222, 326, 68, 142), P.INK)
+	# the doorway is a hole in the paper: the door stands in it, and the room shows through when it's open.
+	draw_rect(Rect2(222, 326, 68, 142), Color(0, 0, 0, 0), true)
 	# the step, and the nail holes by the door where things are hung
 	draw_polygon(step, [P.GRAPHITE])
 	outline(step, P.INK, 3.0, 29)

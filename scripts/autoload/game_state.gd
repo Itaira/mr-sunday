@@ -47,7 +47,8 @@ func fuse() -> int:
 	return clampi(int(floor(hunger * 4.0)), 0, 3)
 
 # --- mutations --------------------------------------------------------------
-func set_flag(flag: String, value := true) -> void:
+func set_flag(flag: String, value: Variant = true) -> void:
+	## a fact, or a count: the value can be anything JSON keeps
 	flags[flag] = value
 	save_game()
 

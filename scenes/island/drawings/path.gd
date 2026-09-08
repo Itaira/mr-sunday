@@ -10,8 +10,8 @@ func _draw() -> void:
 	var right := PackedVector2Array([Vector2(w * 0.46, h * 0.57), Vector2(w * 0.54, h * 0.55), Vector2(w * 0.92, h * 0.16), Vector2(w * 0.86, h * 0.10)])
 	var left := PackedVector2Array([Vector2(w * 0.46, h * 0.55), Vector2(w * 0.54, h * 0.57), Vector2(w * 0.22, h * 0.04), Vector2(w * 0.14, h * 0.10)])
 	for poly in [stem, right, left]:
-		draw_polygon(poly, [Color(col, 0.75)])
-		outline(poly, Color(P.INK, 0.5), 3.0, 6)
+		draw_polygon(poly, [Color(col, 0.55)])
+		outline(poly, Color(P.INK, 0.35), 1.5, 6)
 	# a second set of footprints leaves before you arrive
 	for i in 7:
 		var t := i / 7.0

@@ -9,8 +9,9 @@ var _bag: Flat
 
 func _build_world() -> void:
 	load_lines("res://scenes/island/boat.json")
-	make_sea(P.BROWN_PAPER.darkened(0.3))
-	make_sky(P.BROWN_PAPER.darkened(0.22))
+	night = 0.5
+	make_sea(P.BROWN_PAPER.darkened(0.42))
+	make_sky(P.BROWN_PAPER.darkened(0.4))
 	# the flats, far to near
 	flat(preload("res://scenes/island/drawings/moon.gd"), Vector3(30, 36, -175), 16.0, Vector2i(128, 128), 0.0, true, false, false)
 	flat(preload("res://scenes/island/drawings/shore.gd"), Vector3(0, 2.6, -52), 5.2, Vector2i(1024, 64), 0.0, false, true, false)

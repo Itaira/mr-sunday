@@ -22,6 +22,10 @@ const FLAT_SHADER := preload("res://assets/shaders/flat.gdshader")
 @export var reflect := false                  ## a mirrored copy under the waterline
 @export var shadow := true                    ## a paper shadow, down-screen, toward floor 7
 @export var peripheral := false               ## only visible at the edge of the lens
+@export var pivot_bottom := true              ## upright flats scale from their feet, so they stay on the ground
+
+var lit_step := 0.6                           ## set by the station from the painted lights
+var _pivoted := false
 
 var _vp: SubViewport
 var _canvas: Control
@@ -71,7 +75,7 @@ func _ready() -> void:
 		add_child(_shadow)
 	if reflect:
 		_mirror = MeshInstance3D.new()
-		_mirror.mesh = quad
+		_mirror.mesh = quad.duplicate()
 		var mm := ShaderMaterial.new()
 		mm.shader = FLAT_SHADER
 		mm.set_shader_parameter("tex", _vp.get_texture())
@@ -113,10 +117,27 @@ func set_squint(on: bool) -> void:
 	if not animated:
 		_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 
+func set_night(amount: float, colour: Color) -> void:
+	_mat.set_shader_parameter("night", amount)
+	_mat.set_shader_parameter("night_colour", colour)
+
+func set_lit(step: float) -> void:
+	if step != lit_step:
+		lit_step = step
+		_mat.set_shader_parameter("lit", step)
+
 func _process(_delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return
+	if not _pivoted:
+		_pivoted = true
+		# by now the scene has laid flat what lies flat. upright things get their feet as the pivot.
+		if pivot_bottom and absf(rotation.x) < 0.01:
+			(mesh as QuadMesh).center_offset = Vector3(0, height * 0.5, 0)
+			position.y -= height * 0.5
+			if _mirror:
+				_mirror.position.y += height * 0.5
 	var d := global_position.distance_to(cam.global_position)
 	if reference_distance <= 0.0:
 		reference_distance = d

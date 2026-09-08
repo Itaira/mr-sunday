@@ -27,6 +27,7 @@ func _ready() -> void:
 	print("bag=", GameState.bag, " fuse=", GameState.fuse(), " ledger=", GameState.ledger.keys())
 	await _cabin()
 	await _road()
+	await _roam()
 	GameState.complete_loop()
 	print("corrupted=", GameState.is_corrupted(), " bag after reset=", GameState.bag)
 	await SceneRouter.close_eyes(0.1)
@@ -82,6 +83,36 @@ func _cabin() -> void:
 	inside.poke("the old man")
 	check(inside.subtitle.text.contains("bag"), "the third line unlocks from the ledger")
 	inside.queue_free()
+	await get_tree().process_frame
+
+func _roam() -> void:
+	## W walks him forward inside the bounds; the squint is space now, not S
+	var fork = load("res://scenes/island/fork.tscn").instantiate()
+	add_child(fork)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var z0: float = fork.camera.position.z
+	var ev := InputEventKey.new()
+	ev.keycode = KEY_W
+	ev.physical_keycode = KEY_W
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	for i in 12:
+		await get_tree().process_frame
+	ev = InputEventKey.new()
+	ev.keycode = KEY_W
+	ev.physical_keycode = KEY_W
+	ev.pressed = false
+	Input.parse_input_event(ev)
+	await get_tree().process_frame
+	check(fork.camera.position.z < z0 - 0.05, "W walks forward")
+	var yaw0: float = fork.body_yaw
+	for i in 40:
+		await get_tree().process_frame
+	check(is_equal_approx(fork.body_yaw, yaw0), "the body doesn't turn on its own")
+	check(fork.camera.position.z >= fork.roam_bounds.position.y, "walking stays inside the bounds")
+	check(not InputMap.action_get_events("squint").is_empty() and (InputMap.action_get_events("squint")[0] as InputEventKey).physical_keycode == KEY_SPACE, "the squint is space")
+	fork.queue_free()
 	await get_tree().process_frame
 
 func _road() -> void:

@@ -14,19 +14,25 @@ var _looked_said := false
 func _build_world() -> void:
 	load_lines("res://scenes/island/fork.json")
 	look_enabled = true
-	make_sea(P.PAPER_DEEP.darkened(0.12))   # the shore: it gives underfoot
-	make_sky(P.BROWN_PAPER.darkened(0.22))
+	roam = true
+	roam_bounds = Rect2(-5.5, -12.0, 11.0, 13.0)
+	night = 0.8
+	make_sea(P.PAPER_DEEP.darkened(0.4))   # the shore: it gives underfoot
+	make_sky(P.INK)
 	flat(preload("res://scenes/island/drawings/moon.gd"), Vector3(-40, 34, -170), 14.0, Vector2i(128, 128), 0.0, true, false, false)
 	# the path, drawn on the ground
 	var path := flat(preload("res://scenes/island/drawings/path.gd"), Vector3(0, 0.02, -22), 48.0, Vector2i(512, 512), 0.0, false, false, false)
 	path.rotation_degrees = Vector3(-90, 0, 0)
 	# trees on the left, bark on the inside
 	var tree := preload("res://scenes/island/drawings/tree.gd")
-	for i in 6:
-		var x := -7.0 - i * 2.6 + sin(i * 2.3) * 1.2
-		var z := -12.0 - i * 4.2
+	for i in 9:
+		var x := -5.5 - i * 1.9 + sin(i * 2.3) * 1.2
+		var z := -8.0 - i * 3.6
 		flat(tree, Vector3(x, 2.4, z), 4.8 + sin(i * 1.7) * 0.8, Vector2i(128, 256), 0.6, true, false, true)
-	flat(tree, Vector3(9.0, 2.2, -30.0), 4.4, Vector2i(128, 256), 0.6, true, false, true)
+	for i in 4:
+		flat(tree, Vector3(7.0 + i * 1.4, 2.2, -16.0 - i * 6.0), 4.4 + sin(i * 2.1) * 0.6, Vector2i(128, 256), 0.6, true, false, true)
+	# one tree leans over the path, close enough to touch
+	flat(tree, Vector3(-3.2, 2.6, -4.5), 5.2, Vector2i(128, 256), 0.6, true, false, true).rotation_degrees.z = 8.0
 	# the sign
 	flat(preload("res://scenes/island/drawings/signpost.gd"), Vector3(1.2, 1.1, -6.5), 2.2, Vector2i(192, 256), 0.4, true, false, true)
 	# the cabin, right, huge from here

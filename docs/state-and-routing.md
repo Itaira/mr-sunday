@@ -30,5 +30,5 @@ A CanvasLayer with two sheets of black paper, cut edges and all. Every scene cha
 `GameState.reset_run()`. Never call `change_scene_to_file` directly.
 
 `set_squint(amount)` brings the lids to a fraction (0.5 = the halfway line) without a scene change
-and without the busy lock; `IslandStation` drives it from the `squint` input action (hold S). Held past
+and without the busy lock; `IslandStation` drives it from the `squint` input action (hold space; S walks). Held past
 1.6 s, the station calls `reset_loop_to(prologue)`: closing his eyes is a real reset.

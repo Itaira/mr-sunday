@@ -20,3 +20,20 @@ func _draw() -> void:
 	outline(canopy, P.INK, 2.5, _seed + 5)
 	# one fingernail, where the bark was cut
 	draw_arc(Vector2(w * 0.5, h * 0.7), 4.0, 0.0, PI, 10, P.PHOTOFADE.darkened(0.2), 2.0)
+	# every third tree has something hung in it, on a string, at a child's height
+	if _seed % 3 == 0:
+		var top := Vector2(w * 0.72, h * 0.42)
+		var end := top + Vector2(2, h * 0.16)
+		stroke(top, end, P.INK, 1.5, _seed + 9, 1.5)
+		match _seed % 2:
+			0:  # a shoe. small.
+				var shoe := PackedVector2Array([end + Vector2(-6, 0), end + Vector2(6, 0), end + Vector2(9, 8), end + Vector2(-8, 8)])
+				cut_edge(shoe, 3.0)
+				draw_polygon(shoe, [P.GRAPHITE])
+				outline(shoe, P.INK, 1.5, _seed + 3)
+			1:  # a bottle, with a paper in it
+				var bottle := PackedVector2Array([end + Vector2(-4, 0), end + Vector2(4, 0), end + Vector2(5, 14), end + Vector2(-5, 14)])
+				cut_edge(bottle, 3.0)
+				draw_polygon(bottle, [P.PAPER_DEEP])
+				outline(bottle, P.INK, 1.5, _seed + 5)
+				draw_rect(Rect2(end + Vector2(-2, 5), Vector2(4, 6)), P.PAPER)

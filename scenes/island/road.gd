@@ -7,8 +7,14 @@ const MENU := "res://scenes/menu/menu.tscn"
 const DRAW := "res://scenes/island/drawings/"
 const ITEM_NAMES := {"lamp": "lamp", "bread": "bread", "mirror": "mirror", "bag": "bag"}
 
+const DOG_START := Vector3(-7.0, 0.45, -14.0)
+const DOG_END := Vector3(-14.0, 0.45, -30.0)
+
 var _guide: Flat
 var _bread: Flat
+var _dog: Flat
+var _dog_t := 0.0
+var _dog_said := false
 var _mode := ""           # "bread", "bag", "sleep", "on"
 var _bread_settled := false   # accepted. a refusal leaves it on the cloth.
 var _refused := false
@@ -20,15 +26,21 @@ func _build_world() -> void:
 	load_lines("res://scenes/island/road.json")
 	look_enabled = true
 	look_max_yaw = 32.0
-	make_sea(P.PAPER_DEEP.darkened(0.06))
-	make_sky(P.BROWN_PAPER.darkened(0.24))
+	roam = true
+	roam_bounds = Rect2(-4.0, -11.0, 10.0, 12.0)
+	night = 0.85
+	make_sea(P.PAPER_DEEP.darkened(0.42))
+	make_sky(P.INK)
 	flat(load(DRAW + "moon.gd"), Vector3(-36, 30, -170), 12.0, Vector2i(128, 128), 0.0, true, false, false)
 	# the castle, far, marked HEAVEN. huge from here.
 	flat(load(DRAW + "castle.gd"), Vector3(-10, 8, -90), 18.0, Vector2i(256, 256), 1.3, true, false, true)
 	var tree := load(DRAW + "tree.gd")
-	for i in 6:
+	for i in 10:
 		var side := -1.0 if i % 2 == 0 else 1.0
-		flat(tree, Vector3(side * (6.0 + i * 1.2), 2.4, -14.0 - i * 5.0), 4.8 + sin(i * 1.7) * 0.8, Vector2i(128, 256), 0.6, true, false, true)
+		flat(tree, Vector3(side * (4.5 + i * 0.9), 2.4, -6.0 - i * 3.2), 4.8 + sin(i * 1.7) * 0.8, Vector2i(128, 256), 0.6, true, false, true)
+	# the dog, far off on the left, only at the edge of the lens. it won't come near the fire.
+	_dog = flat(load(DRAW + "dog.gd"), DOG_START, 0.9, Vector2i(128, 96), 0.3, true, false, true, true)
+	_dog.peripheral = true
 	# the fire, the traveler, the bread
 	flat(load(DRAW + "fire.gd"), Vector3(3.4, 0.5, -6.0), 1.0, Vector2i(128, 128), 0.5, true, false, false, true)
 	var traveler := flat(load(DRAW + "traveler.gd"), Vector3(4.7, 0.8, -6.9), 1.6, Vector2i(192, 256), 0.5, true, false, true)
@@ -37,6 +49,8 @@ func _build_world() -> void:
 	# the footprints, on the ground, leaving
 	var prints := flat(load(DRAW + "footprints.gd"), Vector3(1.4, 0.01, -9.5), 5.0, Vector2i(256, 256), 0.0, false, false, false)
 	prints.rotation_degrees = Vector3(-90, 0, 0)
+	prints.pivot_bottom = false
+	light(Vector3(3.4, 0.5, -6.0), 2.6)
 	# the Guide. not here yet.
 	_guide = flat(load(DRAW + "guide_stand.gd"), Vector3(-1.5, 0.92, -3.2), 1.85, Vector2i(192, 256), 0.5, true, false, true, true)
 	_guide.visible = false
@@ -45,6 +59,18 @@ func _build_world() -> void:
 	hotspot(_bread, "the bread", _offer_bread)
 	hotspot(prints, "the footprints", func(): _line(lines.footprints, 3.0))
 	hint.text = "click what you can reach   ·   hold S to squint"
+
+func _process(delta: float) -> void:
+	super(delta)
+	if done or _dog == null:
+		return
+	var ang := looking_at(_dog.global_position)
+	if ang > 30.0 and _dog_t < 1.0:
+		_dog_t = minf(1.0, _dog_t + delta * 0.04)
+		_dog.position = DOG_START.lerp(DOG_END, _dog_t)
+	elif ang < 14.0 and _dog_t > 0.1 and not _dog_said and subtitle.text == "":
+		_dog_said = true
+		_line(lines.dog, 3.0)
 
 func _line(text: String, seconds := 2.6) -> void:
 	say(text)

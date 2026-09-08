@@ -30,6 +30,20 @@ const SQUINT_LIMIT := 1.6
 @export var base_yaw := 0.0
 ## ash falls in the open. indoors, a station turns it off in _build_world().
 var ash := true
+## free roam: W/S or the arrows walk, A/D turn the body, the mouse turns the head on top.
+@export var roam := false
+@export var roam_bounds := Rect2(-6, -14, 12, 15)   # x from, z from, width, depth
+@export var walk_speed := 1.7
+@export var turn_speed := 75.0
+var body_yaw := 0.0
+var _walking := false
+## the dark. 0 = paper page, 1 = night: distance darkens flats instead of lightening them.
+var night := 0.0
+## painted lights (the lamp, the fire). flats brighten in three steps near one. no Light3D.
+var lights: Array[Vector3] = []
+## lines that happen on a timer, never twice
+var ambient: Array = []
+var _ambient_t := 0.0
 
 ## a thing in the room he can reach for. named, so tests and dev tools can poke it.
 class Hotspot:
@@ -37,6 +51,7 @@ class Hotspot:
 	var label: String
 	var on_click: Callable
 	var enabled := true
+	var reach := 4.5      ## metres. further than this, a click walks him there first
 
 var lines: Dictionary = {}
 var hotspots: Array[Hotspot] = []
@@ -68,9 +83,14 @@ func _ready() -> void:
 	aside.text = ""
 	subtitle.text = ""
 	strip.visible = false
-	hint.text = "hold S to squint"
+	hint.text = "hold space to squint"
 	cursor.text = ""
 	_build_world()
+	if roam:
+		hint.text = "walk with WASD   ·   click what you can reach   ·   hold space to squint"
+	for f in flats:
+		f.set_night(night, P.INK)
+	_ambient_t = randf_range(14.0, 26.0)
 	if ash:
 		_add_ash()
 	_opening()
@@ -81,6 +101,30 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		var h := hovered
 		get_viewport().set_input_as_handled()
+		if _walking:
+			return
+		if roam and camera.position.distance_to(h.flat.global_position) > h.reach:
+			_walk_then(h)
+		else:
+			h.on_click.call()
+
+func _walk_then(h: Hotspot) -> void:
+	## too far to reach: walk up to it, then reach
+	_walking = true
+	var target := h.flat.global_position
+	var to := Vector3(target.x - camera.position.x, 0, target.z - camera.position.z)
+	var dist := to.length()
+	var stop := to.normalized() * maxf(dist - h.reach * 0.55, 0.0)
+	var dest := camera.position + stop
+	var yaw := rad_to_deg(atan2(-to.x, -to.z))
+	var tw := create_tween().set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
+	tw.set_parallel(true)
+	tw.tween_property(camera, "position:x", dest.x, stop.length() / walk_speed)
+	tw.tween_property(camera, "position:z", dest.z, stop.length() / walk_speed)
+	tw.tween_property(self, "body_yaw", yaw - base_yaw, 0.6)
+	await tw.finished
+	_walking = false
+	if not done and h.enabled:
 		h.on_click.call()
 
 # --- overrides --------------------------------------------------------------
@@ -192,6 +236,14 @@ func flat(drawing: GDScript, at: Vector3, height: float, px: Vector2i, wrong: fl
 	flats.append(f)
 	return f
 
+func light(at: Vector3, pool_radius := 1.6) -> void:
+	## a painted light: flats near it stay bright, and a pool of tallow lies on the ground under it
+	lights.append(at)
+	if pool_radius > 0.0:
+		var pool := flat(load("res://scenes/island/drawings/light_pool.gd"), Vector3(at.x, 0.015, at.z), pool_radius * 2.0, Vector2i(128, 128), 0.0, false, false, false)
+		pool.rotation_degrees = Vector3(-90, 0, 0)
+		pool.pivot_bottom = false
+
 func hotspot(f: Flat, label: String, on_click: Callable) -> Hotspot:
 	var h := Hotspot.new()
 	h.flat = f
@@ -229,11 +281,12 @@ func flat_screen_rect(f: Flat) -> Rect2:
 	var q := f.mesh as QuadMesh
 	var hw := q.size.x * 0.5
 	var hh := q.size.y * 0.5
+	var o := q.center_offset
 	var lo := Vector2(INF, INF)
 	var hi := Vector2(-INF, -INF)
 	var to_screen := screen.size / Vector2(world.size)
 	for c in [Vector3(-hw, -hh, 0), Vector3(hw, -hh, 0), Vector3(hw, hh, 0), Vector3(-hw, hh, 0)]:
-		var wp: Vector3 = f.global_transform * c
+		var wp: Vector3 = f.global_transform * (c + o)
 		if camera.is_position_behind(wp):
 			return Rect2()
 		var sp := camera.unproject_position(wp) * to_screen + screen.position
@@ -294,14 +347,62 @@ func _process(delta: float) -> void:
 	# a slow roll of a degree either way. the room is never quite level.
 	camera.rotation_degrees.z = sin(_t * 0.35) * 1.1
 	camera.position.y = 0.9 + sin(_t * 0.9) * 0.02
+	if roam and not done and not _walking and not _squinting:
+		_process_roam(delta)
 	if look_enabled and not done:
 		var vp := get_viewport().get_visible_rect().size
 		var mx := get_viewport().get_mouse_position().x / maxf(vp.x, 1.0)
-		var target := base_yaw - (mx - 0.5) * 2.0 * look_max_yaw
+		var target := base_yaw + body_yaw - (mx - 0.5) * 2.0 * look_max_yaw
 		_yaw = lerpf(_yaw, target, minf(1.0, delta * 3.0))
 		camera.rotation_degrees.y = _yaw
 	_process_squint(delta)
 	_process_hotspots()
+	_process_lights()
+	_process_ambient(delta)
+
+func _process_roam(delta: float) -> void:
+	var dir := 0.0
+	var turn := 0.0
+	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP): dir += 1.0
+	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN): dir -= 1.0
+	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT): turn += 1.0
+	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT): turn -= 1.0
+	body_yaw += turn * turn_speed * delta
+	if dir != 0.0:
+		var yaw := deg_to_rad(camera.rotation_degrees.y)
+		var fwd := Vector3(-sin(yaw), 0, -cos(yaw))
+		var p := camera.position + fwd * dir * walk_speed * delta
+		p.x = clampf(p.x, roam_bounds.position.x, roam_bounds.end.x)
+		p.z = clampf(p.z, roam_bounds.position.y, roam_bounds.end.y)
+		camera.position.x = p.x
+		camera.position.z = p.z
+
+func _process_lights() -> void:
+	if night <= 0.0:
+		return
+	for f in flats:
+		var step := 0.3 if lights.size() > 0 else 0.6
+		for l in lights:
+			var d := f.global_position.distance_to(l)
+			if d < 3.2:
+				step = 1.0
+				break
+			elif d < 7.0:
+				step = maxf(step, 0.6)
+		f.set_lit(step)
+
+func _process_ambient(delta: float) -> void:
+	## something small, on a timer, never the same one twice
+	if done or ambient.is_empty() or subtitle.text != "":
+		return
+	_ambient_t -= delta
+	if _ambient_t > 0.0:
+		return
+	_ambient_t = randf_range(22.0, 40.0)
+	var text: String = ambient.pick_random()
+	ambient.erase(text)
+	say(text)
+	get_tree().create_timer(3.2).timeout.connect(func(): if subtitle.text == text: say(""))
 
 func looking_at(pos: Vector3) -> float:
 	## degrees between where the camera points and the thing. small = looking straight at it.
@@ -370,6 +471,7 @@ func offer_list(labels: Array) -> void:
 	choices.visible = true
 
 func _wire_choice(b: Button, index: int) -> void:
+	b.focus_mode = Control.FOCUS_NONE   # space is the squint, not a button press
 	b.mouse_entered.connect(func(): hover.target = b)
 	b.mouse_exited.connect(func(): if hover.target == b: hover.target = null)
 	b.pressed.connect(func(): _choose(index))
@@ -391,6 +493,7 @@ func _add_dev_bar() -> void:
 	for k in places:
 		var b := Button.new()
 		b.flat = true
+		b.focus_mode = Control.FOCUS_NONE
 		b.text = "[dev] " + k
 		b.theme_type_variation = &"Typewriter"
 		b.add_theme_font_size_override("font_size", 12)
@@ -398,6 +501,7 @@ func _add_dev_bar() -> void:
 		bar.add_child(b)
 	var end := Button.new()
 	end.flat = true
+	end.focus_mode = Control.FOCUS_NONE
 	end.text = "[dev] end loop"
 	end.theme_type_variation = &"Typewriter"
 	end.add_theme_font_size_override("font_size", 12)
@@ -415,3 +519,5 @@ func wait(seconds: float) -> void:
 
 func load_lines(path: String) -> void:
 	lines = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if lines.has("ambient"):
+		ambient = (lines.ambient as Array).duplicate()

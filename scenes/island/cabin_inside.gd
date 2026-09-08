@@ -12,13 +12,19 @@ var _door: Flat
 var _said := 0
 var _mouth_done := false
 var _clock_said := false
+var _turn_extra := 0.0
+var _turn_noticed := false
 
 func _build_world() -> void:
 	load_lines("res://scenes/island/cabin.json")
 	lines = lines.inside
 	look_enabled = true
 	look_max_yaw = 36.0
+	roam = true
+	roam_bounds = Rect2(-2.5, -3.6, 5.0, 5.2)
+	night = 0.7
 	ash = false
+	ambient = (lines.ambient as Array).duplicate()
 	make_room(P.BROWN_PAPER.darkened(0.38), P.KITCHEN.darkened(0.42))
 	var visits := int(GameState.flags.get("cabin_visits", 1))
 	# the old man. not a billboard: a cut-out turned a little more toward the door each time.
@@ -32,9 +38,11 @@ func _build_world() -> void:
 		var lamp := flat(load(DRAW + "lamp.gd"), Vector3(-2.75, 1.6, -3.2), 0.6, Vector2i(96, 128), 0.5, true, false, true)
 		lamp.rotation_degrees = Vector3(0, 60, 0)
 		hotspot(lamp, "the lamp", _take_lamp)
+		light(Vector3(-2.75, 1.6, -3.2), 2.4)
 	# the hatch in the floor
 	_hatch = flat(load(DRAW + "hatch.gd"), Vector3(0.7, 0.02, -2.4), 1.2, Vector2i(256, 256), 0.0, false, false, false)
 	_hatch.rotation_degrees = Vector3(-90, 0, 0)
+	_hatch.pivot_bottom = false
 	_hatch.canvas().set("open", not GameState.has_flag("hatch_closed"))
 	# the wall of her
 	var wall := flat(load(DRAW + "photo_wall.gd"), Vector3(3.15, 1.4, -2.2), 2.3, Vector2i(512, 512), 0.0, false, false, false)
@@ -43,7 +51,20 @@ func _build_world() -> void:
 	hotspot(_door, "the door", _touch_door)
 	hotspot(_hatch, "the hatch", _reach_hatch)
 	hotspot(wall, "the photographs", func(): _line(lines.photos, 3.2))
-	hint.text = "click what you can reach   ·   hold S to squint"
+	hint.text = "walk with WASD   ·   click what you can reach   ·   hold space to squint"
+
+func _process(delta: float) -> void:
+	super(delta)
+	if done or _old_man == null:
+		return
+	# he turns toward the door while you're not looking. look back and he's turned.
+	var ang := looking_at(_old_man.global_position)
+	if ang > 58.0 and _turn_extra < 30.0:
+		_turn_extra = minf(30.0, _turn_extra + delta * 6.0)
+		_old_man.rotation_degrees.y += delta * 6.0
+	elif ang < 20.0 and _turn_extra > 12.0 and not _turn_noticed and subtitle.text == "":
+		_turn_noticed = true
+		_line(lines.turned, 3.0)
 
 func _line(text: String, seconds := 2.6) -> void:
 	say(text)
@@ -93,6 +114,11 @@ func _touch_door() -> void:
 func _take_lamp() -> void:
 	GameState.take("lamp")
 	remove_hotspot("the lamp")
+	# the room is darker without it. the pool on the floor goes with it.
+	lights.clear()
+	for f in flats:
+		if f.drawing and f.drawing.resource_path.ends_with("light_pool.gd"):
+			f.visible = false
 	_line(lines.lamp, 2.8)
 
 func _reach_hatch() -> void:

@@ -16,41 +16,61 @@ func _build_world() -> void:
 	lines = lines.outside
 	look_enabled = true
 	look_max_yaw = 30.0
+	roam = true
+	roam_bounds = Rect2(-5.0, -7.2, 10.0, 8.2)
+	night = 0.85
 	# coming back out of the cabin isn't a new visit; arriving from the path is
 	if GameState.has_flag("cabin_returning"):
 		GameState.set_flag("cabin_returning", false)
 	else:
 		GameState.set_flag("cabin_visits", int(GameState.flags.get("cabin_visits", 0)) + 1)
 	_visits = int(GameState.flags.get("cabin_visits", 1))
-	make_sea(P.PAPER_DEEP.darkened(0.06))  # any darker and the look pulls it to photo-fade pink
-	make_sky(P.BROWN_PAPER.darkened(0.22))
+	ambient = (lines.ambient as Array).duplicate()
+	make_sea(P.PAPER_DEEP.darkened(0.42))  # night: grey paper. in daylight anything past .06 went photo-fade pink
+	make_sky(P.INK)
 	flat(load(DRAW + "moon.gd"), Vector3(28, 34, -170), 14.0, Vector2i(128, 128), 0.0, true, false, false)
 	var tree := load(DRAW + "tree.gd")
-	for i in 5:
-		var x := -9.0 + i * 5.0 + sin(i * 2.3) * 1.6
-		flat(tree, Vector3(x, 2.4, -22.0 - absf(sin(i * 1.3)) * 6.0), 4.8 + sin(i * 1.7) * 0.8, Vector2i(128, 256), 0.6, true, false, true)
+	for i in 7:
+		var x := -11.0 + i * 3.8 + sin(i * 2.3) * 1.6
+		flat(tree, Vector3(x, 2.4, -14.0 - absf(sin(i * 1.3)) * 8.0), 4.8 + sin(i * 1.7) * 0.8, Vector2i(128, 256), 0.6, true, false, true)
+	for i in 3:
+		flat(tree, Vector3(-7.5 + i * 15.0 * (i % 2) - 1.0, 2.5, -3.0 - i * 2.5), 5.0, Vector2i(128, 256), 0.6, true, false, true)
 	# the warding circle on the ground. wider every visit.
 	var radius := 4.5 + (_visits - 1) * 2.5
 	var ring := flat(load(DRAW + "ring.gd"), Vector3(0, 0.01, -8.0), radius * 2.0 * 512.0 / 472.0, Vector2i(512, 512), 0.0, false, false, false)
 	ring.rotation_degrees = Vector3(-90, 0, 0)
+	ring.pivot_bottom = false
 	ring.canvas().set("radius_px", 236.0)
 	ring.canvas().set("visits", _visits)
 	# the cabin, and what's nailed to it. all of it scales together, wrongly.
 	flat(load(DRAW + "cabin_front.gd"), Vector3(0, 3.2, -9.0), 6.4, Vector2i(512, 512), 1.3, true, false, true)
 	var door := flat(load(DRAW + "door.gd"), Vector3(0, 1.49, -8.7), 1.85, Vector2i(128, 256), 1.3, true, false, false)
-	var photo := flat(load(DRAW + "photo_burned.gd"), Vector3(-0.85, 1.9, -8.65), 0.55, Vector2i(128, 160), 1.3, true, false, false)
+	# the photograph is never in the same place twice: by the door, on the step, in a tree
+	var photo_spots := [Vector3(-0.85, 1.9, -8.65), Vector3(-0.7, 0.75, -8.25), Vector3(-3.2, 1.6, -3.4)]
+	var photo := flat(load(DRAW + "photo_burned.gd"), photo_spots[(_visits - 1) % photo_spots.size()], 0.55, Vector2i(128, 160), 1.3 if _visits % 3 != 0 else 0.5, true, false, false)
 	var clock := flat(load(DRAW + "clock.gd"), Vector3(0.95, 2.1, -8.65), 0.5, Vector2i(128, 128), 1.3, true, false, false)
-	var sandwich := flat(load(DRAW + "sandwich.gd"), Vector3(0.55, 0.66, -8.3), 0.3, Vector2i(128, 96), 1.3, true, false, true)
-	# the talismans nearest the road
-	var hat := flat(load(DRAW + "hat_nailed.gd"), Vector3(-2.4 - (_visits - 1) * 0.8, 0.45, -4.2 + (_visits - 1) * 0.6), 0.9, Vector2i(128, 128), 0.5, true, false, true)
+	# the sandwich is on the step the first time. after that it's gone, and nobody took it.
+	if _visits == 1:
+		var sandwich := flat(load(DRAW + "sandwich.gd"), Vector3(0.55, 0.66, -8.3), 0.3, Vector2i(128, 96), 1.3, true, false, true)
+		hotspot(sandwich, "the sandwich", _sandwich)
+	# the talismans nearest the road. one more hat every visit.
 	var tal := flat(load(DRAW + "talismans.gd"), Vector3(2.2 + (_visits - 1) * 0.8, 0.4, -3.6 + (_visits - 1) * 0.6), 0.8, Vector2i(128, 128), 0.5, true, false, true)
+	for k in _visits:
+		var a := PI * 0.5 + 0.55 + k * 0.5
+		var hat := flat(load(DRAW + "hat_nailed.gd"), Vector3(cos(a) * radius, 0.45, -8.0 + sin(a) * radius), 0.9, Vector2i(128, 128), 0.5, true, false, true)
+		hotspot(hat, "the hat" if k == 0 else "another hat", func(): _line(lines.hat))
+	# a second set of footprints leaves the yard before you arrive
+	var prints := flat(load(DRAW + "footprints.gd"), Vector3(3.0, 0.01, -5.0), 4.0, Vector2i(256, 256), 0.0, false, false, false)
+	prints.rotation_degrees = Vector3(-90, 0, 40)
+	prints.pivot_bottom = false
+	# the only light: the window, while the lamp is on its hook
+	if not GameState.has_item("lamp"):
+		light(Vector3(-1.46, 2.3, -8.9), 2.2)
 	hotspot(door, "the door", _door)
 	hotspot(photo, "the photograph", func(): _line(lines.photo_loop2 if GameState.is_corrupted() else lines.photo))
 	hotspot(clock, "the clock", func(): _line(lines.clock))
-	hotspot(sandwich, "the sandwich", _sandwich)
-	hotspot(hat, "the hat", func(): _line(lines.hat))
 	hotspot(tal, "the circle", func(): _line(lines.talismans))
-	hint.text = "click what you can reach   ·   hold S to squint"
+	hint.text = "walk with WASD   ·   click what you can reach   ·   hold space to squint"
 
 func _line(text: String, seconds := 2.6) -> void:
 	say(text)

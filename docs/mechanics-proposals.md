@@ -12,7 +12,7 @@ per-loop artefact, a second sight, and a few cheap tricks the engine makes easy.
 
 ## 1. The squint (from Fran Bow's pill)
 
-**Built** on the boat, the fork, the cabin (the locked door's squint plate is the placeholder photograph of the bedroom door) and the road (hold S; `IslandStation._process_squint`, `SceneRouter.set_squint`, `GameState.squint()`; the sea becomes linoleum; held past 1.6 s resets to the prologue).
+**Built** on the boat, the fork, the cabin (the locked door's squint plate is the placeholder photograph of the bedroom door) and the road (hold space; `IslandStation._process_squint`, `SceneRouter.set_squint`, `GameState.squint()`; the sea becomes linoleum; held past 1.6 s resets to the prologue).
 
 **What.** Hold a key and his eyes half-close: the SceneRouter lids come in to the halfway line, and
 through the slit the scene is a second drawing, the room as it actually is. The boat's water shows the

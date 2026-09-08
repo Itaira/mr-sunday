@@ -57,7 +57,9 @@ station has a typewriter dev bar top-left (menu / boat / fork / cabin / inside /
 
 ## The rules that are load-bearing
 
-- Scene changes only via `SceneRouter.blink_to()` / `reset_loop_to()`. The squint is `SceneRouter.set_squint(0.5)`.
+- Scene changes only via `SceneRouter.blink_to()` / `reset_loop_to()`. The squint is `SceneRouter.set_squint(0.5)`, on **space** (S walks).
+- The island is dark on purpose (user's call, evening of 2026-09-08): grey paper ground, ink sky, painted lights only (`light()`), three lit steps, no `Light3D`, no widening of the palette. Free roam is inside each station (`roam`, `roam_bounds`), not one continuous island.
+- Creepy details go through the ambient list in each scene's JSON, or as a specific mechanism (the photo that moves, the old man who turns unseen, the dog that leads only unseen). Never a sting, never a lunge.
 - `GameState.take(id)` = picked up. `accept(id)` = accepted an offer (permanent mark). `refuse()` = shortens the fuse. `squint()` = a little fuse. Never show hunger as a number; `fuse()` is 0–3 and hides dialogue options, polite ones first.
 - Rewards are never handed over: the giver calls `GameState.earn(id)`; a later scene checks `ledger` and puts it in the bag.
 - Lines live in a JSON per scene (`boat.json`, `fork.json`, `cabin.json`, `road.json`). No nested ifs for dialogue.
@@ -67,7 +69,7 @@ station has a typewriter dev bar top-left (menu / boat / fork / cabin / inside /
 
 ## What to build next, in order
 
-1. **The camera rail.** Stations blink between each other; the walks inside a station (up to the cabin door, out to the road) are already real camera moves. The bible wants the walks *between* stations through the diorama too: `IslandStation` has the camera, add a rail path and a `walk_to()`, and let the fork's cabin flat become the cabin station's front without a cut.
+1. **The camera rail.** Stations blink between each other; inside a station the player now walks freely (WASD) and the authored walks (up to the cabin door, out to the road) are camera tweens. The bible wants the walks *between* stations through the diorama too: `IslandStation` has the camera, add a rail path and a `walk_to()`, and let the fork's cabin flat become the cabin station's front without a cut.
 2. **Hospital → home → loop end**, so loop 1 closes properly. Right now the road ends the loop with `complete_loop()` + `reset_loop_to(menu)` because Heaven doesn't exist; keep that hand-off point (`road.gd`, `_go_on`) and put the castle gate there. The hospital and home use the same station system with the settings turned right (true scale, true perspective, photographic sheets).
 3. **The Polaroid** (approved, in the bible): at loop end the Guide "takes a photograph". Store a small dictionary per loop in loop state (bag, fuse, lies, floors) and paste a drawn photo of it on the cabin wall next loop, oldest at the bottom. `photo_wall.gd` is where it lands; `Flat.canvas().set()` + `redraw()` is how a drawing takes data.
 4. **Tidy up** (approved): a free verb on domestic objects that pastes a child's drawing of the clean object over it and counts silently. Cabin and floor 3 first. The hotspot system is the hook; a tidied flat swaps its drawing.
@@ -88,7 +90,7 @@ station has a typewriter dev bar top-left (menu / boat / fork / cabin / inside /
 - **Chrome throttles the game in an unfocused tab.** Timers and tweens only advance while the tab is in front. When testing through browser automation, only immediate reactions are verifiable; timed dialogue is not. Play it by hand for that.
 - **The first click on a fresh Godot web canvas is often eaten** by focus. Click twice when testing.
 - **Chrome caches `index.pck`.** After a local re-export, `python3 -m http.server` still serves the old game to a tab that has seen it. Serve with `Cache-Control: no-store` (a ten-line handler) and hard-reload, or you'll test last session's build. Cost half an hour on 2026-09-08.
-- **In an unfocused tab Godot reports the mouse at (0,0)**, so mouse-look stations drift to full left yaw between screenshots. Not a bug.
+- **In an unfocused tab Godot reports the mouse at (0,0)** and can hold stale key state, so mouse-look stations drift and free-roam stations can spin between screenshots. Click the canvas first. Not a bug: `tests/smoke.gd` checks the body never turns on its own.
 - **Ground sheets darker than `PAPER_DEEP.darkened(0.06)` turn pink**: the look shader snaps them to photo-fade. The fork keeps its slightly pink shore on purpose; the cabin and the road are paper.
 - **Hung sheets need grain in two axes**: `sheet.gdshader` uses `x + z` for hung planes so side walls don't streak.
 - **Vercel's production branch can't be set through the public API**; it's a dashboard setting. Switching it does not promote old builds: re-run the workflow (`gh workflow run "Export web and deploy"`).

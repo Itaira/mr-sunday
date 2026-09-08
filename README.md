@@ -14,7 +14,9 @@ The game is Godot 4.7 and is published under `/play/`.
 Dev shortcuts (debug builds only):
 
 - On the menu, press **L** to toggle the corrupted state without playing a loop.
-- On the boat, `[dev] skip to end of loop 1` completes the loop and resets to the menu the real way — eyes close, run state wiped, menu corrupted.
+- In a web debug build, open `index.html#boat` (or `#fork`, `#cabin`, `#prologue`) to land on a scene directly.
+- In the cabin placeholder, `[dev] skip to end of loop 1` completes the loop and resets to the menu the real way — eyes close, run state wiped, menu corrupted.
+- Hold **S** anywhere on the island to squint.
 - Save lives at `user://sunday.save` (on Linux: `~/.local/share/godot/app_userdata/Mr Sunday/`). Delete it to start clean, or call `GameState.wipe()` from a script.
 
 ## Test the web build locally
@@ -44,13 +46,22 @@ The first run of the action creates the `deploy` branch. If Vercel complains the
 
     project.godot          Godot project (GL Compatibility renderer — required for web)
     export_presets.cfg     the Web preset
+    HANDOFF.md             where things stand and what to build next
+    docs/                  living documentation; start at docs/main.md
     scripts/autoload/
+      palette.gd           the only colours in Hell, by name
       game_state.gd        everything that survives a scene change; save file that's dated too early
       scene_router.gd      every scene change is his eyes closing — use SceneRouter.blink_to()
+    assets/
+      fonts/               Libre Franklin (system), Special Elite (typewriter), Schoolbell (the Guide's hand)
+      theme/sunday.tres    the one Theme
+      shaders/             paper, look (the screen), flat (a cut-out), sheet (sea/sky)
     scenes/
       menu/                the main menu. clean first; corrupted after loop 1
       prologue/            the plane (placeholder)
-      island/              the boat (placeholder); cabin, road next
+      island/              station.tscn + island_station.gd (the room), boat, fork (built), cabin (placeholder)
+        drawings/          Crayon drawings: code placeholders for scanned art, one per flat
+      ui/                  guide_line, pencil
       heaven/              floors 1–7, one folder each, one genre each
       hospital/            waking up, the walk home
     site/                  the story bible + vercel.json for the deploy branch
@@ -62,4 +73,6 @@ The first run of the action creates the `deploy` branch. If Vercel complains the
 - Scene changes go through `SceneRouter.blink_to()` or `SceneRouter.reset_loop_to()`. Never `change_scene_to_file` directly.
 - Things he takes: `GameState.take(id)`. Things he *accepts* from someone: `GameState.accept(id)` — that binds him. Things he refuses: `GameState.refuse()`.
 - Rewards are never handed over. The giving scene calls `GameState.earn(id)`; the receiving scene checks `GameState.ledger` and puts it in the bag itself, a floor later.
-- Nothing jump-scares.
+- Island scenes are stations: inherit `scenes/island/station.tscn`, extend `IslandStation`, put the lines in a JSON next to the scene.
+- Colours come from `Palette`, fonts from the Theme. Every drawing is a slot for a scan; placeholders stay marked.
+- Nothing jump-scares. See `docs/art-direction.md` for the checklist.

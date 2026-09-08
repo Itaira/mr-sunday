@@ -11,12 +11,23 @@ Two tiers of state, saved as JSON to `user://sunday.save` (the `saved_at` stamp 
 
 Rules that scenes must follow:
 
-- `take(id)` — he picked something up. No moral weight.
-- `accept(id)` — he accepted an offer. Adds a permanent mark, resets hunger.
-- `refuse()` — shortens the fuse (hunger +0.12). Never show hunger as a number. Use `fuse()` (0–3) to hide dialogue options, polite ones first.
+- `take(id)` — he picked something up. No moral weight. The bag, the mirror in loop 2, the lamp.
+- `accept(id)` — he accepted an offer. Adds a permanent mark, resets hunger. The bread.
+- `refuse()` — shortens the fuse (hunger +0.12). Leaving the bag, refusing a dish.
+- `squint()` — a little fuse (hunger +0.04). Every time the eyes half-close.
 - `earn(reward_id)` — the giver logs a debt in the ledger. A *later* scene checks `ledger` and puts the item in the bag itself.
-- `is_corrupted()` — true once a loop has completed. Drives the corrupted menu.
+- `set_flag(name)` / `has_flag(name)` — scene-to-scene facts: `squinted`, `fork_left`, `fork_right`, `followed_dog`, `prologue_choice_*`.
+- `fuse()` — 0–3. Never show hunger as a number; hide dialogue options, polite ones first.
+- `is_corrupted()` — true once a loop has completed. Drives the corrupted menu and the loop-2 variants.
+
+Planned (approved in the bible, not built): a per-loop record for the Polaroid, and a tidy-up counter.
 
 ## SceneRouter (`scripts/autoload/scene_router.gd`)
 
-A CanvasLayer with two black lids. Every scene change is `blink_to(path, hold)`. The end of a loop is `reset_loop_to(path)`, which also calls `GameState.reset_run()`. Never call `change_scene_to_file` directly.
+A CanvasLayer with two sheets of black paper, cut edges and all. Every scene change is
+`blink_to(path, hold)`. The end of a loop is `reset_loop_to(path)`, which also calls
+`GameState.reset_run()`. Never call `change_scene_to_file` directly.
+
+`set_squint(amount)` brings the lids to a fraction (0.5 = the halfway line) without a scene change
+and without the busy lock; `IslandStation` drives it from the `squint` input action (hold S). Held past
+1.6 s, the station calls `reset_loop_to(prologue)`: closing his eyes is a real reset.

@@ -12,6 +12,8 @@ per-loop artefact, a second sight, and a few cheap tricks the engine makes easy.
 
 ## 1. The squint (from Fran Bow's pill)
 
+**Built** on the boat and the fork (hold S; `IslandStation._process_squint`, `SceneRouter.set_squint`, `GameState.squint()`; the sea becomes linoleum; held past 1.6 s resets to the prologue).
+
 **What.** Hold a key and his eyes half-close: the SceneRouter lids come in to the halfway line, and
 through the slit the scene is a second drawing, the room as it actually is. The boat's water shows the
 kitchen floor. The cabin's locked door is the bedroom door. Floor 1's dining room is the kitchen table
@@ -26,6 +28,8 @@ existing lid tween. Medium.
 **Extends.** "How it plays" and "The interface is not safe."
 
 ## 2. The Polaroid of every loop (from Inscryption's death card)
+
+**Not built.** Lands with the cabin's photo wall and the loop end.
 
 **What.** Every time he closes his eyes to end a loop, the Guide takes a photograph. He has no eyes, so
 the photograph is of whatever he was told: it shows the bag's contents, the fuse level, the last lie.
@@ -42,6 +46,8 @@ shown to the player as data.
 
 ## 3. Tidy up (from Little Misfortune's glitter)
 
+**Not built.** Cabin first.
+
 **What.** A free verb, usable on almost anything domestic: fold it, wipe it, put it away. The cut-out
 gets a child's drawing of itself clean pasted over it, with a small paper sound. It changes the image,
 never the outcome. The Guide counts silently.
@@ -56,6 +62,8 @@ state. Low.
 **Extends.** "Hunger is temptation" (a fourth verb, hooked to a rule) and "Directing the moment."
 
 ## 4. The first wrong line goes to you (from Little Misfortune's narrator)
+
+**Built** on the boat (`say_aside`, the `aside` line in `boat.json`).
 
 **What.** On the boat, after "She said you'd take it," the subtitle reads a line the man does not hear,
 addressed to the player in second person: "You'll want to remember that, not him." The man's dialogue

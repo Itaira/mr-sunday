@@ -1,0 +1,9 @@
+{
+	"opening": ["[a fork]", "The sign has two arms. One says cabin. The other says nothing."],
+	"claws": "[claws, off to the left. you didn't see anything.]",
+	"looked": "[nothing on the left path]",
+	"right": "Right. The cabin is bigger than it should be from here.",
+	"left": "Left. Nothing's marked. Something goes ahead of you into the trees, and when you get there, it's the cabin anyway.",
+	"squint": "[the path is a hallway]",
+	"choices": {"right": "Right, to the cabin", "left": "Left"}
+}

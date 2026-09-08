@@ -137,6 +137,10 @@ SubViewport's update rate from Hunter distance; floor 7 is a RichTextLabel with 
 | Generic horror serif, "distressed" display font | One of the five voices |
 | Screen shake, sting, lunge | The camera holds. The thing was already there. |
 
+## Built so far (2026-09-08)
+
+- Palette autoload, Theme with the three voices, paper shader, pencil line, cut-paper lids, the menu in full (clean and corrupted), the boat flat rowing at 12 fps with its down-screen shadow. Not yet: the 960×540 SubViewport and posterize/palette-clamp shader, the flat mesh + camera rig, the Puppet and GuideLine scenes, any photographed placeholders.
+
 ## Production plan
 
 1. **Placeholder kit now:** paper-grain sheets in the kitchen colours, a pencilled "placeholder" stamp, `ph_` filenames. The real shoot replaces them file for file.

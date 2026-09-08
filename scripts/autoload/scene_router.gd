@@ -1,33 +1,60 @@
 ## SceneRouter — every scene change is his eyes closing and opening.
-## Two black lids come in from top and bottom, the scene swaps behind them,
-## the lids go back. Use blink_to() everywhere instead of change_scene.
+## Two sheets of black paper come in from top and bottom, cut edges and all; the scene
+## swaps behind them; the sheets go back. Use blink_to() everywhere instead of change_scene.
 extends CanvasLayer
 
 signal eyes_closed
 signal eyes_opened
 
-var _top: ColorRect
-var _bottom: ColorRect
+const LID_COLOUR := Color("141210")  # black paper, not pure black
+
+class Lid extends Control:
+	## A sheet of black paper. The edge facing the middle of the screen is cut with scissors.
+	var hangs_from_top := true
+	var _jit := PackedFloat32Array()
+	func _init(top: bool) -> void:
+		hangs_from_top = top
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 11 if top else 23
+		for i in 49:
+			_jit.append(rng.randf_range(-3.5, 3.5))
+		resized.connect(queue_redraw)
+	func _draw() -> void:
+		var w := size.x
+		var h := size.y
+		if w <= 0.0 or h <= 0.0:
+			return
+		# the cut can't be deeper than the sheet is tall, or the polygon folds over itself
+		var j := minf(1.0, h / 12.0)
+		var pts := PackedVector2Array()
+		if hangs_from_top:
+			pts.append(Vector2(0, -2))
+			pts.append(Vector2(w, -2))
+			for i in range(48, -1, -1):
+				pts.append(Vector2(w * i / 48.0, h + _jit[i] * j))
+		else:
+			pts.append(Vector2(0, h + 2))
+			pts.append(Vector2(w, h + 2))
+			for i in range(48, -1, -1):
+				pts.append(Vector2(w * i / 48.0, _jit[i] * j))
+		draw_polygon(pts, [LID_COLOUR])
+
+var _top: Lid
+var _bottom: Lid
 var _busy := false
+var _current := 0.0
 
 func _ready() -> void:
 	layer = 100
-	_top = _make_lid()
-	_bottom = _make_lid()
-	add_child(_top)
-	add_child(_bottom)
+	_top = Lid.new(true)
+	_bottom = Lid.new(false)
+	for l in [_top, _bottom]:
+		l.anchor_left = 0.0
+		l.anchor_right = 1.0
+		add_child(l)
 	_set_lids(0.0)
 	get_viewport().size_changed.connect(func(): _set_lids(_current))
-
-var _current := 0.0
-
-func _make_lid() -> ColorRect:
-	var r := ColorRect.new()
-	r.color = Color(0.03, 0.04, 0.04)
-	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	r.anchor_left = 0.0
-	r.anchor_right = 1.0
-	return r
 
 func _set_lids(t: float) -> void:
 	## t = 0 open, 1 closed
@@ -43,6 +70,8 @@ func _set_lids(t: float) -> void:
 	_bottom.offset_bottom = 0.0
 	_top.visible = t > 0.0
 	_bottom.visible = t > 0.0
+	_top.queue_redraw()
+	_bottom.queue_redraw()
 
 func close_eyes(duration := 0.45) -> void:
 	var tw := create_tween().set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_SINE)

@@ -27,14 +27,14 @@ func _opening() -> String:
 	t += "A man in a robe is rowing. He hasn't looked at you.\n\n"
 	t += "\"You forgot your bag, sir.\"\n\n"
 	if GameState.is_corrupted():
-		t += "[color=#6f7873]Something in the bag is glitching, faintly, like a screen that won't settle.[/color]\n\n"
+		t += "[color=#d9cbb2]Something in the bag is glitching, faintly, like a screen that won't settle.[/color]\n\n"
 	return t
 
 func _take() -> void:
 	GameState.take("bag")
 	if GameState.is_corrupted():
 		GameState.take("mirror")
-	body.text += "\nYou take it. The boat turns toward the shore.\n\n[color=#6f7873]The island is not built yet. That's next.[/color]"
+	body.text += "\nYou take it. The boat turns toward the shore.\n\n[color=#d9cbb2]The island is not built yet. That's next.[/color]"
 	take_btn.disabled = true
 	leave_btn.disabled = true
 

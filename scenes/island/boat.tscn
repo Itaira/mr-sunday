@@ -16,7 +16,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.043, 0.059, 0.055, 1)
+color = Color(0.549, 0.416, 0.271, 1)
 
 [node name="Body" type="RichTextLabel" parent="."]
 layout_mode = 1
@@ -24,8 +24,8 @@ offset_left = 160.0
 offset_top = 120.0
 offset_right = 900.0
 offset_bottom = 480.0
-theme_override_colors/default_color = Color(0.81, 0.83, 0.8, 1)
-theme_override_font_sizes/normal_font_size = 20
+theme_override_colors/default_color = Color(0.937, 0.902, 0.827, 1)
+theme_override_font_sizes/normal_font_size = 22
 bbcode_enabled = true
 
 [node name="Choices" type="HBoxContainer" parent="."]
@@ -38,13 +38,19 @@ theme_override_constants/separation = 40
 
 [node name="Take" type="Button" parent="Choices"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.937, 0.902, 0.827, 1)
+theme_override_colors/font_hover_color = Color(0.937, 0.902, 0.827, 1)
+theme_override_colors/font_disabled_color = Color(0.937, 0.902, 0.827, 0.5)
+theme_override_font_sizes/font_size = 22
 text = "Take the bag"
 flat = true
 
 [node name="Leave" type="Button" parent="Choices"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.937, 0.902, 0.827, 1)
+theme_override_colors/font_hover_color = Color(0.937, 0.902, 0.827, 1)
+theme_override_colors/font_disabled_color = Color(0.937, 0.902, 0.827, 0.5)
+theme_override_font_sizes/font_size = 22
 text = "Leave it"
 flat = true
 
@@ -59,9 +65,11 @@ theme_override_constants/separation = 24
 [node name="EndLoop" type="Button" parent="Dev"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.937, 0.902, 0.827, 0.7)
 text = "[dev] skip to end of loop 1"
 
 [node name="Menu" type="Button" parent="Dev"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.937, 0.902, 0.827, 0.7)
 text = "[dev] back to menu"

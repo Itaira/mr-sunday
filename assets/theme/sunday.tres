@@ -1,0 +1,37 @@
+[gd_resource type="Theme" load_steps=7 format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/LibreFranklin.ttf" id="1_system"]
+[ext_resource type="FontFile" path="res://assets/fonts/SpecialElite-Regular.ttf" id="2_typewriter"]
+[ext_resource type="FontFile" path="res://assets/fonts/Schoolbell-Regular.ttf" id="3_hand"]
+[ext_resource type="FontFile" path="res://assets/fonts/DejaVuSansMono.ttf" id="4_blocks"]
+
+[sub_resource type="StyleBoxEmpty" id="empty"]
+
+[sub_resource type="FontVariation" id="typewriter_v"]
+base_font = ExtResource("2_typewriter")
+fallbacks = Array[Font]([ExtResource("4_blocks")])
+
+[resource]
+default_font = ExtResource("1_system")
+default_font_size = 20
+Button/colors/font_color = Color(0.165, 0.149, 0.133, 1)
+Button/colors/font_disabled_color = Color(0.416, 0.384, 0.353, 0.55)
+Button/colors/font_focus_color = Color(0.165, 0.149, 0.133, 1)
+Button/colors/font_hover_color = Color(0.165, 0.149, 0.133, 1)
+Button/colors/font_hover_pressed_color = Color(0.165, 0.149, 0.133, 1)
+Button/colors/font_pressed_color = Color(0.165, 0.149, 0.133, 1)
+Button/styles/disabled = SubResource("empty")
+Button/styles/focus = SubResource("empty")
+Button/styles/hover = SubResource("empty")
+Button/styles/normal = SubResource("empty")
+Button/styles/pressed = SubResource("empty")
+Guide/base_type = &"Label"
+Guide/colors/font_color = Color(0.231, 0.212, 0.196, 1)
+Guide/fonts/font = ExtResource("3_hand")
+Label/colors/font_color = Color(0.165, 0.149, 0.133, 1)
+RichTextLabel/colors/default_color = Color(0.165, 0.149, 0.133, 1)
+RichTextLabel/fonts/normal_font = ExtResource("1_system")
+RichTextLabel/fonts/italics_font = SubResource("typewriter_v")
+Typewriter/base_type = &"Label"
+Typewriter/colors/font_color = Color(0.416, 0.384, 0.353, 1)
+Typewriter/fonts/font = SubResource("typewriter_v")

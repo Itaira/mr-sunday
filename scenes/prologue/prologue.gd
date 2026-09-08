@@ -16,7 +16,7 @@ func _copy() -> String:
 	var t := "[i]Seatbelt sign. The cabin lights are low.[/i]\n\n"
 	t += "The man in the seat beside you is asleep with his eyes open.\n\n"
 	if GameState.is_corrupted():
-		t += "[color=#6f7873]You have been here before. The seat remembers.[/color]\n\n"
+		t += "[color=#bfd0ea]You have been here before. The seat remembers.[/color]\n\n"
 	return t
 
 func _choose(which: String) -> void:

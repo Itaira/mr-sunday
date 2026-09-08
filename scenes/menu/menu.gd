@@ -1,4 +1,4 @@
-## The main menu. Clean on first launch. After the first loop ends, it's this.
+## The main menu. Paper. Clean on first launch; after the first loop it's a taped photograph of paper.
 extends Control
 
 const PROLOGUE := "res://scenes/prologue/prologue.tscn"
@@ -21,12 +21,16 @@ const CORRUPT_OPTIONS := [
 	"Player name: Corvin",
 ]
 
+@onready var paper: ColorRect = $Paper
+@onready var tape: ColorRect = $Tape
 @onready var title: Label = $Title
+@onready var title_rule: Control = $TitleRule
 @onready var weight: Label = $Weight
 @onready var btn_new: Button = $Buttons/NewGame
 @onready var btn_continue: Button = $Buttons/Continue
 @onready var btn_options: Button = $Buttons/Options
 @onready var btn_quit: Button = $Buttons/Quit
+@onready var hover: Control = $Hover
 @onready var options_list: Label = $OptionsList
 @onready var thud: Label = $Thud
 @onready var hint: Label = $Hint
@@ -44,7 +48,11 @@ func _ready() -> void:
 	btn_quit.mouse_entered.connect(_on_quit_hover)
 	btn_continue.mouse_entered.connect(_on_continue_hover)
 	btn_continue.mouse_exited.connect(func(): hint.text = "")
+	for b in [btn_new, btn_continue, btn_options, btn_quit]:
+		b.mouse_entered.connect(_on_hover.bind(b))
+		b.mouse_exited.connect(_on_unhover.bind(b))
 	idle.timeout.connect(_on_idle)
+	title_rule.target = title
 	_build()
 	# the game arrives with the lids closed; open them.
 	SceneRouter.open_eyes(1.2)
@@ -56,8 +64,13 @@ func _build() -> void:
 	options_list.visible = false
 	thud.text = ""
 	hint.text = ""
+	hover.target = null
 	eyes.openness = 0.0
 	boat.progress = 0.0
+	# the corrupted menu is a photograph of paper, taped down. it uses less, never more.
+	paper.material.set_shader_parameter("darken", 0.32 if corrupted else 0.0)
+	paper.material.set_shader_parameter("grain", 0.09 if corrupted else 0.06)
+	tape.visible = corrupted
 	if corrupted:
 		weight.text = "(the bag is heavier now)"
 		btn_continue.disabled = true
@@ -75,6 +88,16 @@ func _corrupt_options() -> Array:
 		list.append("Today: yes")
 	return list
 
+# --- hover: a pencil line under the word ------------------------------------
+func _on_hover(b: Button) -> void:
+	if b.disabled:
+		return
+	hover.target = b
+
+func _on_unhover(b: Button) -> void:
+	if hover.target == b:
+		hover.target = null
+
 # --- buttons ----------------------------------------------------------------
 func _on_new() -> void:
 	# a new game, or the second loop. GameState remembers which.
@@ -86,7 +109,7 @@ func _on_options() -> void:
 func _on_quit() -> void:
 	if GameState.is_corrupted():
 		thud.text = "thud."
-		thud.add_theme_font_size_override("font_size", 13 + mini(GameState.launches, 8))
+		thud.add_theme_font_size_override("font_size", 15 + mini(GameState.launches, 8))
 		# TODO(audio): a body landing. louder every launch. AudioStreamPlayer + assets/audio/thud.ogg
 		await get_tree().create_timer(1.6).timeout
 	if OS.has_feature("web"):
@@ -101,6 +124,7 @@ func _on_quit_hover() -> void:
 	for i in TITLE.length():
 		s += TARGET[i] if (i < _shift and i < TARGET.length()) else TITLE[i]
 	title.text = s
+	title_rule.queue_redraw()
 
 func _on_continue_hover() -> void:
 	if GameState.is_corrupted():
@@ -112,6 +136,7 @@ func _on_idle() -> void:
 		_waiting_tween.kill()
 	_waiting_tween = create_tween().set_parallel(true)
 	_waiting_tween.tween_property(boat, "progress", 1.0, 60.0)
+	# the eyes open as a photograph would: smoothly. the only smooth thing on the page.
 	_waiting_tween.tween_property(eyes, "openness", 1.0, 6.0).set_delay(8.0)
 
 func _stop_waiting() -> void:

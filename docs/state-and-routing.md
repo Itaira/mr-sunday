@@ -11,12 +11,13 @@ Two tiers of state, saved as JSON to `user://sunday.save` (the `saved_at` stamp 
 
 Rules that scenes must follow:
 
-- `take(id)` — he picked something up. No moral weight. The bag, the mirror in loop 2, the lamp.
-- `accept(id)` — he accepted an offer. Adds a permanent mark, resets hunger. The bread.
+- `take(id)` — he picked something up. No moral weight. The bag, the mirror in loop 2, the lamp (the first thing he's allowed to take, because nobody offered it). The sandwich on the cabin step is never takeable: it's somebody's.
+- `accept(id)` — he accepted an offer. Adds a permanent mark, resets hunger. The bread (built, on the road).
 - `refuse()` — shortens the fuse (hunger +0.12). Leaving the bag, refusing a dish.
 - `squint()` — a little fuse (hunger +0.04). Every time the eyes half-close.
 - `earn(reward_id)` — the giver logs a debt in the ledger. A *later* scene checks `ledger` and puts the item in the bag itself.
-- `set_flag(name)` / `has_flag(name)` — scene-to-scene facts: `squinted`, `fork_left`, `fork_right`, `followed_dog`, `prologue_choice_*`.
+- `set_flag(name)` / `has_flag(name)` — scene-to-scene facts: `squinted`, `fork_left`, `fork_right`, `followed_dog`, `prologue_choice_*`; cabin: `cabin_visits` (int, counted on arrival from the path, not on coming back out: `cabin_returning`), `cabin_inside_done`, `humming_stopped`, `hatch_closed`, `third_line_said`, `cabin_storeys` (1–3, the cabin grows); road: `lies` (int, "Nothing" with things in the bag), `showed_mirror`.
+- `ledger` entries read so far: `third_line` unlocks the old man's third line (nothing earns it yet; floor 5's lighthouse window will).
 - `fuse()` — 0–3. Never show hunger as a number; hide dialogue options, polite ones first.
 - `is_corrupted()` — true once a loop has completed. Drives the corrupted menu and the loop-2 variants.
 

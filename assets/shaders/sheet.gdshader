@@ -26,7 +26,8 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 uv = plane == 0 ? wpos.xz : wpos.xy;
+	// hung sheets: x+z so a wall at constant x still gets grain in both directions
+	vec2 uv = plane == 0 ? wpos.xz : vec2(wpos.x + wpos.z, wpos.y);
 	float g = hash(floor(uv * density)) - 0.5;
 	vec3 col = colour.rgb + g * grain;
 	// the kitchen floor, for the squint: a checker with grout, a bit worn

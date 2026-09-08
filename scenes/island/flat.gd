@@ -91,6 +91,19 @@ func _make_canvas(script: GDScript) -> Control:
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return c
 
+func canvas() -> Control:
+	## the drawing itself, to set what it should show (a hatch open or shut, a ring's size)
+	return _canvas
+
+func redraw() -> void:
+	## the drawing changed: draw it once more
+	if _canvas:
+		_canvas.queue_redraw()
+	if _squint_canvas:
+		_squint_canvas.queue_redraw()
+	if not animated:
+		_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+
 func set_squint(on: bool) -> void:
 	if _squint_canvas == null:
 		return

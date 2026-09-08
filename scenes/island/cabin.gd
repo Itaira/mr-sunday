@@ -1,27 +1,150 @@
-## The cabin. Placeholder: the old man, the locked door, the lamp are next.
-## Dev buttons live here for now so the boat and the fork play clean.
-extends Control
+## The cabin, from its own step. The warding circle, the burned photo, the clock at 11:47,
+## the hat nailed through, the sandwich on the step. Knock, or go in. Afterwards, the road.
+## It's a hut this loop. It grows a storey each time he lies to the Guide.
+extends IslandStation
 
-const MENU := "res://scenes/menu/menu.tscn"
-const BOAT := "res://scenes/island/boat.tscn"
-const FORK := "res://scenes/island/fork.tscn"
+const INSIDE := "res://scenes/island/cabin_inside.tscn"
+const ROAD := "res://scenes/island/road.tscn"
+const DRAW := "res://scenes/island/drawings/"
 
-@onready var body: RichTextLabel = $Body
-@onready var dev: HBoxContainer = $Dev
+var _mode := "front"
+var _visits := 1
+var _sandwich_looked := false
 
-func _ready() -> void:
-	body.text = "[i]The cabin. Bigger than it should be, and smaller than it was from the shore.[/i]\n\n"
-	if GameState.has_flag("followed_dog"):
-		body.text += "The dog went ahead. It's not here now.\n\n"
-	elif GameState.has_flag("fork_left"):
-		body.text += "You went left. It was the cabin anyway.\n\n"
-	if GameState.has_item("bag"):
-		body.text += "The bag is on your shoulder.\n\n"
-	body.text += "[color=#d9cbb2]The old man, the locked door and the night lamp are next.[/color]"
-	dev.visible = OS.is_debug_build()
-	$Dev/EndLoop.pressed.connect(func():
-		GameState.complete_loop()
-		SceneRouter.reset_loop_to(MENU))
-	$Dev/Menu.pressed.connect(func(): SceneRouter.blink_to(MENU))
-	$Dev/Boat.pressed.connect(func(): SceneRouter.blink_to(BOAT))
-	$Dev/Fork.pressed.connect(func(): SceneRouter.blink_to(FORK))
+func _build_world() -> void:
+	load_lines("res://scenes/island/cabin.json")
+	lines = lines.outside
+	look_enabled = true
+	look_max_yaw = 30.0
+	# coming back out of the cabin isn't a new visit; arriving from the path is
+	if GameState.has_flag("cabin_returning"):
+		GameState.set_flag("cabin_returning", false)
+	else:
+		GameState.set_flag("cabin_visits", int(GameState.flags.get("cabin_visits", 0)) + 1)
+	_visits = int(GameState.flags.get("cabin_visits", 1))
+	make_sea(P.PAPER_DEEP.darkened(0.06))  # any darker and the look pulls it to photo-fade pink
+	make_sky(P.BROWN_PAPER.darkened(0.22))
+	flat(load(DRAW + "moon.gd"), Vector3(28, 34, -170), 14.0, Vector2i(128, 128), 0.0, true, false, false)
+	var tree := load(DRAW + "tree.gd")
+	for i in 5:
+		var x := -9.0 + i * 5.0 + sin(i * 2.3) * 1.6
+		flat(tree, Vector3(x, 2.4, -22.0 - absf(sin(i * 1.3)) * 6.0), 4.8 + sin(i * 1.7) * 0.8, Vector2i(128, 256), 0.6, true, false, true)
+	# the warding circle on the ground. wider every visit.
+	var radius := 4.5 + (_visits - 1) * 2.5
+	var ring := flat(load(DRAW + "ring.gd"), Vector3(0, 0.01, -8.0), radius * 2.0 * 512.0 / 472.0, Vector2i(512, 512), 0.0, false, false, false)
+	ring.rotation_degrees = Vector3(-90, 0, 0)
+	ring.canvas().set("radius_px", 236.0)
+	ring.canvas().set("visits", _visits)
+	# the cabin, and what's nailed to it. all of it scales together, wrongly.
+	flat(load(DRAW + "cabin_front.gd"), Vector3(0, 3.2, -9.0), 6.4, Vector2i(512, 512), 1.3, true, false, true)
+	var door := flat(load(DRAW + "door.gd"), Vector3(0, 1.49, -8.7), 1.85, Vector2i(128, 256), 1.3, true, false, false)
+	var photo := flat(load(DRAW + "photo_burned.gd"), Vector3(-0.85, 1.9, -8.65), 0.55, Vector2i(128, 160), 1.3, true, false, false)
+	var clock := flat(load(DRAW + "clock.gd"), Vector3(0.95, 2.1, -8.65), 0.5, Vector2i(128, 128), 1.3, true, false, false)
+	var sandwich := flat(load(DRAW + "sandwich.gd"), Vector3(0.55, 0.66, -8.3), 0.3, Vector2i(128, 96), 1.3, true, false, true)
+	# the talismans nearest the road
+	var hat := flat(load(DRAW + "hat_nailed.gd"), Vector3(-2.4 - (_visits - 1) * 0.8, 0.45, -4.2 + (_visits - 1) * 0.6), 0.9, Vector2i(128, 128), 0.5, true, false, true)
+	var tal := flat(load(DRAW + "talismans.gd"), Vector3(2.2 + (_visits - 1) * 0.8, 0.4, -3.6 + (_visits - 1) * 0.6), 0.8, Vector2i(128, 128), 0.5, true, false, true)
+	hotspot(door, "the door", _door)
+	hotspot(photo, "the photograph", func(): _line(lines.photo_loop2 if GameState.is_corrupted() else lines.photo))
+	hotspot(clock, "the clock", func(): _line(lines.clock))
+	hotspot(sandwich, "the sandwich", _sandwich)
+	hotspot(hat, "the hat", func(): _line(lines.hat))
+	hotspot(tal, "the circle", func(): _line(lines.talismans))
+	hint.text = "click what you can reach   ·   hold S to squint"
+
+func _line(text: String, seconds := 2.6) -> void:
+	say(text)
+	get_tree().create_timer(seconds).timeout.connect(func(): if subtitle.text == text: say(""))
+
+func _sandwich() -> void:
+	_line(lines.sandwich_again if _sandwich_looked else lines.sandwich)
+	_sandwich_looked = true
+
+func _door() -> void:
+	if _mode == "after_inside":
+		_line(lines.door)
+	else:
+		_enter()
+
+func _on_squint(on: bool) -> void:
+	say(lines.squint if on else "")
+
+func _opening() -> void:
+	await wait(1.0)
+	if GameState.has_flag("cabin_inside_done"):
+		_mode = "after_inside"
+		offer(lines.choices.road, lines.choices.back_in)
+		return
+	if _visits > 1:
+		say(lines.again)
+	else:
+		for s in lines.opening:
+			say(s)
+			await wait(2.2)
+		if GameState.has_flag("followed_dog"):
+			say(lines.opening_dog)
+		elif GameState.has_flag("fork_left"):
+			say(lines.opening_left)
+	await wait(2.2)
+	say("")
+	_offer_front()
+
+func _offer_front() -> void:
+	_mode = "front"
+	# the polite option goes first when the fuse burns down
+	if GameState.fuse() >= 1:
+		offer(lines.choices.enter)
+	else:
+		offer(lines.choices.knock, lines.choices.enter)
+
+func _choose(index: int) -> void:
+	if done:
+		return
+	match _mode:
+		"front":
+			if GameState.fuse() < 1 and index == 0:
+				_knock()
+			else:
+				_enter()
+		"after_knock":
+			_enter()
+		"after_inside":
+			if index == 0:
+				_leave()
+			else:
+				_enter()
+
+func _knock() -> void:
+	close_choices()
+	_mode = "after_knock"
+	say(lines.knock)
+	await wait(2.4)
+	say("")
+	offer(lines.choices.enter)
+
+func _enter() -> void:
+	if done:
+		return
+	done = true
+	close_choices()
+	say("")
+	# walking up: the cabin shrinks as you go, and the door with it
+	var tw := create_tween().set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
+	tw.set_parallel(true)
+	tw.tween_property(camera, "rotation_degrees:y", 0.0, 2.4)
+	tw.tween_property(camera, "position:z", -4.8, 2.6)
+	await wait(2.6)
+	SceneRouter.blink_to(INSIDE, 0.6)
+
+func _leave() -> void:
+	if done:
+		return
+	done = true
+	close_choices()
+	say(lines.leave)
+	var tw := create_tween().set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
+	tw.set_parallel(true)
+	tw.tween_property(camera, "rotation_degrees:y", 40.0, 3.2)
+	tw.tween_property(camera, "position:x", 2.5, 3.4)
+	await wait(3.4)
+	SceneRouter.blink_to(ROAD, 0.8)

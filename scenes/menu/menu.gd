@@ -63,7 +63,7 @@ func _dev_jump() -> void:
 	if not (OS.is_debug_build() and OS.has_feature("web")):
 		return
 	var hash: String = str(JavaScriptBridge.eval("location.hash", true))
-	var scenes := {"#boat": "res://scenes/island/boat.tscn", "#fork": "res://scenes/island/fork.tscn", "#cabin": "res://scenes/island/cabin.tscn", "#prologue": PROLOGUE}
+	var scenes := {"#boat": "res://scenes/island/boat.tscn", "#fork": "res://scenes/island/fork.tscn", "#cabin": "res://scenes/island/cabin.tscn", "#inside": "res://scenes/island/cabin_inside.tscn", "#road": "res://scenes/island/road.tscn", "#prologue": PROLOGUE}
 	if scenes.has(hash):
 		SceneRouter.blink_to(scenes[hash], 0.1)
 

@@ -4,12 +4,13 @@ Index of the living documentation for the Godot project. The story bible (`site/
 draft) is the design source of truth; these docs cover the code, the look and the pipeline. For a
 session-to-session summary see [HANDOFF.md](../HANDOFF.md).
 
-## Current state (2026-09-08, end of session 1)
+## Current state (2026-09-08, end of session 2)
 
 - Godot 4.7.2, GL Compatibility, Web export. Pipeline green; the site and the game are live from the `deploy` branch (see [deploy](deploy.md)).
 - The bible is at its third draft: "How it looks" (medium, wrong-perspective island, palette, per-floor animation) and "Third draft" (eight approved mechanics).
-- Built in the approved look: the menu (clean and corrupted), the boat (first island station: lines, bag choice, squint, the aside), the fork (mouse-look, the sign, the dog at the edge of the lens). The shared look kit and the island station base are in place.
-- Placeholders: the prologue (airline-blue flood), the cabin (brown paper with the dev buttons). Every drawing is code, waiting for scans; every "photograph" is flat colour marked placeholder.
+- Built in the approved look: the menu (clean and corrupted), the boat, the fork, the cabin outside and inside, the road. Loop 1 plays from the boat to the end of the road without dev buttons; the road ends the loop the real way until Heaven exists.
+- The island station base now has hotspots (click a flat by name), indoor rooms, list offers, and a debug dev bar. `tests/smoke.gd` pokes the cabin and road hotspots and checks the state rules.
+- Placeholders: the prologue (airline-blue flood). Every drawing is code, waiting for scans; every "photograph" is flat colour marked placeholder (`ph_bedroom_door` is the first squint plate).
 
 ## Design
 
@@ -36,4 +37,4 @@ Reviewed game-dev / 3D / shader skills are staged one folder up, in `../skills-t
 
 ## Next milestone
 
-The cabin as a real station (old man, locked door, lamp, hatch, the photo wall), then the road, then the camera rail between stations. Order and detail in [HANDOFF.md](../HANDOFF.md).
+The camera rail between stations, then hospital → home → loop end so loop 1 closes properly, then the Polaroid on the cabin wall. Order and detail in [HANDOFF.md](../HANDOFF.md).

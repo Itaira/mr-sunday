@@ -22,13 +22,25 @@ const SQUINT_LIMIT := 1.6
 @onready var choice_b: Button = $UI/Choices/B
 @onready var hover: Control = $UI/Hover
 @onready var hint: Label = $UI/Hint
+@onready var cursor: Label = $UI/Cursor
 
 ## looking around: the mouse turns the head, a little. stations that sit still leave this off.
 @export var look_enabled := false
 @export var look_max_yaw := 34.0
 @export var base_yaw := 0.0
+## ash falls in the open. indoors, a station turns it off in _build_world().
+var ash := true
+
+## a thing in the room he can reach for. named, so tests and dev tools can poke it.
+class Hotspot:
+	var flat: Flat
+	var label: String
+	var on_click: Callable
+	var enabled := true
 
 var lines: Dictionary = {}
+var hotspots: Array[Hotspot] = []
+var hovered: Hotspot = null
 var sea_mat: ShaderMaterial
 var sky_mat: ShaderMaterial
 var flats: Array[Flat] = []
@@ -49,19 +61,27 @@ func _ready() -> void:
 	camera.near = 0.05
 	camera.far = 600.0
 	_yaw = base_yaw
-	for b in [choice_a, choice_b]:
-		b.mouse_entered.connect(func(): hover.target = b)
-		b.mouse_exited.connect(func(): if hover.target == b: hover.target = null)
-	choice_a.pressed.connect(func(): _choose(0))
-	choice_b.pressed.connect(func(): _choose(1))
+	for i in choices.get_child_count():
+		_wire_choice(choices.get_child(i), i)
 	choices.visible = false
+	_add_dev_bar()
 	aside.text = ""
 	subtitle.text = ""
 	strip.visible = false
 	hint.text = "hold S to squint"
+	cursor.text = ""
 	_build_world()
-	_add_ash()
+	if ash:
+		_add_ash()
 	_opening()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if done or hovered == null:
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		var h := hovered
+		get_viewport().set_input_as_handled()
+		h.on_click.call()
 
 # --- overrides --------------------------------------------------------------
 func _build_world() -> void:
@@ -111,6 +131,40 @@ func make_sky(colour: Color) -> void:
 	back.material_override = sky_mat
 	world.add_child(back)
 
+func make_room(floor_colour: Color, wall_colour: Color, half_width := 3.2, back := -4.6, front := 2.4, height := 3.0) -> void:
+	## indoors: a floor sheet and four hung wall sheets. the squint turns the floor to linoleum.
+	var fl := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(half_width * 2.0, front - back)
+	fl.mesh = pm
+	fl.position = Vector3(0, 0, (front + back) * 0.5)
+	sea_mat = _sheet(floor_colour, 0.03, 60.0, 0, P.KITCHEN, 0.8)
+	fl.material_override = sea_mat
+	world.add_child(fl)
+	sky_mat = _sheet(wall_colour, 0.04, 30.0, 1, P.KITCHEN.darkened(0.1), 12.0)
+	var walls := [
+		[Vector3(0, height * 0.5, back), Vector3(0, 0, 0), Vector2(half_width * 2.0, height)],
+		[Vector3(0, height * 0.5, front), Vector3(0, 180, 0), Vector2(half_width * 2.0, height)],
+		[Vector3(-half_width, height * 0.5, (front + back) * 0.5), Vector3(0, 90, 0), Vector2(front - back, height)],
+		[Vector3(half_width, height * 0.5, (front + back) * 0.5), Vector3(0, -90, 0), Vector2(front - back, height)],
+	]
+	for w in walls:
+		var mi := MeshInstance3D.new()
+		var qm := QuadMesh.new()
+		qm.size = w[2]
+		mi.mesh = qm
+		mi.position = w[0]
+		mi.rotation_degrees = w[1]
+		mi.material_override = sky_mat
+		world.add_child(mi)
+	var env := WorldEnvironment.new()
+	var e := Environment.new()
+	e.background_mode = Environment.BG_COLOR
+	e.background_color = wall_colour.darkened(0.15)
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED
+	env.environment = e
+	world.add_child(env)
+
 func _sheet(colour: Color, grain: float, density: float, plane: int, lino_colour: Color, tile: float) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = SHEET
@@ -137,6 +191,76 @@ func flat(drawing: GDScript, at: Vector3, height: float, px: Vector2i, wrong: fl
 	world.add_child(f)
 	flats.append(f)
 	return f
+
+func hotspot(f: Flat, label: String, on_click: Callable) -> Hotspot:
+	var h := Hotspot.new()
+	h.flat = f
+	h.label = label
+	h.on_click = on_click
+	hotspots.append(h)
+	return h
+
+func remove_hotspot(label: String) -> void:
+	for h in hotspots:
+		if h.label == label:
+			h.enabled = false
+			h.flat.visible = false
+	if hovered and hovered.label == label:
+		hovered = null
+
+func hotspot_names() -> Array[String]:
+	var out: Array[String] = []
+	for h in hotspots:
+		if h.enabled:
+			out.append(h.label)
+	return out
+
+func poke(label: String) -> void:
+	## reach for a thing by name. what the click does, without the mouse. tests and dev use it.
+	for h in hotspots:
+		if h.enabled and h.label == label:
+			h.on_click.call()
+			return
+
+func flat_screen_rect(f: Flat) -> Rect2:
+	## where the flat is on the window, or an empty rect if it's behind the camera
+	if not f.visible or f.mesh == null:
+		return Rect2()
+	var q := f.mesh as QuadMesh
+	var hw := q.size.x * 0.5
+	var hh := q.size.y * 0.5
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	var to_screen := screen.size / Vector2(world.size)
+	for c in [Vector3(-hw, -hh, 0), Vector3(hw, -hh, 0), Vector3(hw, hh, 0), Vector3(-hw, hh, 0)]:
+		var wp: Vector3 = f.global_transform * c
+		if camera.is_position_behind(wp):
+			return Rect2()
+		var sp := camera.unproject_position(wp) * to_screen + screen.position
+		lo = lo.min(sp)
+		hi = hi.max(sp)
+	return Rect2(lo, hi - lo)
+
+func _process_hotspots() -> void:
+	var m := get_viewport().get_mouse_position()
+	var best: Hotspot = null
+	var best_area := INF
+	if not done:
+		for h in hotspots:
+			if not h.enabled:
+				continue
+			var r := flat_screen_rect(h.flat)
+			if r.size.x > 0.0 and r.has_point(m) and r.get_area() < best_area:
+				best_area = r.get_area()
+				best = h
+	if best != hovered:
+		hovered = best
+		Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if best else Input.CURSOR_ARROW)
+	if hovered:
+		cursor.text = hovered.label
+		cursor.position = m + Vector2(16, 12)
+	else:
+		cursor.text = ""
 
 func _add_ash() -> void:
 	## ash falls, warm, occasionally. from the plane. it's still coming down.
@@ -177,6 +301,7 @@ func _process(delta: float) -> void:
 		_yaw = lerpf(_yaw, target, minf(1.0, delta * 3.0))
 		camera.rotation_degrees.y = _yaw
 	_process_squint(delta)
+	_process_hotspots()
 
 func looking_at(pos: Vector3) -> float:
 	## degrees between where the camera points and the thing. small = looking straight at it.
@@ -225,10 +350,61 @@ func say(text: String) -> void:
 func say_aside(text: String) -> void:
 	aside.text = text
 
-func offer(a: String, b: String) -> void:
-	choice_a.text = a
-	choice_b.text = b
+func offer(a: String, b: String = "") -> void:
+	## two answers, or one: an empty b hides the second button
+	offer_list([a] if b == "" else [a, b])
+
+func offer_list(labels: Array) -> void:
+	## any number of answers; _choose(i) gets the index into labels
+	while choices.get_child_count() < labels.size():
+		var b := Button.new()
+		b.flat = true
+		b.add_theme_font_size_override("font_size", 24)
+		choices.add_child(b)
+		_wire_choice(b, choices.get_child_count() - 1)
+	for i in choices.get_child_count():
+		var b: Button = choices.get_child(i)
+		b.visible = i < labels.size()
+		if i < labels.size():
+			b.text = str(labels[i])
 	choices.visible = true
+
+func _wire_choice(b: Button, index: int) -> void:
+	b.mouse_entered.connect(func(): hover.target = b)
+	b.mouse_exited.connect(func(): if hover.target == b: hover.target = null)
+	b.pressed.connect(func(): _choose(index))
+
+func _add_dev_bar() -> void:
+	## debug builds only: a typewriter row of every station, so any beat can be reached
+	if not OS.is_debug_build():
+		return
+	var bar := HBoxContainer.new()
+	bar.name = "DevBar"
+	bar.position = Vector2(24, 8)
+	bar.add_theme_constant_override("separation", 14)
+	$UI.add_child(bar)
+	var places := {
+		"menu": "res://scenes/menu/menu.tscn", "boat": "res://scenes/island/boat.tscn",
+		"fork": "res://scenes/island/fork.tscn", "cabin": "res://scenes/island/cabin.tscn",
+		"inside": "res://scenes/island/cabin_inside.tscn", "road": "res://scenes/island/road.tscn",
+	}
+	for k in places:
+		var b := Button.new()
+		b.flat = true
+		b.text = "[dev] " + k
+		b.theme_type_variation = &"Typewriter"
+		b.add_theme_font_size_override("font_size", 12)
+		b.pressed.connect(func(): SceneRouter.blink_to(places[k], 0.2))
+		bar.add_child(b)
+	var end := Button.new()
+	end.flat = true
+	end.text = "[dev] end loop"
+	end.theme_type_variation = &"Typewriter"
+	end.add_theme_font_size_override("font_size", 12)
+	end.pressed.connect(func():
+		GameState.complete_loop()
+		SceneRouter.reset_loop_to("res://scenes/menu/menu.tscn"))
+	bar.add_child(end)
 
 func close_choices() -> void:
 	choices.visible = false

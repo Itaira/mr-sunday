@@ -1,0 +1,134 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scenes/menu/menu.gd" id="1_menu"]
+[ext_resource type="Script" path="res://scenes/menu/eyes.gd" id="2_eyes"]
+[ext_resource type="Script" path="res://scenes/menu/boat.gd" id="3_boat"]
+
+[node name="Menu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.043, 0.059, 0.055, 1)
+
+[node name="Boat" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_boat")
+
+[node name="Eyes" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -260.0
+offset_top = 64.0
+offset_right = -80.0
+offset_bottom = 104.0
+grow_horizontal = 0
+mouse_filter = 2
+script = ExtResource("2_eyes")
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 1
+offset_left = 120.0
+offset_top = 140.0
+offset_right = 720.0
+offset_bottom = 220.0
+theme_override_colors/font_color = Color(0.81, 0.83, 0.8, 1)
+theme_override_font_sizes/font_size = 60
+text = "Mr Sunday"
+
+[node name="Weight" type="Label" parent="."]
+layout_mode = 1
+offset_left = 122.0
+offset_top = 222.0
+offset_right = 720.0
+offset_bottom = 246.0
+theme_override_colors/font_color = Color(0.44, 0.47, 0.45, 1)
+theme_override_font_sizes/font_size = 14
+
+[node name="Buttons" type="VBoxContainer" parent="."]
+layout_mode = 1
+offset_left = 120.0
+offset_top = 300.0
+offset_right = 420.0
+offset_bottom = 500.0
+theme_override_constants/separation = 14
+
+[node name="NewGame" type="Button" parent="Buttons"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "New Game"
+flat = true
+alignment = 0
+
+[node name="Continue" type="Button" parent="Buttons"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+disabled = true
+text = "Continue"
+flat = true
+alignment = 0
+
+[node name="Options" type="Button" parent="Buttons"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Options"
+flat = true
+alignment = 0
+
+[node name="Quit" type="Button" parent="Buttons"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Quit"
+flat = true
+alignment = 0
+
+[node name="OptionsList" type="Label" parent="."]
+visible = false
+layout_mode = 1
+offset_left = 460.0
+offset_top = 300.0
+offset_right = 1180.0
+offset_bottom = 560.0
+theme_override_colors/font_color = Color(0.56, 0.6, 0.58, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="Hint" type="Label" parent="."]
+layout_mode = 1
+offset_left = 260.0
+offset_top = 352.0
+offset_right = 560.0
+offset_bottom = 376.0
+theme_override_colors/font_color = Color(0.44, 0.47, 0.45, 1)
+theme_override_font_sizes/font_size = 13
+
+[node name="Thud" type="Label" parent="."]
+layout_mode = 1
+offset_left = 120.0
+offset_top = 560.0
+offset_right = 420.0
+offset_bottom = 600.0
+theme_override_colors/font_color = Color(0.44, 0.47, 0.45, 1)
+theme_override_font_sizes/font_size = 13
+
+[node name="IdleTimer" type="Timer" parent="."]
+wait_time = 60.0
+one_shot = true

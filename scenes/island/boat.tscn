@@ -1,0 +1,67 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/island/boat.gd" id="1_boat"]
+
+[node name="Boat" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_boat")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.043, 0.059, 0.055, 1)
+
+[node name="Body" type="RichTextLabel" parent="."]
+layout_mode = 1
+offset_left = 160.0
+offset_top = 120.0
+offset_right = 900.0
+offset_bottom = 480.0
+theme_override_colors/default_color = Color(0.81, 0.83, 0.8, 1)
+theme_override_font_sizes/normal_font_size = 20
+bbcode_enabled = true
+
+[node name="Choices" type="HBoxContainer" parent="."]
+layout_mode = 1
+offset_left = 160.0
+offset_top = 500.0
+offset_right = 900.0
+offset_bottom = 550.0
+theme_override_constants/separation = 40
+
+[node name="Take" type="Button" parent="Choices"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Take the bag"
+flat = true
+
+[node name="Leave" type="Button" parent="Choices"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Leave it"
+flat = true
+
+[node name="Dev" type="HBoxContainer" parent="."]
+layout_mode = 1
+offset_left = 160.0
+offset_top = 640.0
+offset_right = 900.0
+offset_bottom = 680.0
+theme_override_constants/separation = 24
+
+[node name="EndLoop" type="Button" parent="Dev"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "[dev] skip to end of loop 1"
+
+[node name="Menu" type="Button" parent="Dev"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "[dev] back to menu"

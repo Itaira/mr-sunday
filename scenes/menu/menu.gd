@@ -1,0 +1,135 @@
+## The main menu. Clean on first launch. After the first loop ends, it's this.
+extends Control
+
+const PROLOGUE := "res://scenes/prologue/prologue.tscn"
+const TITLE := "Mr Sunday"
+const TARGET := "Corvin"
+
+const CLEAN_OPTIONS := [
+	"Volume",
+	"Subtitles",
+	"Fullscreen",
+]
+const CORRUPT_OPTIONS := [
+	"Difficulty: Eternal",
+	"Subtitles: They can't hear you either",
+	"Volume: Muffled (recommended)",
+	"Language: ▚▞▚ ▞▚▞ ▚▞",
+	"Brightness: Blind Man's View",
+	"Autosave: i want to die i want to die i want to die",
+	"Field of view: Frog Eyes",
+	"Player name: Corvin",
+]
+
+@onready var title: Label = $Title
+@onready var weight: Label = $Weight
+@onready var btn_new: Button = $Buttons/NewGame
+@onready var btn_continue: Button = $Buttons/Continue
+@onready var btn_options: Button = $Buttons/Options
+@onready var btn_quit: Button = $Buttons/Quit
+@onready var options_list: Label = $OptionsList
+@onready var thud: Label = $Thud
+@onready var hint: Label = $Hint
+@onready var eyes: Control = $Eyes
+@onready var boat: Control = $Boat
+@onready var idle: Timer = $IdleTimer
+
+var _shift := 0
+var _waiting_tween: Tween
+
+func _ready() -> void:
+	btn_new.pressed.connect(_on_new)
+	btn_options.pressed.connect(_on_options)
+	btn_quit.pressed.connect(_on_quit)
+	btn_quit.mouse_entered.connect(_on_quit_hover)
+	btn_continue.mouse_entered.connect(_on_continue_hover)
+	btn_continue.mouse_exited.connect(func(): hint.text = "")
+	idle.timeout.connect(_on_idle)
+	_build()
+	# the game arrives with the lids closed; open them.
+	SceneRouter.open_eyes(1.2)
+
+func _build() -> void:
+	var corrupted := GameState.is_corrupted()
+	_shift = 0
+	title.text = TITLE
+	options_list.visible = false
+	thud.text = ""
+	hint.text = ""
+	eyes.openness = 0.0
+	boat.progress = 0.0
+	if corrupted:
+		weight.text = "(the bag is heavier now)"
+		btn_continue.disabled = true
+		options_list.text = "\n".join(_corrupt_options())
+		idle.start()
+	else:
+		weight.text = ""
+		btn_continue.disabled = GameState.bag.is_empty() and GameState.flags.is_empty()
+		options_list.text = "\n".join(CLEAN_OPTIONS)
+		idle.stop()
+
+func _corrupt_options() -> Array:
+	var list := CORRUPT_OPTIONS.duplicate()
+	if Time.get_datetime_dict_from_system().weekday == 0:  # Sunday
+		list.append("Today: yes")
+	return list
+
+# --- buttons ----------------------------------------------------------------
+func _on_new() -> void:
+	# a new game, or the second loop. GameState remembers which.
+	SceneRouter.blink_to(PROLOGUE)
+
+func _on_options() -> void:
+	options_list.visible = not options_list.visible
+
+func _on_quit() -> void:
+	if GameState.is_corrupted():
+		thud.text = "thud."
+		thud.add_theme_font_size_override("font_size", 13 + mini(GameState.launches, 8))
+		# TODO(audio): a body landing. louder every launch. AudioStreamPlayer + assets/audio/thud.ogg
+		await get_tree().create_timer(1.6).timeout
+	if OS.has_feature("web"):
+		return  # you can't quit a browser tab from inside it. he stays.
+	get_tree().quit()
+
+func _on_quit_hover() -> void:
+	if not GameState.is_corrupted():
+		return
+	_shift = mini(_shift + 1, TARGET.length() - 1)
+	var s := ""
+	for i in TITLE.length():
+		s += TARGET[i] if (i < _shift and i < TARGET.length()) else TITLE[i]
+	title.text = s
+
+func _on_continue_hover() -> void:
+	if GameState.is_corrupted():
+		hint.text = "you never left"
+
+# --- idle: the boat comes ---------------------------------------------------
+func _on_idle() -> void:
+	if _waiting_tween:
+		_waiting_tween.kill()
+	_waiting_tween = create_tween().set_parallel(true)
+	_waiting_tween.tween_property(boat, "progress", 1.0, 60.0)
+	_waiting_tween.tween_property(eyes, "openness", 1.0, 6.0).set_delay(8.0)
+
+func _stop_waiting() -> void:
+	if _waiting_tween:
+		_waiting_tween.kill()
+		_waiting_tween = null
+	if boat.progress > 0.0 or eyes.openness > 0.0:
+		var tw := create_tween().set_parallel(true)
+		tw.tween_property(boat, "progress", 0.0, 0.4)
+		tw.tween_property(eyes, "openness", 0.0, 0.8)
+	if GameState.is_corrupted():
+		idle.start()
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion or event is InputEventKey or event is InputEventMouseButton:
+		_stop_waiting()
+	# dev: L toggles the corrupted state so the menu can be tested without a full loop.
+	if OS.is_debug_build() and event.is_action_pressed("ui_debug_loop"):
+		GameState.loops_completed = 0 if GameState.is_corrupted() else 1
+		GameState.save_game()
+		_build()

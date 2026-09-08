@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mr Sunday — story bible</title>
+<meta name="description" content="Mr Sunday: an indie psychological horror mystery told in a loop. Complete story bible, lore, systems and floor design.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --wall:#b8bfb2;      /* hospital corridor */
+    --paper:#e4e6df;     /* the page */
+    --ink:#1c2220;
+    --ink-soft:#4a544f;
+    --ink-faint:#7d867f;
+    --blue:#2d63b8;      /* airline blue. the only blue in Hell */
+    --blood:#6b1f1f;
+    --line:#9aa397;
+    --serif:'Libre Baskerville',Georgia,serif;
+    --type:'Special Elite','Courier New',monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0;background:var(--wall);color:var(--ink);font-family:var(--serif);font-size:17px;line-height:1.7}
+  a{color:var(--blue)}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+
+  /* layout */
+  .frame{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+  nav.toc{position:sticky;top:0;height:100vh;overflow:auto;padding:36px 22px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+  nav.toc h3{font-family:var(--type);font-weight:400;font-size:13px;margin:0 0 6px;color:var(--ink-soft)}
+  nav.toc ol{list-style:none;margin:0 0 22px;padding:0}
+  nav.toc li{margin:0 0 4px}
+  nav.toc a{color:var(--ink);text-decoration:none}
+  nav.toc a:hover{color:var(--blue)}
+  nav.toc .floors{counter-reset:f}
+  nav.toc .floors li{counter-increment:f;padding-left:26px;position:relative}
+  nav.toc .floors li::before{content:counter(f);position:absolute;left:0;font-family:var(--type);color:var(--ink-faint)}
+  main{padding:0 0 120px}
+  .page{max-width:68ch;padding:64px 56px 0;margin:0}
+  @media (max-width:860px){
+    .frame{grid-template-columns:1fr}
+    nav.toc{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);columns:2;padding:20px 22px}
+    nav.toc ol{break-inside:avoid}
+    .page{padding:40px 22px 0}
+  }
+
+  /* type */
+  h1{font-weight:400;font-size:clamp(42px,7vw,84px);line-height:.95;margin:0;letter-spacing:-.01em}
+  h2{font-weight:400;font-size:30px;line-height:1.2;margin:96px 0 8px;padding-top:18px;border-top:1px solid var(--line)}
+  h2 + p.lede{font-style:italic;color:var(--ink-soft);margin:0 0 28px}
+  h3{font-weight:700;font-size:17px;margin:40px 0 10px}
+  h4{font-weight:400;font-size:17px;font-style:italic;margin:26px 0 6px;color:var(--ink-soft)}
+  p{margin:0 0 16px}
+  ul,ol{padding-left:22px;margin:0 0 16px}
+  li{margin:0 0 8px}
+  li li{margin-top:6px}
+  .type{font-family:var(--type);font-size:15px;line-height:1.6}
+  .said{font-family:var(--type);font-size:15.5px;color:var(--ink);display:block;margin:18px 0 18px 22px;padding-left:16px;border-left:2px solid var(--blood)}
+  .said.blue{border-left-color:var(--blue)}
+  table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0 24px}
+  th,td{text-align:left;vertical-align:top;padding:8px 10px 8px 0;border-bottom:1px solid var(--line)}
+  th{font-weight:400;font-style:italic;color:var(--ink-soft)}
+  td:first-child{font-family:var(--type);white-space:nowrap}
+  .note{font-size:15px;color:var(--ink-soft);padding:14px 18px;border:1px dashed var(--line);margin:20px 0 28px}
+
+  /* cover */
+  .cover{min-height:92vh;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:56px}
+  .cover .kicker{font-family:var(--type);color:var(--ink-soft);font-size:15px;margin:0 0 18px}
+  .cover .sub{font-size:22px;margin:16px 0 0;font-style:italic}
+  .cover .look{font-family:var(--type);font-size:14px;color:var(--ink-faint);margin:34px 0 0}
+  .cover .open{margin:56px 0 0;max-width:56ch}
+  .cover .meta{font-size:14px;color:var(--ink-faint);margin:36px 0 0}
+  .cover .meta a{color:var(--ink-faint)}
+
+  /* the eyes. closed while you read; they open when you stop. */
+  .eyes{display:flex;gap:26px;margin:0 0 42px;height:28px;align-items:center}
+  .eye{width:54px;height:3px;background:var(--ink);border-radius:50%;position:relative;overflow:hidden;transition:height 4s ease}
+  .eye::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--paper);opacity:0;transition:opacity 4s ease}
+  body.idle .eye{height:26px}
+  body.idle .eye::after{opacity:1}
+  @media (prefers-reduced-motion:reduce){.eye,.eye::after{transition:none}}
+
+  /* spoiler */
+  details.mirror{margin:24px 0 36px;border:1px solid var(--ink)}
+  details.mirror summary{cursor:pointer;list-style:none;padding:16px 20px;font-family:var(--type);font-size:15px;display:flex;justify-content:space-between}
+  details.mirror summary::-webkit-details-marker{display:none}
+  details.mirror summary::after{content:"look";color:var(--blue)}
+  details.mirror[open] summary::after{content:"look away"}
+  details.mirror .inner{padding:4px 20px 8px;border-top:1px solid var(--ink)}
+
+  /* floors */
+  .floor{margin-top:72px}
+  .floor .stamp{font-family:var(--type);font-size:13px;color:var(--ink-faint);margin:0}
+  .floor h2{margin-top:6px}
+  .tell{display:grid;grid-template-columns:72px 1fr;gap:8px 14px;margin:0 0 20px;font-size:15.5px}
+  .tell dt{font-family:var(--type);margin:0}
+  .tell dd{margin:0}
+  .tell dt.t{color:var(--blood)}
+  .tell dt.d{color:var(--blue)}
+  .tell dt.e{color:var(--ink-faint)}
+  .sub{margin:26px 0 0;padding:18px 0 4px;border-top:1px dotted var(--line)}
+  .sub h4{margin-top:0;font-style:normal;font-weight:700;color:var(--ink)}
+  .sub .earns{font-family:var(--type);font-size:15px;margin:10px 0 0;padding:10px 14px;background:var(--paper)}
+  .sub .earns b{font-weight:400;color:var(--blue)}
+
+  /* menu */
+  .menu{margin:32px 0 0;background:#0b0f0e;color:#cfd4cc;padding:44px 40px 30px;font-family:var(--type);position:relative;overflow:hidden;min-height:440px}
+  .menu .sea{position:absolute;inset:0;background:
+     radial-gradient(ellipse at 50% 120%,#17221f 0,transparent 60%),
+     repeating-linear-gradient(180deg,transparent 0 22px,rgba(255,255,255,.025) 22px 23px)}
+  .menu .boat{position:absolute;left:50%;bottom:26%;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:6px solid #2d3633;transform:translate(-50%,0) scale(.4);opacity:0;transition:transform 60s linear,opacity 8s ease}
+  .menu.waiting .boat{opacity:1;transform:translate(-50%,0) scale(3.4)}
+  .menu .title{position:relative;font-size:44px;letter-spacing:.06em;margin:0 0 6px}
+  .menu .weight{position:relative;font-size:13px;color:#6f7873;margin:0 0 34px}
+  .menu ul{position:relative;list-style:none;padding:0;margin:0}
+  .menu li{margin:0 0 12px}
+  .menu button{background:none;border:0;color:#cfd4cc;font:inherit;font-size:22px;cursor:pointer;padding:2px 0;text-align:left}
+  .menu button[disabled]{color:#4d5551;cursor:not-allowed;position:relative}
+  .menu button[disabled]:hover::after,.menu button[disabled]:focus::after{content:"you never left";position:absolute;left:100%;margin-left:16px;font-size:13px;color:#6f7873;white-space:nowrap}
+  .menu button:not([disabled]):hover,.menu button:not([disabled]):focus{color:#fff}
+  .menu .opts{display:none;font-size:14px;line-height:1.9;color:#8f9893;margin:4px 0 12px 22px}
+  .menu.options .opts{display:block}
+  .menu .thud{position:relative;color:#6f7873;font-size:13px;margin:36px 0 0;height:1em}
+  .menu .eyes2{position:absolute;right:38px;top:44px;display:flex;gap:18px}
+  .menu .eyes2 span{width:40px;height:2px;background:#cfd4cc;border-radius:50%;transition:height 6s ease}
+  .menu.waiting .eyes2 span{height:22px}
+  @media (prefers-reduced-motion:reduce){.menu .boat,.menu .eyes2 span{transition:none}}
+
+  footer{max-width:68ch;padding:96px 56px 0;color:var(--ink-faint);font-size:14px;font-family:var(--type)}
+  @media (max-width:860px){footer{padding:64px 22px 0}}
+</style>
+</head>
+<body>
+<div class="frame">
+<nav class="toc" aria-label="Contents">
+  <h3>The bible</h3>
+  <ol>
+    <li><a href="#rules">The rules</a></li>
+    <li><a href="#night">The night</a></li>
+    <li><a href="#cast">Who you'll meet</a></li>
+    <li><a href="#world">The land of the dead</a></li>
+    <li><a href="#systems">How it plays</a></li>
+    <li><a href="#story">The story, in order</a></li>
+  </ol>
+  <h3>Heaven</h3>
+  <ol class="floors">
+    <li><a href="#f1">Gluttony</a></li>
+    <li><a href="#f2">Greed</a></li>
+    <li><a href="#f3">Lust</a></li>
+    <li><a href="#f4">Wrath</a></li>
+    <li><a href="#f5">Sloth</a></li>
+    <li><a href="#f6">Violence</a></li>
+    <li><a href="#f7">Deceit</a></li>
+  </ol>
+  <h3>Under it</h3>
+  <ol>
+    <li><a href="#arcs">The long arcs</a></li>
+    <li><a href="#madness">Losing his mind</a></li>
+    <li><a href="#texture">Interface, sound, set-pieces</a></li>
+    <li><a href="#menu">The main menu</a></li>
+    <li><a href="#build">Building it</a></li>
+    <li><a href="#open">Still open</a></li>
+    <li><a href="old.html">Old design</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="page">
+
+<section class="cover">
+  <div class="eyes" aria-hidden="true"><span class="eye"></span><span class="eye"></span></div>
+  <p class="kicker">an indie psychological horror mystery</p>
+  <h1>Mr Sunday</h1>
+  <p class="sub">a story told in a loop</p>
+  <p class="look">(he's looking at you)</p>
+  <p class="open">You boarded a flight and closed your eyes. Now a man in a robe is rowing you to an island at night, and he's calling you <em>sir</em>. You forgot your bag, he says. You take it. That was the first mistake.</p>
+  <p class="meta">Story bible, second draft. Inspired by Inscryption and Fran Bow. Everything here is decided unless it's under <a href="#open">Still open</a>.</p>
+</section>
+
+<h2 id="rules">The rules of the island</h2>
+<p class="lede">Hell has rules. You broke the first one before anyone told you it existed.</p>
+<ol>
+  <li><strong>Never take objects, food or drink from anyone in Hell.</strong> Whoever does is stuck forever. The bag on the boat was the first thing you took.</li>
+  <li><strong>Time runs differently here</strong> — faster than in the world of the living. Anything that shows you the truth costs you years.</li>
+  <li><strong>You can't starve to death</strong>, but the hunger becomes unbearable. Not a meter — a mood. The hungrier he gets, the shorter his fuse and the fewer things he's able to say.</li>
+  <li><strong>The mirror is a memory anchor.</strong> Whoever holds it remembers the previous loop.</li>
+  <li><strong>Closing his eyes resets the loop. Dying doesn't.</strong> Death drops the body in the pit and you climb out.</li>
+  <li><strong>Most souls here are not looping.</strong> Only him, and a handful of chosen others — the Travelers, who move between floors when ordinary souls can't. The resistance is recruited from them.</li>
+  <li><strong>The pit holds only his own bodies.</strong> The cabin hatch, the hole on floor 3, and the resistance's hub with seven doors are one pit, seen from three angles.</li>
+  <li><strong>This is real Hell, not a metaphor.</strong> Purgatory is a separate place, and the Fingers are stealing Travelers out of it for a game of their own.</li>
+  <li><strong>Nothing is ever handed to you.</strong> Help someone and walk away with nothing; the thing turns up a floor later, in the bag, with no one to thank. The player is never sure whether it was a gift or a hook. The Guide always asks about it.</li>
+</ol>
+
+<h2 id="night">The night</h2>
+<p class="lede">What actually happened. Everything else in the game is this, told wrong.</p>
+<details class="mirror">
+  <summary>Look into the mirror</summary>
+  <div class="inner">
+    <p>He killed her himself. She was pregnant — she hadn't told him yet. That unborn child is Mr Sunday. It happened on a Sunday; he chose the name.</p>
+    <p><strong>The surface argument.</strong> She'd taken a job in her parents' state. She wanted him to come with her. He heard "I'm leaving you." She was going to tell him about the baby that night — that's why she cooked, that's why she was humming. He never let her get to it.</p>
+    <p>The delusion he builds afterward — <em>she's alive at her parents', I'm flying to her</em> — is the argument with the ending swapped. He took her plan and cut himself into it. He boarded a flight to reach her. The plane went down. Everything after the prologue — the island, Hell, the hospital, the walk home — happens after his death. The phone call that doesn't add up is the tell.</p>
+    <p><strong>Seven fragments.</strong> Each floor is a piece of that Sunday with him in the wrong role.</p>
+    <table>
+      <tr><th>Floor</th><th>Sin</th><th>What happened</th><th>How the floor lies</th></tr>
+      <tr><td>1</td><td>Gluttony</td><td>She cooked. He drank through dinner.</td><td>He's the host, feeding a guest who never gets full.</td></tr>
+      <tr><td>2</td><td>Greed</td><td>The job letter. "Mine" was the word he used about her.</td><td>He trades away memories to keep the ones where she stays.</td></tr>
+      <tr><td>3</td><td>Lust</td><td>He found the clinic appointment card in her bag. Assumed another man.</td><td>How they met, curdling into suspicion.</td></tr>
+      <tr><td>4</td><td>Wrath</td><td>The first hit, at the table.</td><td>Everyone else is the attacker.</td></tr>
+      <tr><td>5</td><td>Sloth</td><td>After the bedroom she was still alive. He sat down on the floor and did nothing.</td><td>Slow, drifting, nothing urgent.</td></tr>
+      <tr><td>6</td><td>Violence</td><td>She ran for the bedroom. He followed. That's why she's found there.</td><td>He's the one being chased.</td></tr>
+      <tr><td>7</td><td>Deceit</td><td>He packed a bag, booked a flight to "her parents'," burned the photo.</td><td>The narrator is the story he told himself.</td></tr>
+    </table>
+    <p><strong>The Sloth beat is the real murder.</strong> The clock stuck at 11:47 — the minute she died, of his waiting, not the blow. That is the thing he can't look at, and why the game's core rule is that closing his eyes resets the loop. He's been closing his eyes since that night.</p>
+    <p><strong>The true order.</strong> The player walks the floors 1→7. That isn't the night's order. When the mirror finally reflects correctly, the fragments replay silently in the real order — <span class="type">1 2 3 4 6 5 7</span> — with him in the right role each time. The player has already played every scene. They just assemble differently.</p>
+    <p><strong>What this closes.</strong> The bag on the boat is the bag he packed to fly to her; "you forgot your bag" means "here's your lie back." The locked room in the cabin is the bedroom. The tune is what she was humming over the stove. The dog was in the kitchen — the only witness besides the son, which is why it remembers.</p>
+    <p><strong>How it's revealed.</strong> Hints through the mirror-that-lies motif all game, and then its own beat, after "I was the old man": the mirror reflects correctly. His face. That moment.</p>
+    <p><strong>Satan's nudge.</strong> One line, true ending only: the appointment card was where he'd find it. Seven is how many sons Satan meant to have; an empty seventh floor was waiting before the Guide was ever born.</p>
+  </div>
+</details>
+
+<h2 id="cast">Who you'll meet</h2>
+<p class="lede">Big heads, small bodies, one wrong thing each, and no one telling you the truth.</p>
+
+<h3>The Protagonist</h3>
+<p>Unnamed, stuck in the loop. Normal proportions in the prologue and the hospital. In Hell his head is a little too large and his hands a little too clean — the only clean hands in the game. They stay clean while everything else gets filthy; by floor 6 the player should want them dirty. Eventually revealed to be both the old man and the man with the eyepatch: different loop-versions of himself.</p>
+
+<h3>The Girlfriend</h3>
+<p>Faceless — but not a blank. The face is <em>pressure</em>, like something behind fabric. In the rotting flashbacks the fabric tears a little each time. In the last flashback: one eye, through the tear, looking at the camera, not at him. Murdered; the emotional core of most of the game.</p>
+
+<h3>Mr Sunday, the Guide</h3>
+<p>Real name Corvin, but nobody calls him that. A skeleton in a suit with an oversized head and hat — clever, creepy, threatening, and almost childish in the same breath. Under the hat brim, no eye sockets. Smooth bone. He's never looked at anything. When he finally looks at the player at the end of loop 1, the sockets open. Two, wet, brand new.</p>
+<p>He is the girlfriend's unborn son. Satan claimed him as the seventh Finger, which is why he isn't blood-related to the other six — the only one who's actually someone's blood. He was in the room for all seven fragments, the only other witness besides the dog. His floor, Deceit, is the only one he narrates himself, and his unreliable narration isn't malice: it's a child telling his father's story the way his father told it.</p>
+<p>He and the protagonist are entangled because the loop is literally the two of them re-running that night. He isn't looping because he's punished. He's looping because his father won't stop closing his eyes. <em>The sins of the father</em> is the whole answer, and he knows it. The rebellion he staged against Satan and his siblings wasn't ambition; it was a kid trying to get his dad out. He can't hold the mirror because he has no face to see. He was never born. He needed a version of the father to carry it. He's the one who put it in the pit.</p>
+<p>He calls the protagonist <em>sir</em> because he has no name for him. He was never told it.</p>
+
+<h3>Satan</h3>
+<p>Not a monster. A very tired man at a desk, on the seventh floor, with a face that is also the light source — so he can't be looked at directly and the whole floor is lit by his attention. When he's disappointed, the lights dim. He speaks kindly, like a doctor. He asks him, gently, to stop scratching. He used to be a gatekeeper in Purgatory, sorting souls; he noticed that souls carrying unusual grief, trauma or love resonate louder and can be skimmed off, and built a kingdom out of stolen Purgatorial tissue.</p>
+
+<h3>The Six Fingers</h3>
+<p>Souls promoted to Finger rank for extreme loyalty or cruelty. Each is a distorted version of what he was that night. He should half-recognize every one.</p>
+<ul>
+  <li><strong>The Host (Gluttony).</strong> A woman with a wide, exhausted smile and no lower half; she's grown into the head of the table. Endlessly hospitable, never eats, keeps thinning. In life she starved a family to keep a house. She likes him because "you don't say no either."</li>
+  <li><strong>The Merchant (Greed).</strong> A man made of pockets. Speaks in prices; knows what you'd pay for anything, which he demonstrates by naming what you'd trade her for. It's always something small. He's never wrong. There's a child's shoe in one pocket and the lore never says why.</li>
+  <li><strong>The Seducer (Lust).</strong> Wears her face — only her face; the body is a mannequin with too many joints. Every line is something she actually said to him, re-ordered. He can't tell which are hers and which the Seducer made up, and neither can the player, and the game never confirms.</li>
+  <li><strong>The Brawler (Wrath).</strong> Enormous, weeping, apologetic. Punches while sobbing "sorry, sorry." His whole floor is people he's apologized to. He wants the protagonist to hit him back; the fight is only won by refusing.</li>
+  <li><strong>The Sleeper (Sloth).</strong> Never seen, only a shape under a blanket in a falling apartment, the blanket rising and falling. It hasn't moved in years. The only Finger who <em>agrees</em> with him: "Stay. Nothing happens if you stay." The most dangerous, because it's right.</li>
+  <li><strong>The Hunter (Violence).</strong> Silent, fast, a mask with one eyehole scratched out. Runs the way <em>he</em> runs — same animation. In loop 2 it's confirmed: the Hunter is a Traveler who got promoted, and the Traveler was him, from a loop that went differently.</li>
+</ul>
+
+<h3>The Old Man</h3>
+<p>A future loop-version of the protagonist. Sits on the cabin floor — one eye, a scar, a warding circle of talismans outside. Says only "No, that's not right" and "I don't believe it." He isn't a separate fate. He's what happens if you look in the mirror too much. Between his two lines, once: "I know what you have in your mouth." You have nothing in your mouth.</p>
+
+<h3>The Man with the Eyepatch</h3>
+<p>The hero of the second loop, seen from outside. Hands the mirror to his younger self at the bottom of the pit on floor 3. The eyepatch sits on the same side as the old man's scar — the last look in the mirror is the one that takes the eye. He's in the background of everything, silently helping, and every place he helps is a place he died in a previous run. The pit is full of the price of those hints.</p>
+
+<h3>The Nurse</h3>
+<p>Helpful and correct, and every third sentence is one she already said, in the same tone, to the exact syllable. Hums her tune. Her badge has her first initial. Everyone will think the nurse is her. She isn't.</p>
+
+<h3>The Dog</h3>
+<p>Theirs, once. Dead now, stuck halfway. Half a skull — and the living half is <em>young</em>, a puppy's face on an old dog's body, the age it was in the good memory. It never grew up in his head. Doesn't speak. Leads down paths that make no sense and are always right, because it remembers. It only leads when you're not looking; turn to face it and it stops. It won't come near him at the fire. That isn't fear of Hell.</p>
+
+<h3>Company on the road</h3>
+<ul>
+  <li><strong>A collected soul.</strong> Joined in an earlier loop. Doesn't know why it's here. Talks about itself in the third person.</li>
+  <li><strong>A girl skipping rope</strong> at the edge of the frame. Never explained. She's in the driveway when he walks home.</li>
+  <li><strong>A shadow walking backwards</strong>, always the wrong way, never stopping.</li>
+</ul>
+
+<h3>Background creatures</h3>
+<p>Never explained, never hostile, always there.</p>
+<ul>
+  <li><strong>The Waiters.</strong> Souls who died waiting for someone. Bus stops, doorways, hospital chairs, faces to the horizon, heads too big for their necks so they tilt. Stand next to one long enough and it says, without turning, "Is it you?" Then, quieter: "No."</li>
+  <li><strong>The Passenger.</strong> The man from the plane with the open eyes. On every floor, in the background, in an airplane seat, belted in, looking straight ahead. Never referenced. On floor 7 his seat is next to yours.</li>
+  <li><strong>The Mouths.</strong> Floor 1's walls have mouths at chair height. Closed. Refuse a dish and one opens and takes it. Chews.</li>
+  <li><strong>The Seamstress.</strong> On the seams between floors, sewing Purgatory into Hell with a needle the size of an oar. Her thread is hair. Watch too long and she looks up and her face is a fresh seam.</li>
+  <li><strong>The Twins.</strong> Two children, holding hands, faces turned away, drawn with one outline and two heads. "We're not both here." See the long arcs.</li>
+  <li><strong>The Choir.</strong> Floor 7, out of sight, her tune held on one note by many voices. When Satan speaks they stop. When he stops they haven't started again — but you can still hear it.</li>
+</ul>
+
+<h2 id="world">The land of the dead</h2>
+<p class="lede">Hell isn't scary because it's evil. It's scary because it's domestic. Everything down here is somebody's kitchen.</p>
+
+<h3>Three places</h3>
+<ul>
+  <li><strong>Inferno.</strong> Real. Seven floors, a Finger on each, Satan at the bottom.</li>
+  <li><strong>Purgatorio.</strong> Separate. Where the Fingers pull Travelers from.</li>
+  <li><strong>Paradiso.</strong> Visible from the highest floor: distant, unreachable, alive. Pink whales drift in its sky. Down here they're called angels.</li>
+</ul>
+
+<h3>The stolen tissue</h3>
+<p>Satan built Hell out of Purgatory, and Purgatory was built out of the dead's unfinished business — so the ground remembers. Walls occasionally show a room from someone's life for a second, a nursery, a garage, then paint over themselves. At floor edges textures don't meet: wallpaper from one soul's house runs into brick from another's. In loop 1 it's just off. In loop 2 the seams are visibly stitched, with something like gut.</p>
+<p>The light has a source. It's on floor 7, it's Satan's face, it never blinks, and it's the sun down here. Every shadow in the game points <em>down</em>, toward him.</p>
+<p>Souls that aren't Travelers can't leave their floor, so they've furnished it — homes made of chairs; a woman who's set the same table so long the plates have grown into the wood. When a non-looping soul finally gives up it doesn't vanish; it flattens and becomes part of the floor. The Fingers walk on them. In loop 2 the resistance can peel them up, and they're grateful.</p>
+
+<h3>The island</h3>
+<ul>
+  <li>The sea is warm. Body-warm. Rowing, the oars come up with hair on them. The water reflects the boat, the Guide, the oars. Not him.</li>
+  <li>The shore gives slightly underfoot: skin, healed over gravel. The Guide walks on it barefoot and it doesn't mind him.</li>
+  <li>The trees have bark on the inside. Cut one and it's smooth and pale and there's a fingernail.</li>
+  <li>The night never gets darker or lighter. There's a moon, the wrong size every time you look, like it's drawn by someone who's never seen one.</li>
+  <li>Ash falls, warm, occasionally. From the plane. It's still coming down.</li>
+  <li>A row of small graves with no names, each with a lamp. All lit. One is out. It relights when you pass, without a flame.</li>
+  <li>The cabin's walls are plastered with hundreds of the same photo of her, pasted over each other, oldest at the bottom. The burned edges get worse the deeper you peel.</li>
+  <li>The island is ten minutes across, but walk the coast one way and you pass the cabin four times, and each time the old man is a little more turned toward the door.</li>
+  <li>The path to Heaven is uphill both ways. Turn around: still uphill. The Guide: "You'll notice that. Everyone does. Best not to."</li>
+  <li>The warding circle around the cabin is bigger every visit. By the end of loop 1 it encloses the whole island. He's not keeping something out.</li>
+  <li>An inscription at the gate marked HEAVEN, half eroded: <span class="type">ADMISSION IS FREE. THE EXIT IS WHATEVER YOU BROUGHT.</span></li>
+</ul>
+
+<h3>The pit</h3>
+<p>No bottom, but a floor: a shelf forty meters down where the bodies land and settle. Below the shelf the shaft continues, and there's a light down there, faint and pink, and a sound like breathing. The bodies aren't rotting. They're aging. The ones at the bottom are old men. The walls are inside-out — doors on the outside; you can see the handles through the stone.</p>
+<p>Written on the shaft wall, at the height you'd reach if you fell and stopped yourself with your fingers:</p>
+<span class="said">DON'T LOOK DOWN, LOOK UP, HE'S UP THERE.<br>he's not. it's just you.</span>
+
+<h3>The angels</h3>
+<p>The only living things you'll see. When one passes over Hell it takes ten minutes, and the whole floor goes quiet and looks up, even the Fingers. Nobody knows what they are; the lore calls them angels because nobody wanted to write "whales" on a church. Their song is her tune, slowed down until it's a whale's. A whale's shadow crossing a room takes a full minute, and the shadow is a kitchen. Once, a small one passes low, and hanging under it is a man with an eyepatch, holding on. One of them is inside-out, ribs on the outside, her tune played on them. The Guide won't look. It's the only thing in the game he won't look at.</p>
+
+<h2 id="systems">How it plays</h2>
+<p class="lede">Three verbs, each hooked to a rule so nothing is decorative. Looking closer is the only mechanic that costs anything.</p>
+
+<h3>Hunger is temptation</h3>
+<p>Every meal in Hell is a real offer with a real cost. Accept it and you bind deeper — a permanent mark; the Guide notices, the world gets a little more yours. Refuse it and the fuse shortens. A short fuse means dialogue options close: the polite ones vanish first, then the curious ones, until all he can say is what the old man says. The player never sees a number. They see their own menu shrinking. Hunger also scales the world: hungry enough, doorways get too small and he has to duck while the Guide stays the same size; eat, and rooms go cathedral-big and empty.</p>
+<p>In loop 2 this has a memory: you can only recruit someone you <em>didn't take anything from</em> in loop 1. Accepted the bread? The traveler isn't there. Every kindness he took is a door that's shut.</p>
+
+<h3>The mirror costs time</h3>
+<p>Every look gives back a piece of the truth — a fragment, out of order — and takes years off him. Look too much and you're the old man. The last look takes the eye. The player chooses how much truth to buy; every path ends in the pit, but what you know when you get there is yours. Sometimes the reflection is older. Or younger. Or smiling when he isn't. On floor 3 it turns and leaves the frame.</p>
+
+<h3>The bag is the Guide's interface</h3>
+<p>In loop 1 he's beside you at every floor transition and asks, lightly, what's in the bag. You choose what to show. Show the mirror and he takes it and the loop resets early — "see you next time." Hide it and his dialogue drifts: he starts remembering conversations you never had. There's no suspicion bar; there's a kid who knows you're lying to him and doesn't know how to say so. The bag has a weight readout. The mirror weighs nothing. The bag gets heavier anyway, each floor, and the readout at the end is her weight.</p>
+
+<h3>The dog leads when you're not looking</h3>
+<p>Peripheral vision only. Sometimes he leads you into a wall, goes through it, and waits on the other side; you can hear the claws. In loop 2 the wall is a door.</p>
+
+<h3>Loop 2: the pit hub</h3>
+<p>Seven doors, one per floor, and an ability from each Finger — each one a mirror-fragment made usable. Gluttony gives "refuse." Wrath gives "the first hit." You're literally wielding the night. An eighth door is drawn on the resistance's map and scratched out: <em>not yet.</em></p>
+
+<h3>The illusion of choice</h3>
+<p>Options that all lead to the same place, until the one moment where they don't. The boat doesn't land until you take the bag. On the plane, both choices close his eyes.</p>
+
+<h2 id="story">The story, in order</h2>
+<p class="lede">What the player experiences. What's true is above, behind the mirror.</p>
+
+<h3>Prologue</h3>
+<p>Airplane seat, first person, seatbelt sign. The passenger beside him is asleep with his eyes open; look away and back and the seat's empty and the belt is fastened. One choice: window or eyes. Both close his eyes. Flashback: kitchen, her back to you, humming, faceless. It's warm. The dog is under the table. She eats. He never does. A man's jacket on the chair, not his size.</p>
+
+<h3>The island — first person, Firewatch light</h3>
+<p>Night, water, oars. A robed man calls him sir. "You forgot your bag." Take it or don't; the boat doesn't land until you do. The bag holds a one-way ticket, dated Sunday. The Guide, to nobody: "She said you'd take it." Then, pleasant: "Sorry — I say things."</p>
+<p>A fork: right to a cabin, left unmarked. The dog at the left path, peripheral only. In the cabin: the old man, his two lines, a locked door with humming behind it that stops when you touch the handle. The night lamp — the first thing you're allowed to take, because nobody offered it. A floor-hatch with a smell; it closes a half-second before your hand arrives. Outside: the warding circle, a photo of her, edges burned, a clock stopped at 11:47, and among the talismans a hat exactly like the Guide's, nailed through. On the step, a sandwich, untouched.</p>
+<p>The road: a traveler by a fire offers bread. The tutorial for refuse-or-bind. A second set of footprints leaves the fire before you arrive. The Guide reappears, reminds him of his goal — find her, bring her back — and asks what's in the bag. Nothing yet. He asks how you slept. You haven't. The game lets you say "Fine," and only "Fine."</p>
+
+<h3>"Heaven"</h3>
+<p>A castle marked HEAVEN. Seven floors, each ruled by a Finger, each a different genre and art style with its own sub-story. On floor 3 he falls into the pit without the Guide; a man with an eyepatch gives him a mirror: "You'll know what to do with it when the time comes. Don't show him. He'll ask nicely." He hides it. On floor 7 the Guide is revealed as the Seventh Finger. Satan admires the journey, reveals it was a scheme by the seventh son to prove himself, and sends him back.</p>
+
+<h3>Waking up</h3>
+<p>Hospital, back to first person, cleaner and calmer — <em>this part is real</em>, the UI promises. The nurse thinks he's lost it. On the TV the plane he was meant to board burns; ticker: 111 confirmed dead. A call from his girlfriend — lucky he missed his flight. He swears he boarded. Car accident, she says. The dog barks in the background of the call. He lets it go.</p>
+<p>The walk home: the neighbors are out, all facing the house, all hers. A girl skipping rope in the driveway. His car is in the driveway. The front door opens onto floor 6's hallway for one frame. The kitchen is stadium-sized for one second, then normal. The bedroom door is ajar the width of a hand. The dog at the bedroom door, wagging.</p>
+<p>He finds her. The prologue's flashback closes. A PTSD attack; his hands go for his own face, and for a second the animation is him doing it to someone else. Laughter — Mr Sunday, reminding him he took the bag, and you never take anything in Hell. He's still here. In a limbo loop. About to relive it all.</p>
+<p>"See you next time" — but he isn't looking at the character. A close-up on his eyes, the sockets opening, staring through the screen at the player. The screen goes dark, the eyes close, and the game exits to a corrupted main menu.</p>
+
+<h3>The second loop: the rebellion</h3>
+<p>Opens on clicking <em>New Game</em>. The plane, the boat — and this time the bag holds the mirror, faintly glitching. Looking at it brings the memories back. He decides to fight. He enters through a side door into the pit, recruits a resistance from Travelers he met in loop 1 — everyone recruitable is someone he met in a small, forgettable role and took nothing from. The Guide is nowhere; his hat is in the warding circle. The Fingers' game is simple: they bet on which Traveler breaks first. He's the house favorite. He's been the favorite for eleven years.</p>
+<p>On floor 7 he loses to Satan. The Guide saves him on a flying angel, reveals he's looping too, that their loops are entangled, that he's being punished for trying to kill his siblings and his father. Asked why, he only says something about <em>the sins of the father.</em> He frees the protagonist; Satan drags him back inside.</p>
+
+<h3>Back to the cabin</h3>
+<p>The old man is already dead. He throws him into the pit, sits where he sat, closes his eyes, tells himself he stopped the loop. A small, fun, peaceful minigame — soft colors, gentle music, the warm feeling of having won — which slowly cracks: a color off, a note that bends, the edges fraying, until the whole thing is eerie.</p>
+
+<h3>The final twist</h3>
+<p>He opens his eyes. His hands are old. Footsteps — someone who looks like him walks in, asks what this place is. He answers: "No, that's not right." "I don't believe it." He was the old man all along. A panic attack, a heart attack, dead on the spot. Five minutes later someone walks in and throws his body in the pit — the hero of the second loop, an eyepatch on the side where the old man had his scar. The pit is full of nothing but himself. He was only ever a small cog.</p>
+<p>Then the mirror's own beat. It reflects correctly. The ring reflects first. Then his face. Then the seven fragments, silent, in the true order.</p>
+
+<!-- ============================ FLOORS ============================ -->
+
+<h2 style="border-top:0;margin-top:120px">Seven floors, seven games</h2>
+<p class="lede">Each floor is a place, a genre, a Finger, and a piece of the night. Each has tells (true, readable later), decoys (pointing at a wrong answer), one silent help from the eyepatch man, and subplots that pay in things that turn up later.</p>
+<dl class="tell">
+  <dt class="t">tell</dt><dd>true, only readable on a second playthrough</dd>
+  <dt class="d">decoy</dt><dd>points the player at a wrong answer</dd>
+  <dt class="e">eyepatch</dt><dd>his help, never provable until loop 2</dd>
+</dl>
+
+<section class="floor" id="f1">
+  <p class="stamp">floor 1 · the host · a cozy cooking sim that turns cannibal</p>
+  <h2>Gluttony</h2>
+  <p>One endless dining room. The tablecloth is a shroud, the candles are tallow, the tallow is the guests. Every guest has your girlfriend's hands — "we do all the cooking with them; she'd want that." The table extends one chair every time you refuse a dish; by the end there's a chair on the horizon and someone in it. Leave the table and the conversation continues, about you, in past tense; sit back down and it stops mid-word and everyone smiles. A plate is set in front of you already half-eaten. Teeth marks. Yours.</p>
+  <dl class="tell">
+    <dt class="t">tell</dt><dd>One seat is set for someone who "couldn't make it."</dd>
+    <dt class="d">decoy</dt><dd>The host talks about a woman who ate "for two." The player hears a fat joke.</dd>
+    <dt class="e">eyepatch</dt><dd>A plate at the empty seat, already refused, cold.</dd>
+  </dl>
+  <div class="sub">
+    <h4>The regular</h4>
+    <p>Ancient, cheerful, at the table longer than the host, eating himself down. "The years, sir. They're the only thing they'll serve me." Every course he's smaller. Near the end, in a child's chair with a bib, he can't reach the plate and asks you to finish it. Eat it: bound. Refuse: he weeps. <em>Puzzle:</em> cut it small — a bib-sized outline, seven pieces; too big and he chokes and shrinks a size. He manages, beaming; the last bite is the bib; the chair is empty; the host sets it for the next one. He comes back. See the long arcs.</p>
+    <p class="earns">earns <b>the Fork</b> — takes a bite out of anything. Removes a card from the merchant's hand for good. One hit the brawler can't apologize through. Takes the Hunter's mask, and under it is the animation of him running.</p>
+  </div>
+  <div class="sub">
+    <h4>The kitchen door</h4>
+    <p>STAFF ONLY. Through the porthole: his kitchen, her back, the stove. <em>Puzzle:</em> the pot lid rattles her tune; knock it back — the player has to have learned it. Miss a beat and the humming stops for the rest of the floor. Get it and the door opens the width of a hand and a plate slides out: that night's dinner, untouched, still warm. Getting it out without touching the door needs the Fork. Order matters. Eat it and the humming stops forever, every floor.</p>
+    <p class="earns">earns <b>the Untouched Plate</b> — set it in front of anyone and they can't lie for one exchange. The Seducer says one true thing. The Merchant names a fair price. The Guide doesn't speak at all, and looks at it for a long time.</p>
+  </div>
+</section>
+
+<section class="floor" id="f2">
+  <p class="stamp">floor 2 · the merchant · a deckbuilder where the cards are memories</p>
+  <h2>Greed</h2>
+  <p>A market where every stall sells things that belonged to you — a toothbrush, her hairbrush, with hair — and every stallholder wears something of hers. Prices count down while you look and reset plus one when you look away. One stall sells airline-blue seat cushions with names embroidered; one is blank. "Nobody's claimed it. I'd take it. It'd fit you." A card called <em>Her</em> loses one feature every time it's played — hair, hands, outline — until it's a blank card that still wins. The Merchant, appraising: "You're keeping the one where she's alive? Odd. It's the cheapest."</p>
+  <dl class="tell">
+    <dt class="t">tell</dt><dd>One starting card is a job offer letter, from a city you've never heard of.</dd>
+    <dt class="d">decoy</dt><dd>The Merchant offers to buy "the one about the hotel" — the clinic appointment, mis-remembered as a hotel key.</dd>
+    <dt class="e">eyepatch</dt><dd>A card you never drew appears in your hand. It's the only one that wins the run.</dd>
+  </dl>
+  <div class="sub">
+    <h4>The man buying himself back</h4>
+    <p>A Traveler trading pieces of himself — a memory, a finger, a name — for pieces of himself the Merchant sells at a markup. He's mostly composite now. "Do I look like me yet?" <em>Puzzle:</em> his hand is on the table missing one card; yours has twelve. The correct one is the cheapest. It's your name. Give it and the text adventure later can't use it, and neither can Satan. He becomes whole, turns, and it's your face, and he says thank you in your voice and walks into the returns line.</p>
+    <p class="earns">earns <b>the Receipt</b> — one refund per floor. Undo a loss. A fight rewinds, a dead run resumes, a date that flinched un-flinches. The line item is always <em>1 × you</em>.</p>
+  </div>
+  <div class="sub">
+    <h4>The refund desk</h4>
+    <p>RETURNS. The line is enormous, everyone holds a bag, and it only moves when you're not looking. <em>Puzzle:</em> find things to look at — a lost shoe, a poster, the ceiling — each look moves you one place; the last needs looking at the Guide for ten full seconds. He looks back. At the desk, a Waiter with a stamp: "what are you returning?" You can return the bag — the only reset that isn't eyes; the boat, the Guide holding it out again: "you'll want it, sir. Everyone comes back for it." Return the photo instead and it's unburned for one floor.</p>
+    <p class="earns">earns <b>the Ticket Stub</b> — on floor 7, <span class="type">&gt; RETURN</span> is valid once. It hands a paragraph back to the narrator, who has to write it again. The second draft is always closer to true.</p>
+  </div>
+</section>
+
+<section class="floor" id="f3">
+  <p class="stamp">floor 3 · the seducer · a dating sim that comes apart into horror</p>
+  <h2>Lust</h2>
+  <p>The town where they met, at dusk, forever. Every window has a couple in it, embracing, unmoving; it's the same couple in every window; it's you. The wallpaper breathes, slightly out of sync with him. Three dates that are the day they met, each a little more wrong. On the second, she asks a question and the options are three versions of "I love you"; all three make her flinch. A background NPC who's been at the café all game turns around — your face, shaved raw, crying without sound. The Guide: "Don't. He's not for you." Midway: the fall. The pit, the eyepatch man, the mirror. The first look is forced — you see yourself, older. "You'll get used to the smell. It's just you." Climb out. The Guide asks what's in the bag. Now it matters.</p>
+  <dl class="tell">
+    <dt class="t">tell</dt><dd>On the third date her line "I have something to tell you" is cut off by the game itself — the dialogue box closes early.</dd>
+    <dt class="d">decoy</dt><dd>The Seducer wears her face. The player suspects she's here, complicit.</dd>
+    <dt class="e">eyepatch</dt><dd>The mirror, and "Don't show him. He'll ask nicely."</dd>
+  </dl>
+  <div class="sub">
+    <h4>The wedding</h4>
+    <p>In the square, a wedding that never finishes. The officiant reaches "if anyone here" and stops and starts again, and every guest turns to you. Say nothing: forever. "I object": laughter, and the couple turn — the Twins, grown, holding hands. <em>Puzzle:</em> a fourth option exists only if the mirror is in the bag and you heard "she said you'd take it" on the boat. The game never says it's there. "She was pregnant." The officiant finishes the sentence for the first time in the floor's history, the guests put their faces in their hands, the bride lifts her veil — her, faceless — takes off the ring, sets it on the altar, and leaves.</p>
+    <p class="earns">earns <b>the Ring</b> — wear it on floor 4 and the Brawler won't hit you; he sobs harder and drops his hands. On floor 6 the bedroom door isn't locked. In the true ending it's the only thing in the mirror that reflects before his face does.</p>
+  </div>
+  <div class="sub">
+    <h4>The window that's ahead</h4>
+    <p>A café window showing a date they haven't had yet, and whatever you choose, the window chose first. <em>Puzzle:</em> two screens — your date and the window's; the man in the window makes each choice a half-second before you and yours must match. Mistime by more than a beat and the couple stop and look at you through the glass until you catch up. Tap the glass and he steps out of the frame, stands beside you: "she asks you a question in a minute. Say yes." Then he's back in the window, alone.</p>
+    <p class="earns">earns <b>Tomorrow's Line</b> — one greyed option per floor, labeled only <em>yes</em>. Always the right answer, whatever the question. On floor 7 it's the only input the narrator can't rewrite. It's also the answer he didn't give that night.</p>
+  </div>
+</section>
+
+<section class="floor" id="f4">
+  <p class="stamp">floor 4 · the brawler · a crude 2D beat-'em-up</p>
+  <h2>Wrath</h2>
+  <p>A boxing gym built inside a kitchen the size of a stadium. The fridge hums like a crowd; the thunder has no sky. Furniture flinches when he raises his hands. The crowd cheers when you get hit, not when you hit; he hears it the other way. After each fight, his hands in the win screen are a little redder. Nobody bled.</p>
+  <dl class="tell">
+    <dt class="t">tell</dt><dd>The arena is a kitchen. Nobody says so.</dd>
+    <dt class="d">decoy</dt><dd>Your first enemy has your face. The player thinks "self-loathing," not "you were the attacker."</dd>
+    <dt class="e">eyepatch</dt><dd>A door already broken open from the other side.</dd>
+  </dl>
+  <div class="sub">
+    <h4>The ref</h4>
+    <p>Counts you out whenever you're winning, with total fairness. Bruised on the scar side. "I was there." Ask what he means and he counts <em>you</em> out, and on ten the arena is the kitchen for a second and the bell is a plate breaking. <em>Puzzle:</em> last round, don't swing — block for a full ten-count while the Brawler keeps hitting and every hit shortens the count. On ten he steps into the ring, kneels, counts himself out, and stays down, and it's the first silence on the floor. The ring is locked; the exit opens on his whistle, and the whistle is by his hand, and the hand is on his chest, and the Fork is the only thing that reaches.</p>
+    <p class="earns">earns <b>the Whistle</b> — the Hunter is a fair sport. Blow it and it stops for a ten-count and counts along, in your voice. Blow it on floor 7 and the narrator stops mid-sentence and the page shows what he was about to write.</p>
+  </div>
+  <div class="sub">
+    <h4>The audience member</h4>
+    <p>One seat in the crowd is her: faceless, still, not cheering, and the crowd shifts to block her. <em>Puzzle:</em> she's never in the same seat twice; find her by the one thing that doesn't move — the seat everybody is <em>not</em> looking at. Every head points away from one spot. It takes the whole floor. She's holding a program: tonight's bouts, all seven, and the order is 1 2 3 4 6 5 7, and the main event is listed as <span class="type">11:47 — no contest.</span></p>
+    <p class="earns">earns <b>the Program</b> — every floor after, the pause menu has a fight card listing the floor's real sequence: which platforms hold, which doors are real, which paragraphs are lies. It never explains itself. It's her taking notes.</p>
+  </div>
+</section>
+
+<section class="floor" id="f5">
+  <p class="stamp">floor 5 · the sleeper · a slow, wordless, surreal puzzle-platformer</p>
+  <h2>Sloth</h2>
+  <p>An apartment falling very slowly. The furniture is at rest but the dust drifts upward; it rains upward, into the ceiling. The furniture is his, wrong-sized, sunk into the ground like it fell from a height; the couch is still warm. Rooms are larger inside than out and you can see it. Stairs fold: go down a flight and arrive at its top; the only way down is to stop trying. The clock hangs in the air between floors. The level's only sound is that clock, and it stops partway through and never restarts. On a wall, in his handwriting, no memory of writing it: <span class="type">she didn't scream, so it doesn't count.</span> Come back and it's spilled onto the ceiling and it's one sentence. His landline hangs in the room. It rings. It's the hospital call — her voice, "lucky you missed your flight" — before the hospital. He remembers it anyway.</p>
+  <dl class="tell">
+    <dt class="t">tell</dt><dd>The pause menu on this floor reads <em>Floor 5 / Home</em>.</dd>
+    <dt class="d">decoy</dt><dd>The Sleeper murmurs "she's at her parents'." The player takes it as confirmation she's alive.</dd>
+    <dt class="e">eyepatch</dt><dd>Platforms move into place a beat before you need them. Something's up there.</dd>
+  </dl>
+  <div class="sub">
+    <h4>The upstairs neighbor</h4>
+    <p>Footsteps overhead, the same route, forever. Bang on the ceiling and they stop. <em>Puzzle:</em> knock her tune — but the reply comes a full bar late, so you have to knock ahead of what you hear. The only puzzle in the game that asks you to act before you know. An arm comes down through the ceiling, too long, holding a key, and a voice that's his: "I'm sorry about the noise. I can't stop walking. If I stop I'll sit down." See the long arcs.</p>
+    <p class="earns">earns <b>the Neighbor's Key</b> — floor 6's house has one door that isn't the bedroom. This opens it. In the hospital it opens the supply closet, and in the supply closet is the bag.</p>
+  </div>
+  <div class="sub">
+    <h4>The plant</h4>
+    <p>The only green thing in Hell, alive, on the windowsill. <em>Puzzle:</em> water falls upward here, so you have to get water under the pot — carry it down a floor and pour up, and the only way down is to sit still on a step and let the room fall past you. Water it and it grows toward the bedroom door and keeps growing, floor after floor. Don't, and it dies, and comes back, and the soil is disturbed like something climbed out, and there are two of them now.</p>
+    <p class="earns">earns <b>the Vine</b> — on floor 6, a green thread through the house of doors, always to the real bedroom, past every fake. On floor 7, <span class="type">&gt; PLANT</span> in any paragraph and the text grows: words split the sentence, and what grows through is the truth, in green.</p>
+  </div>
+</section>
+
+<section class="floor" id="f6">
+  <p class="stamp">floor 6 · the hunter · survival horror with a chase</p>
+  <h2>Violence</h2>
+  <p>A house with too many doors. Every door is the bedroom door, every bedroom is empty except one, and you never reach that one in loop 1. The hallway loops, and every lap one thing is added — a chair, a table, place settings — until by the tenth lap you're running through the dinner. The Hunter is silent; what you hear is your own breathing, a little ahead of you. The safe room has a mirror: it shows you calm, on the floor, checking your watch. You're standing, screaming. The safe room wall has tally marks, thousands. Add one and a new mark appears beside it in a different hand. A nursery with a crib; something in it breathing; the Hunter won't enter.</p>
+  <dl class="tell">
+    <dt class="t">tell</dt><dd>The chase always ends at a bedroom door.</dd>
+    <dt class="d">decoy</dt><dd>The Hunter is the biggest, loudest threat in the game, so the player assumes he's the murderer.</dd>
+    <dt class="e">eyepatch</dt><dd>The Hunter is drawn away, offscreen, by a sound you didn't make.</dd>
+  </dl>
+  <div class="sub">
+    <h4>The other survivor</h4>
+    <p>In the safe room, a young man, shaking, with your face at twenty, begging you to lead it away. Stay: the Hunter waits outside forever and the floor never ends and the tally keeps growing. Leave him: you hear it through the wall, and he doesn't scream, and that's the Sloth wall's sentence in sound. <em>Puzzle:</em> make the sound you didn't make that night. The only objects are the things from that night — a plate, a chair, a phone — and each plays its sound from the kitchen; the last, the phone, rings with her voice. That's the one it follows. The boy, before he goes through the neighbor's door, gives you nothing: "you did it this time."</p>
+    <p class="earns">earns <b>the Sound</b> — a tape. <span class="type">&gt; PLAY</span> it on floor 7 and the narrator can't talk over it, the Choir stops, and Satan, kindly, asks you to turn it off — the only time he asks for anything. In loop 2 it's the only bait the Hunter takes.</p>
+  </div>
+  <div class="sub">
+    <h4>The bedroom you do reach</h4>
+    <p>The wrong one. A window onto the island, the cabin small, a light on. <em>Puzzle:</em> shout and the light flickers back whatever rhythm you shout. Shout her tune and it comes back one note short; the missing note is the one that bends in the cabin minigame. Find it and the light stays on. Back on the island the old man has a third line for you, once: "It's in the bag. It was always in the bag."</p>
+    <p class="earns">earns <b>the Third Line</b> — from then on, every appearance of the old man has one extra option, and it's the only place in the game where he'll tell you a true thing about the mirror.</p>
+  </div>
+</section>
+
+<section class="floor" id="f7">
+  <p class="stamp">floor 7 · mr sunday · a text adventure with an unreliable narrator</p>
+  <h2>Deceit</h2>
+  <p>A room with a desk and a typewriter and no walls. The typewriter has been typing the whole game. It's ahead of you. Satan's floor blends all six; you recognize home from every one of them. His notes on the keeping of souls: <span class="type">The loud ones are the ones who did it themselves. Grief is just guilt that got a good lawyer.</span></p>
+  <span class="said">&gt; LOOK AT HANDS<br>You have already looked at your hands. You have been looking at your hands for eleven years.<br><br>&gt; ASK GUIDE<br>He's not in the room. He's never been in the room. That's the point of him.</span>
+  <dl class="tell">
+    <dt class="t">tell</dt><dd>You can type your name. Whatever you enter, the narrator uses "Corvin."</dd>
+    <dt class="d">decoy</dt><dd>It describes the murder, in full, with a stranger doing it.</dd>
+    <dt class="e">eyepatch</dt><dd>Lines appear that the narrator didn't write, in a different font: <em>don't answer that.</em></dd>
+  </dl>
+  <div class="sub">
+    <h4>The other writer</h4>
+    <p>The story mentions a second narrator who "keeps correcting me." <span class="type">&gt; WHO</span> — <em>me. keep going.</em> Keep asking and it gets closer to a name each time and never arrives. <em>Puzzle:</em> both fonts share the same keyboard; type the second font's last reply back at it, verbatim, and it answers as itself. <span class="type">&gt; WHO ARE YOU</span> — slowly, in the second font: <em>the one that stayed on the plane.</em></p>
+    <p class="earns">earns <b>the Second Font</b> — in loop 2, once per floor, write one line on any wall and it becomes true. The line has to be true already. The game checks.</p>
+  </div>
+  <div class="sub">
+    <h4>The draft pile</h4>
+    <p>Crumpled pages around the desk, each a different ending — he gets out, she's alive, the Guide is his brother. <em>Puzzle:</em> each has a flaw the player can spot (the dog on the wrong side of the door; the clock at 11:48). Find the one with no flaw. It's the one where nothing happens and he sits down on the floor. It's in his handwriting. Read it and the screen goes to the mirror for one frame.</p>
+    <p class="earns">earns <b>the Page</b> — it does nothing. It reads <span class="type">1 2 3 4 6 5 7</span>. In the true ending, when the fragments assemble, it's the only item that stays in the bag, and the bag weighs nothing.</p>
+  </div>
+</section>
+
+<!-- ============================ LONG ARCS ============================ -->
+
+<h2 id="arcs">The long arcs</h2>
+<p class="lede">Subplots that stretch across the whole game and end on a line you've already heard. Nothing new arrives in the finale; it's all reordered.</p>
+
+<h3>The Count — the lighthouse keeper</h3>
+<p><em>Island.</em> The lighthouse beam sweeps inland, not the sea, and freezes whatever it touches. The stairs speak a passenger's name and seat number on every step. At the top the keeper faces the wall, and the lamp is an eye the size of a door, lidless, weeping seawater. He kept watch on the flight, counted everyone as they slept, and the count is off by one. <em>Puzzle:</em> a seating chart with one seat unlabeled; the game accepts only the name typed at the corrupted menu, or <em>Corvin</em>. Anything else and the eye opens wider. You leave by closing the eye with both hands against its lid while it tries to see past you; for one frame the beam lights the cabin, and the keeper says "there he is."</p>
+<p><em>Floor 2.</em> Airline-blue seat cushions; one blank. <em>Floor 4.</em> The announcer reads the fight card as a manifest — seat numbers, not names — and one seat is "no show." <em>Floor 5.</em> An airline seat sunk in the floor, belted, warm, empty. <em>Floor 7.</em> <span class="type">&gt; COUNT</span>: the narrator counts the cabin to one hundred and eleven and stops. "One hundred and twelve," in the second font. <em>Hospital.</em> The ticker: 111 confirmed dead. "Everyone on board. Terrible."</p>
+<p><em>Loop 2, the pit.</em> Deep on the shelf, an airline seat with a body in it — his — belted, eyes open. The beam finds it and, for the first time in the game, stops.</p>
+<span class="said blue">There. That's all of you. You can stop being counted now.</span>
+<p class="note">Everything in this thread is airline blue, the only blue in Hell. The player learns to dread the color. This page uses it for the same reason.</p>
+<p class="earns" style="font-family:var(--type);font-size:15px;padding:10px 14px;background:var(--paper)">earns <b style="font-weight:400;color:var(--blue)">the Blink</b> — the night lamp grows a wet lid. Once per floor, close it and everything freezes for exactly one blink: the Hunter mid-lunge, the Brawler's fist, a falling platform, a line of text.</p>
+
+<h3>The Regular — the man who ate his years</h3>
+<p><em>Floor 1.</em> As above; the bib is set for the next one. <em>Floor 3.</em> A boy of eight at a café table alone, in a bib, waving like he knows you. The waitress calls him "the regular." <em>Floor 5.</em> A high chair, a toddler faced away, spoon-banging her tune; turn the chair and it's just a bib. <em>Floor 6.</em> The nursery, the crib, the breathing; the Hunter won't enter. <em>Hospital.</em> Maternity, one unlabelled bassinet, a bib folded in it. "Lost one this morning. Sunday. Always Sunday." <em>Home.</em> On the kitchen table where the plate was: the bib. Under it, the clinic appointment card. The first time the player is allowed to read it. The date is a Sunday. The name is hers.</p>
+<span class="said">I told you I was nearly done. I was only ever going to be as old as you let me.</span>
+<p class="note">He shrinks by exact proportions each appearance. The bib never changes size. It was always a real bib.</p>
+
+<h3>The Upstairs Neighbor — the man who can't stop walking</h3>
+<p><em>Floor 5.</em> The key comes down. <em>Floor 6.</em> The Neighbor's Key opens the one door that isn't the bedroom: a staircase up, into the ceiling, the underside of the falling apartment, and you can hear yourself above, knocking. <em>Loop 2, floor 5.</em> Upstairs. Same apartment. The neighbor is an old man in a bathrobe walking a route worn a hand deep into the floor; the trench is the shape of the apartment and the apartment is the shape of the pit. He never stops because the one time he sat down, something happened. He begs you to walk one lap with him so he can rest. <em>Puzzle:</em> you walk the route — kitchen to bedroom to kitchen, that night's route — and halfway, the floor under you is the bedroom door, and he stops, and sits, and looks at you with the old man's face.</p>
+<span class="said">You can stop too. It's the same floor. It was always the same floor. Sit down and it's over. Sit down and it's already over.</span>
+<p class="note">The trench is the game's map, rendered as a footpath. Open the map afterward and it's lit like a route someone is walking.</p>
+
+<h3>The Twins — "we're not both here"</h3>
+<p><em>Floor 3.</em> Two children at dusk, holding hands, faces away, the height of the small figure in Corvin's crayon drawing — two big figures, a small one with no face, and a dog, signed <em>Corvin</em> in an adult's hand. At the wedding, "I object" turns the couple around and it's them, grown. "It's not you they're waiting for." <em>Floor 5.</em> Two high chairs, one occupied. <em>Floor 6.</em> Two nursery doors: one says CORVIN in crayon; the other has no name and nothing opens it. <em>Floor 7.</em> <span class="type">&gt; LOOK AT TWINS</span> — "There is one child. You've been counting the reflection." <span class="type">&gt; WHICH ONE</span> — "The one that was going to be. Both of them."</p>
+<p><em>The true ending.</em> In the last fragment, the Sloth frame, the Twins stand in the kitchen doorway while he sits. One turns. It's the Guide, a child, with no eyes. The other doesn't turn, and the fragment ends before it can, and the game never shows the second face.</p>
+<span class="said">She was going to tell you it was two. She kept saying "them." You thought she meant her parents.</span>
+<p class="note">Drawn with one outline, two heads — a single figure the whole game. The player sees it once, in a mirror on floor 3, and won't understand until the end.</p>
+
+<h3>The Bottler</h3>
+<p><em>Island.</em> Bottles wash up; every letter is addressed to him, thanking him for kindnesses he hasn't done. "For what you did on Tuesday." "For the shoes." <em>Puzzle:</em> seven letters, all dated Sunday; sort by how burned the paper is, oldest most burned. The tears line up into the pit diagram — seven doors, an eighth scratched out — and the last only aligns if you fold one letter, and the fold hides the word <em>pregnant</em>. The seventh letter is a return address, in his handwriting, and the address is the bedroom.</p>
+<p><em>Loop 2, the shelf.</em> A Traveler with no hands, writing with his teeth, who decided the only way to survive the loop is gratitude in advance. He thanks you for saving him. You haven't. His ledger lists every loop, every save, all future. "In the one where you don't take the bag." He drew the eighth door.</p>
+<p class="earns" style="font-family:var(--type);font-size:15px;padding:10px 14px;background:var(--paper)">earns <b style="font-weight:400;color:var(--blue)">the Return Address</b> — stamp any one object and it survives the floor transition, which nothing else does. The stamp reads SUNDAY if you look twice. And, in loop 2, <b style="font-weight:400;color:var(--blue)">the Ledger</b> — every reward you've ever earned, across all runs. Enter the date you first earned it (the game logged it) and it arrives in the bag. The dates are before the game was installed.</p>
+
+<h3>The Eighth Door</h3>
+<p>Loop 2. Opens only if the bag has been empty since the boat — no bag, no bread, no lamp, no plate. The player has to have solved the whole game with nothing, and the game will have made that hard at every step. Not a puzzle: an audit. Behind it, the plane, mid-flight, cabin lights dim, everyone asleep, and an empty seat with his name on it. He can't sit. He stands in the aisle and understands there was a version that stayed on the plane, and that version isn't here, and the Passenger with the open eyes turns his head, for the first time, and mouths <em>thank you</em>. The door shuts and won't open again this loop.</p>
+<p class="earns" style="font-family:var(--type);font-size:15px;padding:10px 14px;background:var(--paper)">earns nothing. The ledger lists it anyway: <em>1 × seat. unclaimed.</em></p>
+
+<h3>Smaller ones</h3>
+<ul>
+  <li><strong>The well of nights.</strong> Behind the cabin. Drop the night lamp and it lands in a room; someone says "oh, thank god," and screams. The fourth voice is the old man's. The sixth is his. <em>Puzzle:</em> the screams are her tune out of order; you can only go down by dropping in melody order. The seventh time you're the one in the room, the cabin, dark, the hatch above, and you can see the walls now, and they're all him. Climb. The lamp is on its hook. <span class="type">Earns the Unlit Lamp:</span> it takes away everything that isn't real. The Seducer is a mannequin, fake platforms vanish, the narrator's text goes grey and under it the true text. One use per floor, and it ages him. A cousin of the mirror.</li>
+  <li><strong>The garden.</strong> PLEASE DON'T, THEY'RE NOT READY. Pick one and it's a lung, warm; hunger drops to zero; the mark appears; the Guide: "that one was mine." <em>Puzzle:</em> stay a full day-night cycle without leaving or picking while the fuse shortens; the only interaction is a rocking chair. The tending hands — hers, no arms — bring you a heart in a bowl. Refuse. The sign changes: THIS ONE IS. <span class="type">Earns the Second Breath:</span> a held breath that doesn't run out. The chase, once, forever; the dust-drift; and in the hospital an empty dialogue option — <em>not answering</em> — that changes what the nurse says next.</li>
+</ul>
+
+<!-- ============================ MADNESS ============================ -->
+
+<h2 id="madness">Losing his mind</h2>
+<p class="lede">In stage one the world lies to him. By stage four he's the one lying to the world, and it's stopped correcting him. The player should feel the game gradually take his side.</p>
+
+<h3>Stage one — he notices (prologue to cabin)</h3>
+<p>The passenger with open eyes. The water that doesn't reflect him. "She said you'd take it." The humming behind the locked door that stops when you touch the handle. The hatch that closes before your hand gets there. The clock that runs backwards when he's not in the room — you hear it through the wall.</p>
+
+<h3>Stage two — he stops noticing (road to floor 3)</h3>
+<p>The traveler at the fire has the sandwich from the cabin step in her lap; she hasn't been there. "How did you sleep?" — "Fine." The guests with her hands. The half-eaten plate with his teeth marks. The crying man with his face. "You'll get used to the smell. It's just you."</p>
+
+<h3>Stage three — the world starts agreeing with him (floors 4 to 6)</h3>
+<p>The crowd that cheers the wrong way. Hands that get redder when nobody bled. The couch that's still warm. The wall in his handwriting. Breathing that's a little ahead of him. The mirror that shows him calm.</p>
+
+<h3>Stage four — he is the wrong thing (floor 7 to home)</h3>
+<p>A narrator that knows how long he's been looking at his hands. Satan asking him, kindly, to stop scratching. The nurse's repeated sentences. The neighbors, all hers, facing the house. The dog at the bedroom door, wagging — the worst thing in the game if placed right. His hands going for his face, and for a second the animation is him doing it to someone else.</p>
+
+<h3>Inside his head</h3>
+<ul>
+  <li><strong>A memory that rots.</strong> The flashback returns again and again, more distorted each time. The mind isn't editing. It's cracking.</li>
+  <li><strong>Environmental gaslighting.</strong> "You already told me this." He hasn't.</li>
+  <li><strong>The cabin grows.</strong> A hut on the first visit. After floor 3, a second storey you didn't see. After floor 6, a third. It grows every time he lies to the Guide.</li>
+  <li><strong>Signs rewrite while you read them.</strong> HEAVEN, then HE AVEN, then HE.</li>
+  <li><strong>The photo is never in the same place twice.</strong> His pocket. Under a plate. Taped inside the bag, which was empty.</li>
+</ul>
+
+<h3>Threads planted early</h3>
+<p>A clock stuck on 11:47. A photo more burned each loop. A man with an eyepatch in the background of everything. A locked room in the cabin. A tune he half-remembers. The dog reacting to things no one else sees. The number seven. "The sins of the father."</p>
+
+<h3>Ambient madness — the random table</h3>
+<p>Can happen anywhere, on a timer, never twice the same way.</p>
+<ul>
+  <li>A chair pulls itself out for you. Sit, and the room's other chairs turn to face you.</li>
+  <li>His shadow is a beat late. Then a beat early. Then it's on the ceiling.</li>
+  <li>A door knocks from your side.</li>
+  <li>Far off, a woman laughs, and it's his laugh.</li>
+  <li>The floor is briefly wet, in the shape of someone lying down.</li>
+  <li>A Waiter you've passed is now ahead of you. Still facing away.</li>
+  <li><em>Sunday</em> where a number should be — a room, a price, a scoreboard — gone if you look twice.</li>
+  <li>Rain on a window with no window.</li>
+  <li>His own voice, from the next room: "no, that's not right."</li>
+  <li>The bag unzips itself a little. Nothing's out. Something's rearranged.</li>
+  <li>Doors ajar the exact width of a hand.</li>
+  <li>The Guide answers a beat before you pick the option.</li>
+  <li>If the player idles: he whispers her name, then a name that isn't hers, then his own.</li>
+  <li>Once per floor, far away, a man with an eyepatch is doing what you're doing, a few seconds ahead.</li>
+  <li>The dog, once, looks at the player. Not him.</li>
+</ul>
+
+<h3>Lines in the pocket</h3>
+<span class="said">You keep saying you're looking for her. You've been standing on her this whole time.</span>
+<span class="said">Nobody's stopping you from leaving, sir. You're the one holding the bag.</span>
+<span class="said">I'm not going to tell you what's in the pit. You'd only argue.</span>
+<span class="said">Did you eat yet? You're going to. I did.</span>
+
+<!-- ============================ TEXTURE ============================ -->
+
+<h2 id="texture">Interface, sound, set-pieces</h2>
+<p class="lede">Nothing jump-scares. The game never lunges. Every horror was already there when he walked in and is patiently waiting for him to notice — the same way the truth is.</p>
+
+<h3>The interface is not safe</h3>
+<ul>
+  <li>The cursor sometimes leaves a wet print.</li>
+  <li>Subtitles transcribe things nobody said: <em>[humming]</em> over silence. <em>[the door]</em> when there's no door.</li>
+  <li>Loading tips become advice about that night by floor 6. "Tip: she'll go for the bedroom. She always does."</li>
+  <li>The save icon is a small mirror. In loop 2 it sometimes reflects a face that isn't his.</li>
+  <li>The in-game map is his apartment's floor plan, rescaled. It has been since floor 1.</li>
+  <li>Achievements that talk: <em>you've been here before, haven't you?</em> Save files dated years before install. Dialogue that knows the system clock. A crash that isn't.</li>
+</ul>
+
+<h3>Sound — the rules of the mix</h3>
+<ul>
+  <li>No music while he's calm. Music only when he's lying. The player learns this without being told, which makes the hospital unbearable, because it has a score.</li>
+  <li>Hunger is audible before it's visible: footsteps heavier, a half-beat early, like someone walking with him.</li>
+  <li>Every floor has her tune buried in it — a fridge hum, a squeaky wheel, a clock. Isolate any ambient loop and it's the melody.</li>
+  <li>The Guide's voice has no room tone. He sounds recorded in your ear, on every floor, at every distance.</li>
+  <li>In the cabin the room tone cuts out for a single frame every 11 seconds and 47 frames. Nobody will hear it. Everybody will feel it.</li>
+</ul>
+
+<h3>Set-pieces</h3>
+<ul>
+  <li><strong>The dinner that goes on without you.</strong> Floor 1.</li>
+  <li><strong>The wrong reflection walks off.</strong> Floor 3 bathroom. The reflection leaves the frame; the room stays; the door behind him is open.</li>
+  <li><strong>The phone on floor 5.</strong> The hospital call, before the hospital.</li>
+  <li><strong>The count.</strong> Floor 6 safe room, the tally marks.</li>
+  <li><strong>The pit chorus.</strong> Loop 2, descending: every body says one word as you pass, all in his voice. Read down, it's the old man's two lines, over and over, and at the bottom, "sorry."</li>
+  <li><strong>The menu that watches back.</strong> Leave the corrupted menu idle. The eyes open in the background, very slowly, and stay open until the mouse moves.</li>
+</ul>
+
+<h3>Directing the moment</h3>
+<ul>
+  <li>A long, warm stretch of domestic calm first.</li>
+  <li>The hospital and home in a cleaner, calmer frame — <em>this part is real</em>, the UI promises.</li>
+  <li>No warning music. Silence, or something homey that cuts out.</li>
+  <li>He keeps walking and talking for a few seconds after the eyes have already seen.</li>
+</ul>
+
+<!-- ============================ MENU ============================ -->
+
+<h2 id="menu">The main menu, after the first loop</h2>
+<p class="lede">After "see you next time" the game exits to this. Try the buttons. Then stop moving for a while.</p>
+<div class="menu" id="theMenu">
+  <div class="sea" aria-hidden="true"></div>
+  <div class="boat" aria-hidden="true"></div>
+  <div class="eyes2" aria-hidden="true"><span></span><span></span></div>
+  <p class="title" id="menuTitle">Mr Sunday</p>
+  <p class="weight" id="menuWeight">(the bag is heavier now)</p>
+  <ul>
+    <li><button type="button" id="btnNew">New Game</button></li>
+    <li><button type="button" disabled>Continue</button></li>
+    <li><button type="button" id="btnOpt">Options</button>
+      <div class="opts">
+        Difficulty: Eternal<br>
+        Subtitles: They can't hear you either<br>
+        Volume: Muffled (recommended)<br>
+        Language: ▚▞▚ ▞▚▞ ▚▞<br>
+        Brightness: Blind Man's View<br>
+        Autosave: i want to die i want to die i want to die<br>
+        Field of view: Frog Eyes<br>
+        Player name: Corvin<br>
+        <span id="today"></span>
+      </div>
+    </li>
+    <li><button type="button" id="btnQuit">Quit</button></li>
+  </ul>
+  <p class="thud" id="thud"></p>
+</div>
+<ul style="margin-top:22px">
+  <li><em>Continue</em> is greyed out. Hover it.</li>
+  <li>Each time the cursor crosses <em>Quit</em>, the title shifts one letter toward <em>Corvin</em>. It never gets there in one session.</li>
+  <li>On a Sunday the options list has one more line.</li>
+  <li>Wait sixty seconds and a boat comes into frame, rowing toward the camera. The eyes open.</li>
+  <li>The thud under Quit is a body landing. Every launch, a little louder.</li>
+</ul>
+
+<!-- ============================ BUILD ============================ -->
+
+<h2 id="build">Building it</h2>
+<p class="lede">Godot. One project, one scene tree per floor. Plan the whole thing; build an hour first.</p>
+
+<h3>The vertical slice</h3>
+<table>
+  <tr><th>Beat</th><th>Length</th><th>What it proves</th></tr>
+  <tr><td>Prologue</td><td>2 min</td><td>The flashback; both choices close his eyes.</td></tr>
+  <tr><td>The boat</td><td>3 min</td><td>Choices that aren't. The bag.</td></tr>
+  <tr><td>The fork</td><td>1 min</td><td>The dog, peripheral only.</td></tr>
+  <tr><td>The cabin</td><td>8 min</td><td>Taken vs given. Three threads planted.</td></tr>
+  <tr><td>The road</td><td>5 min</td><td>Hunger. The bag, before it matters.</td></tr>
+  <tr><td>Floor 3</td><td>25 min</td><td>The genre shift. The pit, the mirror. The bag, when it matters.</td></tr>
+  <tr><td>Hospital → home → menu</td><td>10 min</td><td>The tonal swing, and the hook.</td></tr>
+</table>
+<p>Roughly an hour. It tests every mechanic and the biggest tonal swing — first-person island, dating sim, hospital realism, corrupted menu. If the hour works, the game works.</p>
+
+<h3>Build order</h3>
+<ol>
+  <li>The corrupted menu. Cheapest, half-built, and the concept in a box.</li>
+  <li>The boat and the cabin.</li>
+  <li>The hospital and the walk home.</li>
+  <li>Floor 3, last, because it's the biggest unknown.</li>
+</ol>
+
+<h3>Design principles to hold</h3>
+<ul>
+  <li>Hell is made of his house. The more he refuses to see it, the more the geometry insists.</li>
+  <li>Every reward is someone doing for him the one thing he didn't do — waiting, finishing, refusing, saying yes, making the sound. He's being taught the night backwards.</li>
+  <li>Every finale line was said earlier and meant nothing. Nothing new arrives at the end.</li>
+  <li>Airline blue is the only blue.</li>
+  <li>Spend the boldness in one place per scene. Remove one accessory before leaving the house.</li>
+</ul>
+
+<h2 id="open">Still open</h2>
+<ul>
+  <li>Her tune — needs to be written. It carries the kitchen door, the neighbor, the well, the signal, and the whales.</li>
+  <li>The Firewatch-style island vs. the 2D floors: how much of the island is 3D in Godot, and whether the hospital shares its renderer.</li>
+  <li>Hebrew pass on this page.</li>
+  <li>Whether the nurse decoy is too loud.</li>
+</ul>
+
+</div>
+</main>
+</div>
+
+<footer>
+  <p>a game about a man who keeps opening his eyes</p>
+  <p>see you next time</p>
+</footer>
+
+<script>
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* the eyes on the cover open when the reader stops moving */
+  var idleT, body=document.body;
+  function moved(){ body.classList.remove('idle'); clearTimeout(idleT); idleT=setTimeout(function(){ body.classList.add('idle'); }, 14000); }
+  ['mousemove','scroll','keydown','touchstart'].forEach(function(e){ window.addEventListener(e, moved, {passive:true}); });
+  moved();
+
+  /* the menu */
+  var menu=document.getElementById('theMenu'), title=document.getElementById('menuTitle');
+  var quit=document.getElementById('btnQuit'), opt=document.getElementById('btnOpt'), nw=document.getElementById('btnNew');
+  var thud=document.getElementById('thud'), today=document.getElementById('today'), weight=document.getElementById('menuWeight');
+  var target='Corvin', from='Mr Sunday', step=0;
+  quit.addEventListener('mouseenter', function(){
+    step=Math.min(step+1, target.length-1);
+    var s='';
+    for(var i=0;i<from.length;i++){ s += (i<step && target[i]) ? target[i] : from[i]; }
+    title.textContent=s;
+  });
+  quit.addEventListener('click', function(){
+    thud.textContent='thud.';
+    thud.style.fontSize=(13+Math.min(step,6))+'px';
+  });
+  opt.addEventListener('click', function(){ menu.classList.toggle('options'); });
+  if(new Date().getDay()===0){ today.textContent='Today: yes'; }
+  nw.addEventListener('click', function(){ weight.textContent='(the bag is heavier now)'; menu.classList.remove('waiting'); menuIdle(); });
+
+  /* wait, and the boat comes */
+  var mT;
+  function menuIdle(){ clearTimeout(mT); mT=setTimeout(function(){ if(!reduce) menu.classList.add('waiting'); }, 60000); }
+  menu.addEventListener('mousemove', function(){ menu.classList.remove('waiting'); menuIdle(); });
+  menuIdle();
+})();
+</script>
+</body>
+</html>

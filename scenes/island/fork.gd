@@ -15,7 +15,7 @@ func _build_world() -> void:
 	load_lines("res://scenes/island/fork.json")
 	look_enabled = true
 	roam = true
-	roam_bounds = Rect2(-5.5, -12.0, 11.0, 13.0)
+	roam_bounds = Rect2(-14.0, -34.0, 28.0, 38.0)
 	night = 0.8
 	make_sea(P.PAPER_DEEP.darkened(0.4))   # the shore: it gives underfoot
 	make_sky(P.INK)

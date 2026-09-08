@@ -101,6 +101,7 @@ func blink_to(scene_path: String, hold := 0.35) -> void:
 		return
 	_busy = true
 	await close_eyes()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().change_scene_to_file(scene_path)
 	await get_tree().process_frame
 	await get_tree().create_timer(hold).timeout
@@ -113,6 +114,7 @@ func reset_loop_to(scene_path: String) -> void:
 		return
 	_busy = true
 	await close_eyes(0.9)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	GameState.reset_run()
 	get_tree().change_scene_to_file(scene_path)
 	await get_tree().process_frame

@@ -17,7 +17,7 @@ func _build_world() -> void:
 	look_enabled = true
 	look_max_yaw = 30.0
 	roam = true
-	roam_bounds = Rect2(-5.0, -7.2, 10.0, 8.2)
+	roam_bounds = Rect2(-14.0, -7.4, 28.0, 14.0)
 	night = 0.85
 	# coming back out of the cabin isn't a new visit; arriving from the path is
 	if GameState.has_flag("cabin_returning"):
@@ -70,7 +70,7 @@ func _build_world() -> void:
 	hotspot(photo, "the photograph", func(): _line(lines.photo_loop2 if GameState.is_corrupted() else lines.photo))
 	hotspot(clock, "the clock", func(): _line(lines.clock))
 	hotspot(tal, "the circle", func(): _line(lines.talismans))
-	hint.text = "walk with WASD   ·   click what you can reach   ·   hold space to squint"
+	hint.text = "click to look around   ·   WASD walks   ·   esc frees the mouse   ·   hold space to squint"
 
 func _line(text: String, seconds := 2.6) -> void:
 	say(text)

@@ -27,7 +27,7 @@ func _build_world() -> void:
 	look_enabled = true
 	look_max_yaw = 32.0
 	roam = true
-	roam_bounds = Rect2(-4.0, -11.0, 10.0, 12.0)
+	roam_bounds = Rect2(-12.0, -30.0, 24.0, 34.0)
 	night = 0.85
 	make_sea(P.PAPER_DEEP.darkened(0.42))
 	make_sky(P.INK)
@@ -58,7 +58,7 @@ func _build_world() -> void:
 	hotspot(traveler, "the traveler", _traveler)
 	hotspot(_bread, "the bread", _offer_bread)
 	hotspot(prints, "the footprints", func(): _line(lines.footprints, 3.0))
-	hint.text = "click what you can reach   ·   hold S to squint"
+	hint.text = "click to look around   ·   WASD walks   ·   esc frees the mouse   ·   hold space to squint"
 
 func _process(delta: float) -> void:
 	super(delta)

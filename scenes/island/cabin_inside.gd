@@ -21,7 +21,7 @@ func _build_world() -> void:
 	look_enabled = true
 	look_max_yaw = 36.0
 	roam = true
-	roam_bounds = Rect2(-2.5, -3.6, 5.0, 5.2)
+	roam_bounds = Rect2(-2.7, -4.0, 5.4, 6.0)
 	night = 0.7
 	ash = false
 	ambient = (lines.ambient as Array).duplicate()
@@ -51,7 +51,7 @@ func _build_world() -> void:
 	hotspot(_door, "the door", _touch_door)
 	hotspot(_hatch, "the hatch", _reach_hatch)
 	hotspot(wall, "the photographs", func(): _line(lines.photos, 3.2))
-	hint.text = "walk with WASD   ·   click what you can reach   ·   hold space to squint"
+	hint.text = "click to look around   ·   WASD walks   ·   esc frees the mouse   ·   hold space to squint"
 
 func _process(delta: float) -> void:
 	super(delta)

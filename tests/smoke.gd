@@ -110,6 +110,22 @@ func _roam() -> void:
 	for i in 40:
 		await get_tree().process_frame
 	check(is_equal_approx(fork.body_yaw, yaw0), "the body doesn't turn on its own")
+	# a click takes the mouse; moving it turns him; esc gives it back
+	var mb := InputEventMouseButton.new()
+	mb.button_index = MOUSE_BUTTON_LEFT
+	mb.pressed = true
+	mb.position = Vector2(640, 360)
+	fork._unhandled_input(mb)
+	var mm := InputEventMouseMotion.new()
+	mm.relative = Vector2(120, 0)
+	fork._unhandled_input(mm)
+	check(fork.captured() and fork.body_yaw < yaw0 - 5.0, "click grabs the mouse and motion turns him")
+	var esc := InputEventKey.new()
+	esc.keycode = KEY_ESCAPE
+	esc.physical_keycode = KEY_ESCAPE
+	esc.pressed = true
+	fork._unhandled_input(esc)
+	check(not fork.captured(), "esc frees the mouse")
 	check(fork.camera.position.z >= fork.roam_bounds.position.y, "walking stays inside the bounds")
 	check(not InputMap.action_get_events("squint").is_empty() and (InputMap.action_get_events("squint")[0] as InputEventKey).physical_keycode == KEY_SPACE, "the squint is space")
 	fork.queue_free()

@@ -58,7 +58,7 @@ station has a typewriter dev bar top-left (menu / boat / fork / cabin / inside /
 ## The rules that are load-bearing
 
 - Scene changes only via `SceneRouter.blink_to()` / `reset_loop_to()`. The squint is `SceneRouter.set_squint(0.5)`, on **space** (S walks).
-- The island is dark on purpose (user's call, evening of 2026-09-08): grey paper ground, ink sky, painted lights only (`light()`), three lit steps, no `Light3D`, no widening of the palette. Free roam is inside each station (`roam`, `roam_bounds`), not one continuous island.
+- The island is dark on purpose (user's call, evening of 2026-09-08): grey paper ground, ink sky, painted lights only (`light()`), three lit steps, no `Light3D`, no widening of the palette. Free roam is first person inside each station (`roam`, `roam_bounds`, `grab_mouse`): click to take the mouse, mouse turns, WASD walks, crosshair picks, Esc frees. Not one continuous island.
 - Creepy details go through the ambient list in each scene's JSON, or as a specific mechanism (the photo that moves, the old man who turns unseen, the dog that leads only unseen). Never a sting, never a lunge.
 - `GameState.take(id)` = picked up. `accept(id)` = accepted an offer (permanent mark). `refuse()` = shortens the fuse. `squint()` = a little fuse. Never show hunger as a number; `fuse()` is 0–3 and hides dialogue options, polite ones first.
 - Rewards are never handed over: the giver calls `GameState.earn(id)`; a later scene checks `ledger` and puts it in the bag.

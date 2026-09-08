@@ -17,7 +17,7 @@ Dev shortcuts (debug builds only):
 - In a web debug build, open `index.html#boat` (or `#fork`, `#cabin`, `#inside`, `#road`, `#prologue`) to land on a scene directly.
 - Every island station shows a typewriter dev bar top-left (menu / boat / fork / cabin / inside / road / end loop). `end loop` completes the loop and resets to the menu the real way — eyes close, run state wiped, menu corrupted.
 - Click things: anything he can reach names itself under the cursor.
-- On the island: **WASD** or the arrows walk and turn, the mouse looks, click what you can reach, hold **space** to squint.
+- On the island: click once to take the mouse, then look with it, walk with **WASD** (arrows turn), click what the crosshair rests on, **Esc** frees the mouse, hold **space** to squint.
 - Save lives at `user://sunday.save` (on Linux: `~/.local/share/godot/app_userdata/Mr Sunday/`). Delete it to start clean, or call `GameState.wipe()` from a script.
 
 ## Test the web build locally

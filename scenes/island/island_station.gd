@@ -36,7 +36,10 @@ var ash := true
 @export var walk_speed := 1.7
 @export var turn_speed := 75.0
 var body_yaw := 0.0
+var _pitch := 0.0
+var _looking := false      # the mouse is his: motion turns him. set on click, cleared by esc.
 var _walking := false
+var _crosshair: Label
 ## the dark. 0 = paper page, 1 = night: distance darkens flats instead of lightening them.
 var night := 0.0
 ## painted lights (the lamp, the fire). flats brighten in three steps near one. no Light3D.
@@ -85,9 +88,16 @@ func _ready() -> void:
 	strip.visible = false
 	hint.text = "hold space to squint"
 	cursor.text = ""
+	grab_mouse(false)
+	_crosshair = Label.new()
+	_crosshair.text = "·"
+	_crosshair.add_theme_font_size_override("font_size", 30)
+	_crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_crosshair.visible = false
+	$UI.add_child(_crosshair)
 	_build_world()
 	if roam:
-		hint.text = "walk with WASD   ·   click what you can reach   ·   hold space to squint"
+		hint.text = "click to look around   ·   WASD walks   ·   esc frees the mouse   ·   hold space to squint"
 	for f in flats:
 		f.set_night(night, P.INK)
 	_ambient_t = randf_range(14.0, 26.0)
@@ -95,8 +105,30 @@ func _ready() -> void:
 		_add_ash()
 	_opening()
 
+func captured() -> bool:
+	return _looking
+
+func grab_mouse(on: bool) -> void:
+	_looking = on and roam
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if _looking else Input.MOUSE_MODE_VISIBLE
+
 func _unhandled_input(event: InputEvent) -> void:
-	if done or hovered == null:
+	if done:
+		return
+	if roam:
+		# first person: the first click takes the mouse; esc gives it back; motion turns him
+		if event.is_action_pressed("ui_cancel") and captured():
+			grab_mouse(false)
+			return
+		if event is InputEventMouseMotion and captured():
+			body_yaw -= event.relative.x * 0.11
+			_pitch = clampf(_pitch - event.relative.y * 0.07, -14.0, 16.0)
+			return
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and not captured() and not choices.visible:
+			grab_mouse(true)
+			get_viewport().set_input_as_handled()
+			return
+	if hovered == null:
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		var h := hovered
@@ -122,6 +154,7 @@ func _walk_then(h: Hotspot) -> void:
 	tw.tween_property(camera, "position:x", dest.x, stop.length() / walk_speed)
 	tw.tween_property(camera, "position:z", dest.z, stop.length() / walk_speed)
 	tw.tween_property(self, "body_yaw", yaw - base_yaw, 0.6)
+	tw.tween_property(self, "_pitch", 0.0, 0.6)
 	await tw.finished
 	_walking = false
 	if not done and h.enabled:
@@ -296,6 +329,8 @@ func flat_screen_rect(f: Flat) -> Rect2:
 
 func _process_hotspots() -> void:
 	var m := get_viewport().get_mouse_position()
+	if roam and captured():
+		m = get_viewport().get_visible_rect().size * 0.5
 	var best: Hotspot = null
 	var best_area := INF
 	if not done:
@@ -312,6 +347,9 @@ func _process_hotspots() -> void:
 	if hovered:
 		cursor.text = hovered.label
 		cursor.position = m + Vector2(16, 12)
+		if _crosshair: _crosshair.text = "○"
+	elif _crosshair:
+		_crosshair.text = "·"
 	else:
 		cursor.text = ""
 
@@ -350,11 +388,18 @@ func _process(delta: float) -> void:
 	if roam and not done and not _walking and not _squinting:
 		_process_roam(delta)
 	if look_enabled and not done:
-		var vp := get_viewport().get_visible_rect().size
-		var mx := get_viewport().get_mouse_position().x / maxf(vp.x, 1.0)
-		var target := base_yaw + body_yaw - (mx - 0.5) * 2.0 * look_max_yaw
-		_yaw = lerpf(_yaw, target, minf(1.0, delta * 3.0))
+		var target := base_yaw + body_yaw
+		if not (roam and captured()):
+			var vp := get_viewport().get_visible_rect().size
+			var mx := get_viewport().get_mouse_position().x / maxf(vp.x, 1.0)
+			target -= (mx - 0.5) * 2.0 * look_max_yaw
+		_yaw = lerpf(_yaw, target, minf(1.0, delta * (12.0 if captured() else 3.0)))
 		camera.rotation_degrees.y = _yaw
+		camera.rotation_degrees.x = -15.0 + _pitch
+	if _crosshair:
+		_crosshair.visible = roam and captured() and not done
+		var c := get_viewport().get_visible_rect().size * 0.5
+		_crosshair.position = c - _crosshair.size * 0.5
 	_process_squint(delta)
 	_process_hotspots()
 	_process_lights()
@@ -362,16 +407,21 @@ func _process(delta: float) -> void:
 
 func _process_roam(delta: float) -> void:
 	var dir := 0.0
+	var side := 0.0
 	var turn := 0.0
 	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP): dir += 1.0
 	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN): dir -= 1.0
-	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT): turn += 1.0
-	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT): turn -= 1.0
+	if Input.is_key_pressed(KEY_A): side -= 1.0
+	if Input.is_key_pressed(KEY_D): side += 1.0
+	if Input.is_key_pressed(KEY_LEFT): turn += 1.0
+	if Input.is_key_pressed(KEY_RIGHT): turn -= 1.0
 	body_yaw += turn * turn_speed * delta
-	if dir != 0.0:
+	if dir != 0.0 or side != 0.0:
 		var yaw := deg_to_rad(camera.rotation_degrees.y)
 		var fwd := Vector3(-sin(yaw), 0, -cos(yaw))
-		var p := camera.position + fwd * dir * walk_speed * delta
+		var right := Vector3(cos(yaw), 0, -sin(yaw))
+		var move := (fwd * dir + right * side).normalized()
+		var p := camera.position + move * walk_speed * delta
 		p.x = clampf(p.x, roam_bounds.position.x, roam_bounds.end.x)
 		p.z = clampf(p.z, roam_bounds.position.y, roam_bounds.end.y)
 		camera.position.x = p.x
@@ -469,6 +519,8 @@ func offer_list(labels: Array) -> void:
 		if i < labels.size():
 			b.text = str(labels[i])
 	choices.visible = true
+	if roam:
+		grab_mouse(false)
 
 func _wire_choice(b: Button, index: int) -> void:
 	b.focus_mode = Control.FOCUS_NONE   # space is the squint, not a button press
@@ -513,6 +565,8 @@ func _add_dev_bar() -> void:
 func close_choices() -> void:
 	choices.visible = false
 	hover.target = null
+	if roam and not done:
+		grab_mouse(true)
 
 func wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds).timeout

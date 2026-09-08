@@ -13,7 +13,7 @@
 ## Status (2026-09-08)
 
 - First run of the action succeeded: the `deploy` branch exists with `index.html`, `old.html`, `vercel.json`, and `play/` (wasm ≈ 39 MB).
-- Vercel already builds `deploy` as a preview (SSO-protected). **Pending:** switch the project's Production Branch to `deploy` in the Vercel dashboard (Settings → Git). Until then, the production URL still serves the old static site and `/play/` is 404.
+- Production Branch switched to `deploy` on 2026-09-08 (dashboard; the public API has no field for it). Switching does not promote existing builds, so the workflow was re-run once (`gh workflow run "Export web and deploy"`) to produce the first production deployment. Both https://mr-sunday-eight.vercel.app/ (bible, third draft) and `/play/` (game, wasm served as `application/wasm`) are live.
 - Local Web export verified in Chrome: menu renders, New Game blinks into the prologue, no console errors. Note the Web preset is a release export, so debug-only dev shortcuts (`L`, `[dev]` buttons) are absent in the browser build.
 
 ## Local checks

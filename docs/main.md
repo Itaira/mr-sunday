@@ -8,7 +8,7 @@ Index of the living documentation for the Godot project. The story bible (`site/
 - Bible is at its third draft: new sections "How it looks" (medium, wrong-perspective island, palette, per-floor animation) and "Third draft" (eight approved mechanics).
 - Autoloads: `GameState` (run + loop state, save file) and `SceneRouter` (eyelid transitions).
 - Headless smoke test at `tests/smoke.tscn`.
-- Deploy: GitHub Actions exports Web on push to `main`, force-pushes `dist/` to the `deploy` branch, Vercel serves `deploy`. Pipeline is green; Vercel production branch switch is pending (see [deploy](deploy.md)).
+- Deploy: GitHub Actions exports Web on push to `main`, force-pushes `dist/` to the `deploy` branch, Vercel serves `deploy`. Pipeline is green and the production site is live from `deploy` (see [deploy](deploy.md)).
 
 ## Design
 

@@ -72,6 +72,11 @@
   .cover .sub{font-size:22px;margin:16px 0 0;font-style:italic}
   .cover .look{font-family:var(--type);font-size:14px;color:var(--ink-faint);margin:34px 0 0}
   .cover .open{margin:56px 0 0;max-width:56ch}
+  .cover .play{margin:34px 0 0}
+  .cover .play a{font-family:var(--type);font-size:15px;color:var(--ink);text-decoration:none;border:1px solid var(--ink);padding:10px 18px;display:inline-block;letter-spacing:.02em}
+  .cover .play a:hover,.cover .play a:focus-visible{background:var(--ink);color:var(--paper);outline:none}
+  .cover .play small{display:block;font-family:var(--type);font-size:12px;color:var(--ink-faint);margin-top:8px}
+  .toc .play-link a{border:1px solid var(--line);padding:4px 8px;display:inline-block}
   .cover .meta{font-size:14px;color:var(--ink-faint);margin:36px 0 0}
   .cover .meta a{color:var(--ink-faint)}
 
@@ -136,6 +141,10 @@
 <body>
 <div class="frame">
 <nav class="toc" aria-label="Contents">
+  <h3>The game</h3>
+  <ol>
+    <li class="play-link"><a href="play/">Play the current build</a></li>
+  </ol>
   <h3>The bible</h3>
   <ol>
     <li><a href="#rules">The rules</a></li>
@@ -179,6 +188,7 @@
   <p class="sub">a story told in a loop</p>
   <p class="look">(he's looking at you)</p>
   <p class="open">You boarded a flight and closed your eyes. Now a man in a robe is rowing you to an island at night, and he's calling you <em>sir</em>. You forgot your bag, he says. You take it. That was the first mistake.</p>
+  <p class="play"><a href="play/">open your eyes — play the current build</a><small>runs in the browser. what exists so far: the menu.</small></p>
   <p class="meta">Story bible, third draft. Inspired by Inscryption, Fran Bow, Little Misfortune and The Hex. Everything here is decided unless it's under <a href="#open">Still open</a>.</p>
 </section>
 

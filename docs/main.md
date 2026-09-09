@@ -1,40 +1,40 @@
 # Mr Sunday — project docs
 
-Index of the living documentation for the Godot project. The story bible (`site/index.html`, third
-draft) is the design source of truth; these docs cover the code, the look and the pipeline. For a
+Index of the living documentation for the Godot project. The story bible (`site/index.html`) is the
+design source of truth; these docs cover the code, the look and the pipeline. For a
 session-to-session summary see [HANDOFF.md](../HANDOFF.md).
 
-## Current state (2026-09-08, end of session 2)
+## Current state (2026-09-09, end of session 3)
 
-- Godot 4.7.2, GL Compatibility, Web export. Pipeline green; the site and the game are live from the `deploy` branch (see [deploy](deploy.md)).
-- The bible is at its third draft: "How it looks" (medium, wrong-perspective island, palette, per-floor animation) and "Third draft" (eight approved mechanics).
-- Built in the approved look: the menu (clean and corrupted), the boat, and the island as one continuous first-person space (shore, fork, wood, cabin you walk into, road, gate). Loop 1 plays from the boat to the gate with no navigation buttons; the gate ends the loop the real way until Heaven exists.
-- The island station base now has hotspots (click a flat by name), free roam inside each station (WASD, bounds, walk-to-reach), night with painted lights, ambient lines on a timer, indoor rooms, list offers, and a debug dev bar. The island is dark: the window, the lamp and the fire are the only light. `tests/smoke.gd` pokes the cabin and road hotspots and checks the state rules.
-- Placeholders: the prologue (airline-blue flood). Every drawing is code, waiting for scans; every "photograph" is flat colour marked placeholder (`ph_bedroom_door` is the first squint plate).
+- Godot 4.7.2, **Forward+ on desktop, GL Compatibility on web** (per-platform override). Pipeline unchanged; the site and the game deploy from the `deploy` branch (see [deploy](deploy.md)).
+- The island is a **lit, rendered 3D place** (terrain, a wood of ~480 trees, the moon and its shadows, coloured fog, a furnished cabin), played in full first person with jump. The paper look moved to Heaven and appears past the gate. See [art direction](art-direction.md).
+- Playable end to end for loop 1: **menu → plane (board, find 14A, sit, the passenger, the choice) → the kitchen dream → the boat → the island → Heaven's gate → the loop ends** and the menu corrupts.
+- Every object is a model slot waiting for the user's Blender glTF; placeholders are honest and counted in the dev bar. See [models](models.md).
+- `tests/smoke.gd` walks every scene headless (108 checks, `errors=0`). `tools/shots.sh` takes screenshots per spot for judging the look.
 
 ## Design
 
-- [Art direction](art-direction.md) — approved: Hell as a scrapbook drawn by someone who has never seen anything; the island as paper flats in a wrong-perspective 3D room; palette, voices, per-floor animation, pipeline, anti-template checklist, what's built.
-- [Mechanics proposals](mechanics-proposals.md) — eight approved additions; canonical text is in the bible. Status per mechanic inside.
-- [Visual references](research/visual-references.md) and [mechanics references](research/mechanics-references.md) — Fran Bow, Little Misfortune, Inscryption, The Hex.
+- [Art direction](art-direction.md) — the real island and its rules, the moon, the living world, Heaven as the scrapbook, the pipeline, the checklist.
+- [Models](models.md) — the slot list and the Blender export checklist.
+- [Mechanics proposals](mechanics-proposals.md) — eight approved additions; canonical text in the bible.
+- [Visual references](research/visual-references.md) and [mechanics references](research/mechanics-references.md).
+- Specs and plans: `superpowers/specs/`, `superpowers/plans/`.
 
 ## Architecture
 
-- [State & routing](state-and-routing.md) — `GameState` rules (take / accept / refuse / squint / earn), `SceneRouter.blink_to()` and the squint.
-- [Scenes](scenes.md) — one entry per scene, in play order, plus the shared look kit and the island station system.
+- [State & routing](state-and-routing.md) — `GameState` rules, `SceneRouter.blink_to()`, the squint.
+- [Scenes](scenes.md) — every scene in play order, the world station API, the pieces, the paper kit.
 - [Deploy pipeline](deploy.md) — the Actions workflow, Vercel, local export.
 
 ## Key decisions
 
-- GL Compatibility renderer, standard build, web export without threads. Do not change without asking.
-- The island is 2D flats in a 3D room with authored wrong perspective; floors are 2D in their genres; floor 6 reuses the diorama. Hospital and home are the same renderer with the settings turned right.
-- The Guide's lines are hand-drawn scans, one per line; a marked hand font stands in.
-- No jump-scares. Hell is domestic. Airline blue is the only blue.
-
-## Tooling
-
-Reviewed game-dev / 3D / shader skills are staged one folder up, in `../skills-to-install/` (see its README for the one-line install). They are Unity-centric reference material; the Godot rules that matter live in this docs folder.
+- Engine stays Godot (Unreal and Unity declined 2026-09-09; may be revisited).
+- Forward+ desktop, Compatibility web; `Look` hides the difference. Effects the web lacks are skipped, never faked.
+- The island is real; Heaven is paper. The squint shows the paper from the island.
+- Red is the only reserved colour (his hands). The moon's grin is the fuse; hunger is never a number.
+- No jump-scares, no screen shake, no glitch overlays, no stock or generated assets.
 
 ## Next milestone
 
-Hospital → home → loop end so loop 1 closes properly, then the Polaroid on the cabin wall, then tidy up. Order and detail in [HANDOFF.md](../HANDOFF.md).
+The user's models replacing placeholders (start with `tree_a`, `cabin`, `seat`); then hospital → home so
+loop 1 closes properly; then the Polaroid and tidy up. Order and detail in [HANDOFF.md](../HANDOFF.md).

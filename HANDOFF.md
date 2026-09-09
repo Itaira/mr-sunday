@@ -1,106 +1,99 @@
 # HANDOFF — Mr Sunday
 
-Written 2026-09-08 at the end of the first build session; updated the same day at the end of the second. You are picking up an indie
-psychological-horror game in Godot 4.7.2. The design is finished and lives in `site/index.html`
-(the story bible, third draft). The art direction is decided and partly built. The pipeline is live.
-
-Read in this order: `README.md`, `docs/main.md`, `docs/art-direction.md`, then the bible's sections
-"How it looks" and "Third draft" (`site/index.html#look`, `#additions`). Everything in the bible is
-decided unless it's under "Still open".
+Written 2026-09-08 at the end of the first build session; rewritten 2026-09-09 at the end of the
+third. You are picking up an indie psychological-horror game in Godot 4.7.2. The design is in
+`site/index.html` (the story bible). The art direction changed on 2026-09-09: the island is a real,
+lit, rendered 3D place; the paper scrapbook is Heaven. Read in this order: `README.md`,
+`docs/main.md`, `docs/art-direction.md`, `docs/scenes.md`, `docs/models.md`, then the bible's
+"How it looks" (`site/index.html#look`).
 
 ## State of the repo
 
 - GitHub `Itaira/mr-sunday`, branch `main`. Every push runs `.github/workflows/deploy.yml`: Godot
   export to Web, then a force-push of `dist/` to the `deploy` branch. Vercel's production branch is
-  `deploy`. Live: https://mr-sunday-eight.vercel.app/ (bible) and `/play/` (game). About three minutes
-  from push to live.
-- Godot 4.7.2 standard, GL Compatibility, Web export without threads. Don't change any of those.
-- `tests/smoke.tscn` instantiates every scene headless and exercises `GameState` and `SceneRouter`.
-  Run it before every push. Add each new scene to its list.
+  `deploy`. Live: https://mr-sunday-eight.vercel.app/ (bible) and `/play/` (game).
+- Godot 4.7.2 standard. **Forward+ on desktop, GL Compatibility on web** via
+  `rendering/renderer/rendering_method.web`. Web export without threads. Don't change these.
+- `tools/smoke.sh` runs `tests/smoke.tscn` headless with a hard timeout (108 checks, expect
+  `errors=0`). Run it before every push. Add each new scene to its list.
+- `tools/shots.sh all` renders a PNG per spot into `build/shots/`. Look at them before every push.
 
-Local checks (Godot is at `/Applications/Godot.app/Contents/MacOS/Godot` on the original machine):
+Local (Godot at `/Applications/Godot.app/Contents/MacOS/Godot`):
 
 ```
-godot --headless --path . --import
-godot --headless --path . res://tests/smoke.tscn          # expect errors=0
+tools/smoke.sh                                             # expect errors=0
+tools/shots.sh all                                         # or: tools/shots.sh island:inside "look=island:inside,40,-10"
 godot --headless --path . --export-debug "Web" build/web/index.html
-cd build/web && python3 -m http.server 8060                # open http://127.0.0.1:8060/index.html#boat
+cd build/web && python3 -m http.server 8060                # open http://127.0.0.1:8060/index.html#shore
 ```
 
 ## What exists
 
 | Beat | Status | Where |
 |---|---|---|
-| Menu | built in the approved look, clean and corrupted | `scenes/menu/` |
-| Prologue (the plane) | placeholder text, airline-blue flood | `scenes/prologue/` |
-| Boat | built: first island station, seated, lines, bag choice, squint, the aside; blinks to the island | `scenes/island/boat.*` |
-| The island | built: one continuous first-person space. Shore, fork, the wood and the dog, the cabin you walk into (door, old man, locked door, lamp, hatch, photo wall), the yard, the road and the fire, the bread offer, the Guide's return, the gate that ends the loop for now | `scenes/island/island.*`, `island.json` |
-| Heaven floors, hospital, home, loop end | not built | |
+| Menu | built: the shore at night behind the title, clean and corrupted | `scenes/menu/` |
+| The plane | built, playable: board, the boarding pass, find 14A, E to sit, the belt, the passenger who vanishes unseen, the window or your eyes | `scenes/prologue/plane.*`, `prologue.json` |
+| The kitchen dream | built: seated, look only; her back, the dog, the plates, the jacket; ash; wakes on the boat | `scenes/prologue/kitchen.*` |
+| Boat | built: seated on real water, the lantern, the island ahead, the bag choice | `scenes/island/boat.*` |
+| The island | built: terrain, ~480 trees, the moon, lights per zone from JSON, the cabin with furniture, all the story beats of session 2 | `scenes/island/island.*`, `island.json` |
+| Heaven's gate | built: the first paper scene; the loop ends here | `scenes/heaven/gate.*`, `heaven.json` |
+| Heaven floors, hospital, home | not built | |
 
-The shared kit, all reusable:
+The shared kit:
 
-- `scripts/autoload/palette.gd` — the only colours in Hell, by name. Three are reserved (airline blue, green, red) and tied to one thread each. Never type a hex in a scene.
-- `assets/theme/sunday.tres` — one Theme. Libre Franklin is the system voice; `Typewriter` and `Guide` are Label type variations. No per-Label font overrides.
-- `assets/shaders/` — `paper` (2D ground), `look` (the screen: posterize darks, palette pull, grain), `flat` (a cut-out in the room), `sheet` (sea, shore, sky; `lino` for the squint).
-- `scenes/island/island_station.gd` + `station.tscn` — the room every island scene stands in: 960×540 SubViewport, camera with the high horizon and the slow roll, mouse-look, sea/sky sheets or an indoor room (`make_room`), ash (off indoors), subtitles, the Guide's line, choices (`offer`, `offer_list`), hotspots (`hotspot(flat, label, callable)`, `remove_hotspot`, `poke(label)`), the squint, a debug dev bar. A station is an inherited scene with a script that fills in `_build_world()`, `_opening()`, `_choose()`, `_on_squint()`. See `docs/scenes.md`.
-- `scenes/island/flat.gd` — `Flat`: a quad whose picture is a `Crayon` drawing rendered to a SubViewport. Wrong-scale (`distance^wrong_scale`), three paper bands, billboard, reflection laid on the water, painted shadow, peripheral fade.
-- `scenes/island/drawings/` — code placeholders for every drawing, all extending `Crayon`. Each is meant to be replaced by a scanned pencil/crayon drawing, one file per flat, without code changes to the station.
-- `scenes/ui/guide_line.tscn` — one Guide line: a scanned drawing when it exists, the hand font with a "(placeholder)" mark until then.
-- `scenes/ui/pencil.gd` — a hand-drawn line under a control; `pencil_points()` for any pencil stroke.
-
-Dev shortcuts (debug builds): `L` on the menu toggles the corrupted state; in web debug builds
-`index.html#boat`, `#fork`, `#cabin`, `#inside`, `#road`, `#prologue` land on a scene directly; every
-station has a typewriter dev bar top-left (menu / boat / fork / cabin / inside / road / end loop).
+- `scenes/world/` — `WorldStation` (the base: environment, player, HUD, hotspots by ray, zones, squint, dev bar), `Player` (free look, WASD, jump, `sit()`), `Prop` (model slots), `Shells` (box-built placeholders), `Terrain`, `Forest`, `Water`, `Moon`, `Lamp`.
+- `scripts/autoload/look.gd` — renderer capabilities; `Look.environment("island" | "living" | "paper")`.
+- `scripts/autoload/palette.gd` — the night set, the paper set, `RED` reserved.
+- `scenes/heaven/paper/` — the 2026-09-08 paper kit, moved whole, for Heaven.
+- `assets/models/` — empty. Drop glTF files named for slots here (`docs/models.md`).
 
 ## The rules that are load-bearing
 
-- Scene changes only via `SceneRouter.blink_to()` / `reset_loop_to()`. The squint is `SceneRouter.set_squint(0.5)`, on **space** (S walks).
-- The island is dark on purpose (user's call, evening of 2026-09-08): grey paper ground, ink sky, painted lights only (`light()`), three lit steps, no `Light3D`, no widening of the palette. Free roam is first person inside each station (`roam`, `roam_bounds`, `grab_mouse`): click to take the mouse, mouse turns, WASD walks, crosshair picks, Esc frees. Not one continuous island.
-- Creepy details go through the ambient list in each scene's JSON, or as a specific mechanism (the photo that moves, the old man who turns unseen, the dog that leads only unseen). Never a sting, never a lunge.
-- `GameState.take(id)` = picked up. `accept(id)` = accepted an offer (permanent mark). `refuse()` = shortens the fuse. `squint()` = a little fuse. Never show hunger as a number; `fuse()` is 0–3 and hides dialogue options, polite ones first.
-- Rewards are never handed over: the giver calls `GameState.earn(id)`; a later scene checks `ledger` and puts it in the bag.
-- Lines live in a JSON per scene (`boat.json`, `fork.json`, `cabin.json`, `road.json`). No nested ifs for dialogue.
-- Anything he can reach is a hotspot on a flat, named in the system voice under the crosshair. Tests poke hotspots by name; keep labels stable (`the door`, `the lamp`, `the old man`, `the locked door`, `the bread`).
-- Flats are placed by their centre; `island.gd`'s `_stand()` places by the feet. Getting this wrong buries everything half underground (it happened; the smoke test does not catch it, only eyes do).
-- The art direction's anti-template checklist in `docs/art-direction.md` applies to every asset: no gradients, no glitch overlays, no screen shake, no lights or fog in Hell, no colours outside the palette, faces never photographed, every figure has one over-precise wrong thing.
-- Nothing jump-scares. Hell is domestic. Airline blue is the only blue.
+- Scene changes only via `SceneRouter.blink_to()` / `reset_loop_to()`.
+- Controls: click grabs the mouse; full look; WASD; **space jumps**; **E reaches**; **right mouse held squints**; Esc frees. Seated scenes only turn the head (`player.sit(seat, yaw_limit)`).
+- `GameState.take / accept / refuse / squint / earn` as before. Hunger is never a number: **the moon's grin is the fuse.**
+- Lights have story reasons. Cold blue and sick green for what should not be there; tallow for the window, the lamp, the fire. The moon is the only sky light. Fog is a material.
+- Every thing is a `Prop` slot. Placeholders keep `resource_name = "placeholder"`; figures are dark capsules, never a face.
+- Hotspot labels are stable: `the door`, `the lamp`, `the old man`, `the locked door`, `the bread`, `the hatch`, `the sandwich`, `the clock`, `the sign`, `the fire`, `the traveler`, `the photograph`, `the photographs`, `the well`, `the stove`, `the bed`, `the shelf`, `the bag`; on the plane `14A · yours`, `<seat> · not yours`, `the passenger`; in the kitchen `her`, `the dog`, `your plate`, `her plate`, `the jacket`.
+- `teleport()` snaps to the ground and re-evaluates zones at once (a race here once counted cabin visits four times).
+- Still forbidden: jump-scares, screen shake, glitch overlays, chromatic aberration, stock or generated assets, colours outside the palette, red on anything but his hands.
 
 ## What to build next, in order
 
-1. **Polish the island as a place.** The cabin's side walls are plain dark sheets; the roof is only on the front drawing; the path is a laid drawing. A drawn side/back for the cabin, a roof flat on top, and a few more things to reach for (the well behind the cabin from the bible, the boat you arrived in) would make the walk richer. The wrong-scale is clamped now; tune `scale_min`/`scale_max` per flat. The bible wants the walks *between* stations through the diorama too: `IslandStation` has the camera, add a rail path and a `walk_to()`, and let the fork's cabin flat become the cabin station's front without a cut.
-2. **Hospital → home → loop end**, so loop 1 closes properly. Right now the gate zone ends the loop with `complete_loop()` + `reset_loop_to(menu)` because Heaven doesn't exist; keep that hand-off point (`island.gd`, `_enter_gate`) and put the castle there. The hospital and home use the same station system with the settings turned right (true scale, true perspective, photographic sheets).
-3. **The Polaroid** (approved, in the bible): at loop end the Guide "takes a photograph". Store a small dictionary per loop in loop state (bag, fuse, lies, floors) and paste a drawn photo of it on the cabin wall next loop, oldest at the bottom. `photo_wall.gd` is where it lands (the right wall inside the cabin); `Flat.canvas().set()` + `redraw()` is how a drawing takes data.
-4. **Tidy up** (approved): a free verb on domestic objects that pastes a child's drawing of the clean object over it and counts silently. Cabin and floor 3 first. The hotspot system is the hook; a tidied flat swaps its drawing.
-5. **The Puppet scene** for the per-floor animation styles, then floor 3.
-6. **The third line.** `ledger.third_line` unlocks the old man's "It's in the bag." Nothing earns it yet; floor 5's lighthouse window does.
-7. **Placeholders → real assets**: the user will photograph their own kitchen and draw the cast on paper. Every `Crayon` script is a slot for a scan. Placeholders must stay visibly marked (`ph_` filenames, the pencil "placeholder" word) until then.
+1. **Models.** The user models in Blender. Start with `tree_a`…`tree_d` (the whole wood changes at once), `cabin`, `seat`, `boat`, then the furniture. The dev bar counts what is left. `docs/models.md` has the checklist.
+2. **Look pass with real models.** Fog density (`look.gd`), moonlight energy (`moon.gd`), per-zone lights (`island.json`). Judge with `tools/shots.sh all`.
+3. **Hospital → home → loop end**, on the world station with `kind = "living"`, so loop 1 closes properly. Heaven's gate currently ends the loop; keep that hand-off (`gate.gd`) and put the floors before it.
+4. **The Polaroid** (approved): at loop end the Guide "takes a photograph". Store a small dictionary per loop and paste a drawn photo on the cabin's photo wall next loop (`_furnish()` in `island.gd`, the `photo_wall` slot).
+5. **Tidy up** (approved): a free verb on domestic objects. The hotspot system is the hook.
+6. **The Puppet scene** and floor 3, on the paper kit.
+7. **The third line.** `ledger.third_line` unlocks the old man's "It's in the bag." Nothing earns it yet.
+8. **Sound.** Nothing exists. The bible's rules: no music while he's calm, music only when he's lying; the Guide's voice has no room tone.
 
 ## Open questions (ask, don't decide)
 
-- Her tune. Needs composing; it carries five puzzles. Placeholder: any 7-note motif, flagged as temp.
-- Sound in general. Nothing exists. The bible's rules: no music while he's calm, music only when he's lying; the Guide's voice has no room tone.
+- Her tune. Needs composing; it carries five puzzles.
+- Whether the plane should be dimmer ("the cabin lights are low" in the bible; it is bright now).
+- Whether the island's ground should be darker still. It is tuned pale enough to read the paths.
 - Hebrew version of the bible page.
 - Whether the nurse decoy is too loud.
-- The exact three reserved colour values, to be sampled from photographs (a boarding pass, a leaf, a hand).
 
 ## Gotchas learned the hard way
 
-- **Chrome throttles the game in an unfocused tab.** Timers and tweens only advance while the tab is in front. When testing through browser automation, only immediate reactions are verifiable; timed dialogue is not. Play it by hand for that.
-- **The first click on a fresh Godot web canvas is often eaten** by focus. Click twice when testing.
-- **Chrome caches `index.pck`.** After a local re-export, `python3 -m http.server` still serves the old game to a tab that has seen it. Serve with `Cache-Control: no-store` (a ten-line handler) and hard-reload, or you'll test last session's build. Cost half an hour on 2026-09-08.
-- **In an unfocused tab Godot reports the mouse at (0,0)** and can hold stale key state, so mouse-look stations drift and free-roam stations can spin between screenshots. Click the canvas first. Not a bug: `tests/smoke.gd` checks the body never turns on its own.
-- **Ground sheets darker than `PAPER_DEEP.darkened(0.06)` turn pink**: the look shader snaps them to photo-fade. The fork keeps its slightly pink shore on purpose; the cabin and the road are paper.
-- **Hung sheets need grain in two axes**: `sheet.gdshader` uses `x + z` for hung planes so side walls don't streak.
-- **Vercel's production branch can't be set through the public API**; it's a dashboard setting. Switching it does not promote old builds: re-run the workflow (`gh workflow run "Export web and deploy"`).
-- **Preview deployments are behind Vercel SSO**, so `curl` can't verify them. Verify on the production URL or locally.
-- **The permission classifier blocks writing third-party files into `.claude/skills`.** A reviewed set of game-dev skills is staged one folder up in `../skills-to-install/` with a README; the user installs them.
-- **Special Elite lacks block glyphs**; the typewriter font falls back to DejaVu Sans Mono for `▚▞`.
-- **Flats behind a shore strip are hidden** (the shore is a vertical quad). Put things that stand on the shore in front of it.
-- **A polygon with jitter deeper than its height fails triangulation** (the lids mid-blink). Clamp jitter to height.
+- **`--script` runs skip autoloads.** Tools that need `Look`/`GameState` must run as a scene (`godot --path . res://tools/shots.tscn`).
+- **A new `class_name` needs `--import` before headless runs see it.** `tools/smoke.sh` imports first.
+- **A parse error makes the smoke test hang** (the script never quits). The runner has a hard timeout and prints the parse error.
+- **Terrain triangles wound backwards are invisible** (back-face culled) and you see the water through them as glossy streaks. Check winding with a screenshot, not by reasoning.
+- **A billboard shader must not apply the model translation twice**; the moon ended up past the far plane.
+- **Godot's `CharacterBody3D` does not climb steps.** The cabin's floor slab and porch step are non-blocking; he walks on the flat terrain under them.
+- **Headless frame rate is not 60.** Tests that wait for physics (jumps, falls) must wait generously.
+- **Chrome throttles the game in an unfocused tab**; the first click on a fresh canvas is often eaten; Chrome caches `index.pck` (serve with `Cache-Control: no-store`).
+- **In an unfocused tab Godot reports the mouse at (0,0)**, so mouse-look drifts; click the canvas first.
+- **Preview deployments are behind Vercel SSO**; verify on the production URL or locally.
+- **Vercel's production branch can't be set through the public API**; re-run the workflow to promote.
 
 ## What not to do
 
-- Don't add jump-scares, screen shake, glitch overlays, bloom, vignette, chromatic aberration, lights or fog in Hell.
+- Don't add jump-scares, screen shake, glitch overlays, chromatic aberration.
 - Don't rewrite the bible's content; extend it, and keep new lore consistent with "The night".
 - Don't switch renderer, engine version, or the deploy pipeline without asking.
-- Don't use stock photos or generated images as placeholders. Flat colour with a pencilled "placeholder" is the rule.
+- Don't use stock or generated models or images as placeholders. Boxes with a `placeholder` material are the rule.

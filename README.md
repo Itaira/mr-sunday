@@ -14,10 +14,10 @@ The game is Godot 4.7 and is published under `/play/`.
 Dev shortcuts (debug builds only):
 
 - On the menu, press **L** to toggle the corrupted state without playing a loop.
-- In a web debug build, open `index.html#boat`, `#island` or `#prologue` to land on a scene, or `#shore`, `#fork`, `#yard`, `#inside`, `#road`, `#gate` to land on a spot on the island.
-- The island shows a typewriter dev bar top-left with the same spots and `end loop`, which completes the loop and resets to the menu the real way — eyes close, run state wiped, menu corrupted.
-- Click things: anything he can reach names itself under the cursor.
-- On the island: click once to take the mouse, then look with it, walk with **WASD** (arrows turn), click what the crosshair rests on, **Esc** frees the mouse, hold **space** to squint.
+- In a web debug build, open `index.html#plane`, `#kitchen`, `#boat`, `#island` or `#heaven` to land on a scene, or `#shore`, `#fork`, `#wood`, `#yard`, `#inside`, `#road`, `#gate` to land on a spot on the island.
+- Every scene shows a typewriter dev bar top-left with the same scenes and spots, `heaven`, `end loop` (completes the loop and resets to the menu the real way) and how many slots still wear a placeholder.
+- Controls: click once to take the mouse, then look with it (full turn, look up and down), walk with **WASD** (arrows too), **space** jumps, **E** or a click reaches for what the crosshair names, hold the **right mouse button** to squint, **Esc** frees the mouse. Seated scenes (the plane once seated, the kitchen, the boat) only turn the head.
+- Screenshots of every spot: `tools/shots.sh all` → `build/shots/`. Smoke test: `tools/smoke.sh` (expects `errors=0`).
 - Save lives at `user://sunday.save` (on Linux: `~/.local/share/godot/app_userdata/Mr Sunday/`). Delete it to start clean, or call `GameState.wipe()` from a script.
 
 ## Test the web build locally
@@ -45,26 +45,29 @@ The first run of the action creates the `deploy` branch. If Vercel complains the
 
 ## Layout
 
-    project.godot          Godot project (GL Compatibility renderer — required for web)
+    project.godot          Godot project (Forward+ on desktop; the web override is GL Compatibility)
     export_presets.cfg     the Web preset
     HANDOFF.md             where things stand and what to build next
     docs/                  living documentation; start at docs/main.md
     scripts/autoload/
-      palette.gd           the only colours in Hell, by name
+      look.gd              what the renderer can do; builds every scene's Environment
+      palette.gd           every colour in the game, by name
       game_state.gd        everything that survives a scene change; save file that's dated too early
       scene_router.gd      every scene change is his eyes closing — use SceneRouter.blink_to()
     assets/
       fonts/               Libre Franklin (system), Special Elite (typewriter), Schoolbell (the Guide's hand)
       theme/sunday.tres    the one Theme
-      shaders/             paper, look (the screen), flat (a cut-out), sheet (sea/sky)
+      models/              drop your glTF files here, named after their slot (see docs/models.md)
+      shaders/             water, moon, squint_paper (the island); paper, look, flat, sheet (Heaven)
     scenes/
-      menu/                the main menu. clean first; corrupted after loop 1
-      prologue/            the plane (placeholder)
-      island/              station.tscn + island_station.gd (the room), boat, fork (built), cabin (placeholder)
-        drawings/          Crayon drawings: code placeholders for scanned art, one per flat
+      world/               the base of every rendered scene: world_station, player, prop, shells, terrain, forest, water, moon, lamp
+      menu/                the main menu: the shore at night. clean first; corrupted after loop 1
+      prologue/            the plane (playable) and the kitchen dream
+      island/              the boat, and the island in one piece
       ui/                  guide_line, pencil
-      heaven/              floors 1–7, one folder each, one genre each
+      heaven/              gate.tscn (the first paper scene); paper/ is the scrapbook kit for floors 1–7
       hospital/            waking up, the walk home
+    tools/                 smoke.sh, shots.sh (screenshots per spot), look_probe
     site/                  the story bible + vercel.json for the deploy branch
     tests/smoke.tscn       headless smoke test: godot --headless --path . res://tests/smoke.tscn
     .github/workflows/     the export + deploy action
@@ -74,6 +77,6 @@ The first run of the action creates the `deploy` branch. If Vercel complains the
 - Scene changes go through `SceneRouter.blink_to()` or `SceneRouter.reset_loop_to()`. Never `change_scene_to_file` directly.
 - Things he takes: `GameState.take(id)`. Things he *accepts* from someone: `GameState.accept(id)` — that binds him. Things he refuses: `GameState.refuse()`.
 - Rewards are never handed over. The giving scene calls `GameState.earn(id)`; the receiving scene checks `GameState.ledger` and puts it in the bag itself, a floor later.
-- Island scenes are stations: inherit `scenes/island/station.tscn`, extend `IslandStation`, put the lines in a JSON next to the scene.
-- Colours come from `Palette`, fonts from the Theme. Every drawing is a slot for a scan; placeholders stay marked.
+- Rendered scenes are world stations: inherit `scenes/world/world_station.tscn`, extend `WorldStation`, put the lines in a JSON next to the scene. Heaven's scenes inherit `scenes/heaven/paper/station.tscn` and extend `PaperStation`.
+- Every object is a `Prop` slot; the placeholder's material is named `placeholder` and the user's glTF replaces it by name. Colours come from `Palette`, fonts from the Theme.
 - Nothing jump-scares. See `docs/art-direction.md` for the checklist.

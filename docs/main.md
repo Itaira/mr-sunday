@@ -4,10 +4,11 @@ Index of the living documentation for the Godot project. The story bible (`site/
 design source of truth; these docs cover the code, the look and the pipeline. For a
 session-to-session summary see [HANDOFF.md](../HANDOFF.md).
 
-## Current state (2026-09-09, end of session 3)
+## Current state (2026-09-10, session 4)
 
 - Godot 4.7.2, **Forward+ on desktop, GL Compatibility on web** (per-platform override). Pipeline unchanged; the site and the game deploy from the `deploy` branch (see [deploy](deploy.md)).
 - The island is a **lit, rendered 3D place** (terrain, a wood of ~480 trees, the moon and its shadows, coloured fog, a furnished cabin), played in full first person with jump. The paper look moved to Heaven and appears past the gate. See [art direction](art-direction.md).
+- Free verbs: **E reaches**, **F tidies** (cabin), **right mouse squints** — and the squint now shows drawn things that are not otherwise there.
 - Playable end to end for loop 1: **menu → plane (board, find 14A, sit, the passenger, the choice) → the kitchen dream → the boat → the island → Heaven's gate → the loop ends** and the menu corrupts.
 - Every object is a model slot waiting for the user's Blender glTF; placeholders are honest and counted in the dev bar. See [models](models.md).
 - `tests/smoke.gd` walks every scene headless (147 checks, `errors=0`). `tools/shots.sh` takes screenshots per spot for judging the look.
@@ -35,10 +36,10 @@ session-to-session summary see [HANDOFF.md](../HANDOFF.md).
 - Red is the only reserved colour (his hands). The moon's grin is the fuse; hunger is never a number.
 - No jump-scares, no screen shake, no glitch overlays, no stock or generated assets.
 
-## Latest work (2026-09-09, session 4)
+## Latest work (session 4)
 
-An [art audit](art-audit.md) against the Fran Bow / Inscryption research; its first two items are
-done. **The palette**: Heaven's shader now snaps to a new `Palette.SNAP_SET` — a monotonic
+An [art audit](art-audit.md) against the Fran Bow / Inscryption research. Seven of its items are
+done; the recurring finding was that the unifying rules were **written down and never wired**. **The palette**: Heaven's shader now snaps to a new `Palette.SNAP_SET` — a monotonic
 eight-step paper ladder (`PAPER_DARK`/`PAPER_MID`/`PAPER_SHADE` added) that excludes `PHOTOFADE`,
 which had been sitting alone near luma 0.65 and turning every lit mid-grey pink. **The type**:
 LibreFranklin is demoted to a glyph fallback and the typewriter is the `default_font`, so the
@@ -55,5 +56,8 @@ the monitor's schedule. See [the audit](art-audit.md).
 
 ## Next milestone
 
-The user's models replacing placeholders (start with `tree_a`, `cabin`, `seat`); then hospital → home so
-loop 1 closes properly; then the Polaroid and tidy up. Order and detail in [HANDOFF.md](../HANDOFF.md).
+The user's models replacing placeholders (start with `tree_a`…`tree_d` as four distinct silhouettes,
+then `cabin`, `seat`), and the sound files listed in [the audit](art-audit.md) §4 — the room-tone
+beds first. Then hospital → home so loop 1 closes properly, and the Polaroid (the `chronicle` that
+tidy up introduced is its foundation). Remaining audit items and two hard calls in
+[art-audit.md](art-audit.md); order and detail in [HANDOFF.md](../HANDOFF.md).

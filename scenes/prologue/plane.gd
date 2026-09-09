@@ -34,7 +34,7 @@ func _build_world() -> void:
 	card.add_theme_color_override("font_color", P.AIRLINE)
 	card.position = Vector2(28, 660)
 	ui.add_child(card)
-	hint.text = "click to look   ·   WASD walks   ·   E to sit"
+	teach("walk", "click to look   ·   WASD walks")
 	spawn_spots = {"door": [Vector3(0, 0, FRONT_Z + 1.6), 0.0]}
 
 func _cabin() -> void:

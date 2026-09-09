@@ -128,8 +128,25 @@ multiplier, never both; compounding them made 12 m canopies on 5 m trees.
 The cover is deliberately dark (MOSS/BARK) and does not read in a wide night shot. That is the
 palette being obeyed. If you want it visible across a clearing, that is a lighting decision.
 
-Next in the audit's order: the rest of §7 (the bread, the well, the hatch as real mechanics),
-Heaven's framing (§8: two-thirds of that frame is blank ground), and §10's photo wall grid.
+Also done: **§12, §10, and the useful half of §8.**
+
+- The permanent control strip is gone. `teach(verb, text)` on both station bases shows a verb once
+  ever (recorded in the chronicle) and fades. Walk on arrival; **E and F are taught on the first
+  hover over a thing they apply to**, so the verb appears on the object; squint at the fork.
+- It uncovered a lie: three hints said "hold space to squint", but `squint` is bound to **mouse
+  button 2 only** and space is `jump`, which PaperStation does not have. Heaven was naming a dead
+  key. Smoke now asserts space is not bound to the squint, so nothing may claim it is.
+- The photo wall is a strict 9x6 grid of bordered cards with a couple of millimetres of jitter.
+  It is "the wall of her, the same photograph hundreds of times" — order is what makes it
+  obsessive. Do NOT gate it on loop count; that is the Polaroid, a different feature.
+- Heaven's ground is drawn on (`path.gd` + `footprints.gd`, both of which existed and had never
+  been laid down). The camera was NOT moved: `paper_station.gd:98` says "the horizon two-thirds up,
+  where a child puts it" — the framing is authored, and the fault was a blank floor, not a high
+  horizon.
+
+Next: the rest of §7 (the bread, the well, the hatch as real mechanics) and §11 (repoint
+`island.gd`'s per-loop flags at `GameState.chronicle`, which now exists). Then the two hard calls,
+which need you: the camera grammar, and whether the filter ever comes to the island.
 
 ## What to build next, in order
 

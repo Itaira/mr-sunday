@@ -184,6 +184,27 @@ func squint_hotspot(node: Node3D, label: String, on_click: Callable, reach := 2.
 	squint_only.append(node)
 	return h
 
+## --- teaching a verb --------------------------------------------------------
+## Little Misfortune has almost no HUD: an eye appears above a thing only when you are close and
+## facing it. A permanent six-clause control strip is a debug overlay wearing a caption's clothes,
+## and it sat in every 3D frame of this game. A verb is taught ONCE, ever, where it is first
+## needed, and then the screen belongs to the world again.
+const TEACH_SECONDS := 4.0
+
+func teach(verb: String, text: String) -> void:
+	## Shown once per save. The chronicle survives his eyes closing, so a loop does not re-teach him
+	## to walk.
+	if GameState.counted("taught_" + verb) > 0:
+		return
+	GameState.tally("taught_" + verb)
+	hint.text = text
+	hint.modulate.a = 0.0
+	var tw := create_tween()
+	tw.tween_property(hint, "modulate:a", 1.0, 0.5)
+	tw.tween_interval(TEACH_SECONDS)
+	tw.tween_property(hint, "modulate:a", 0.0, 0.9)
+	tw.tween_callback(func(): if hint.text == text: hint.text = "")
+
 ## --- tidy up ------------------------------------------------------------------
 ## A free verb on domestic things (approved 2026-09-08, `docs/mechanics-proposals.md` §3): fold it,
 ## wipe it, put it away. A child's drawing of the thing clean is pasted over it, with a small paper
@@ -344,6 +365,12 @@ func _physics_process(_delta: float) -> void:
 	if hovered:
 		cursor.text = hovered.label
 		crosshair.text = "○"
+		# the verbs are taught on the thing they apply to, the first time he stands in front of
+		# one. never as a permanent strip across the bottom of the world.
+		if tidyable.has(hovered):
+			teach("tidy", "F tidies")
+		else:
+			teach("reach", "E reaches")
 	else:
 		cursor.text = ""
 		crosshair.text = "·"

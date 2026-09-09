@@ -206,7 +206,7 @@ Effort: S = an evening, M = a day or two, L = a week.
 - **Still to do.** The bread, the well and the hatch as real mechanics; one overlay drawing per
   tidy-able object (`drawings/tidied.gd` is one honest placeholder standing in for all of them).
 
-### 8. Two camera grammars, split at the gate — critical / M
+### 8. Two camera grammars, split at the gate — critical / M — **PARTLY DONE 2026-09-10**
 
 - **Now.** The island is free-look WASD with **jump on space**; Heaven walks you to the thing you
   clicked (`paper_station.gd:163-181`). `fov = 75` is Godot's *vertical* FOV — a 107° horizontal
@@ -245,14 +245,18 @@ Effort: S = an evening, M = a day or two, L = a week.
   visible across a dark clearing would mean breaking "dark on purpose", which is a lighting call
   for the author, not a fix to make here.
 
-### 10. The photo wall reads as a bug — major / S
+### 10. The photo wall reads as a bug — major / S — **DONE 2026-09-10**
 
 - **Now.** `island.gd:353-361` sprays ~20 randomly rotated mustard rectangles that clip through
   each other and the wall (`island_inside.png`).
 - **Them.** Inscryption's death card and the Polaroid this is meant to become: the horror is that
   the record is *orderly* and it is yours.
-- **Do.** One MultiMesh, a strict 12×9 grid at 0.20 pitch, a card built as a `PAPER` border with a
-  darker inset so it reads as a photograph. Only fill as many cards as `GameState` has loops.
+- **Done.** A strict 9×6 grid, each card a pale border with a darker inset inside it so it reads as
+  a photograph rather than a card, jittered by two millimetres and a degree and a half so it reads
+  as hand-pinned rather than printed. The audit also suggested filling only as many cards as there
+  are loops — **not done, and it should not be**: this is "the wall of her, the same photograph
+  hundreds of times" from loop 1, not the Polaroid record. Order is what makes it obsessive; the
+  randomness was what made it look broken.
 
 ### 11. Nothing carries across the loop — critical / M
 
@@ -264,15 +268,22 @@ Effort: S = an evening, M = a day or two, L = a week.
   clear it in `reset_run()`. Repoint `island.gd:213`, `:489` and `:732-734` at it. Then paste the
   cabin_front flat into `gate.gd:_build_world()` so Heaven quotes the island back at him.
 
-### 12. Retire the permanent control strip — major / S
+### 12. Retire the permanent control strip — major / S — **DONE 2026-09-10**
 
 - **Now.** *"click to look · WASD walks · space jumps · E reaches · hold right mouse to squint ·
   esc frees the mouse"* is on screen in every 3D shot, set at `island.gd:87`, `plane.gd:37`,
   `boat.gd:48`, `gate.gd:28`, `paper_station.gd:110,121`.
 - **Them.** Little Misfortune has almost no HUD — an eye icon appears only when you are close and
   facing the thing. Fran Bow paints the UI as objects in the world.
-- **Do.** A one-shot `teach(text)` on `WorldStation` that fades in and out over ~4s and records the
-  verb in `GameState.flags` so it never fires again. Fire each verb where it is first needed.
+- **Done.** `teach(verb, text)` on both `WorldStation` and `PaperStation`: fades in, holds four
+  seconds, fades out, and records the verb in the **chronicle**, so a loop does not re-teach him to
+  walk. Walking is taught on arrival; `E reaches` and `F tidies` are taught on the first hover over
+  a thing they apply to, so the verb appears on the object it works on (Little Misfortune's eye);
+  the squint is taught at the fork.
+- **And a lie it uncovered.** Three hints told the player to "hold space to squint". `squint` is
+  bound to **mouse button 2 only** — space is `jump`, which PaperStation does not even have. Heaven
+  was naming a key that does nothing. Corrected, and smoke now asserts that space is not bound to
+  the squint so nothing may claim it is.
 
 ### 13. The squint sits below the HUD — major / S — **DONE 2026-09-09**
 

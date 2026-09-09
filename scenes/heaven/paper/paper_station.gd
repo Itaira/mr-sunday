@@ -107,7 +107,7 @@ func _ready() -> void:
 	aside.text = ""
 	subtitle.text = ""
 	strip.visible = false
-	hint.text = "hold space to squint"
+	hint.text = ""
 	cursor.text = ""
 	grab_mouse(false)
 	_crosshair = Label.new()
@@ -118,7 +118,7 @@ func _ready() -> void:
 	$UI.add_child(_crosshair)
 	_build_world()
 	if roam:
-		hint.text = "click to look around   ·   WASD walks   ·   esc frees the mouse   ·   hold space to squint"
+		teach("walk", "click to look around   ·   WASD walks")
 	for f in flats:
 		f.set_night(night, P.INK)
 	_ambient_t = randf_range(14.0, 26.0)
@@ -653,6 +653,21 @@ func _wire_choice(b: Button, index: int) -> void:
 	b.mouse_entered.connect(func(): hover.target = b)
 	b.mouse_exited.connect(func(): if hover.target == b: hover.target = null)
 	b.pressed.connect(func(): _choose(index))
+
+const TEACH_SECONDS := 4.0
+
+func teach(verb: String, text: String) -> void:
+	## Once per save, where it is first needed. See WorldStation.teach().
+	if GameState.counted("taught_" + verb) > 0:
+		return
+	GameState.tally("taught_" + verb)
+	hint.text = text
+	hint.modulate.a = 0.0
+	var tw := create_tween()
+	tw.tween_property(hint, "modulate:a", 1.0, 0.5)
+	tw.tween_interval(TEACH_SECONDS)
+	tw.tween_property(hint, "modulate:a", 0.0, 0.9)
+	tw.tween_callback(func(): if hint.text == text: hint.text = "")
 
 func _add_dev_bar() -> void:
 	## debug builds only: a typewriter row of every station, so any beat can be reached

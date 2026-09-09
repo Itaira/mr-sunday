@@ -447,6 +447,19 @@ func _roam() -> void:
 	await frames(1)
 	check(isl.player.global_position.z < z0 - 0.05, "W walks forward on the island")
 	check(isl.player.yaw == yaw0, "the body never turns on its own")
-	check(isl.hint.text.contains("space jumps"), "the hint says space jumps")
+	# the HUD is not a control strip. a verb is taught once, ever, where it is first needed.
+	check(isl.hint.text.count("·") <= 1, "the hint is not a six-clause control strip (%s)" % isl.hint.text)
+	var taught0 := GameState.counted("taught_walk")
+	check(taught0 > 0, "walking was taught when he first had to walk")
+	# and no scene may tell him to press a key that is not bound to the thing it names.
+	for a in ["squint", "interact", "tidy", "jump"]:
+		check(InputMap.has_action(a), "the action %s exists to be named" % a)
+	var squint_has_space := false
+	for e in InputMap.action_get_events("squint"):
+		if e is InputEventKey and (e as InputEventKey).physical_keycode == KEY_SPACE:
+			squint_has_space = true
+	check(not squint_has_space, "space is not bound to the squint, so nothing may say it is")
+	isl.teach("walk", "click to look   ·   WASD walks")
+	check(GameState.counted("taught_walk") == taught0, "and it is never taught a second time")
 	isl.queue_free()
 	await frames(1)

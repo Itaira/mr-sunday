@@ -97,7 +97,7 @@ func _build_world() -> void:
 	_build_road()
 	_build_gate()
 	_add_ash()
-	hint.text = "click to look   ·   WASD walks   ·   space jumps   ·   E reaches   ·   F tidies   ·   hold right mouse to squint   ·   esc frees the mouse"
+	teach("walk", "click to look   ·   WASD walks")
 	spawn_spots = {
 		"shore": [Vector3(0, 0, 2.0), 0.0], "fork": [Vector3(0, 0, -7), 0.0], "wood": [Vector3(-7, 0, -21), 35.0],
 		"yard": [Vector3(C.x, 0, C.z + 10.0), 0.0], "inside": [Vector3(C.x, 0, C.z + 1.6), 0.0],
@@ -371,12 +371,24 @@ func _furnish(hw: float, hd: float, front: float, back: float) -> void:
 	# the wall of her: the same photograph, hundreds of times
 	var photos := Prop.make("photo_wall", "none", Vector3.ONE, Color.WHITE, false)
 	if photos.is_placeholder:
+		# A STRICT GRID, and that is the point. Scattering them at random angles read as a spray of
+		# clipping rectangles — as a bug. The bible calls this "the same photograph, hundreds of
+		# times": the horror is that somebody did this carefully, in rows, over and over. Order is
+		# what makes it obsessive; chaos only makes it look broken.
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 41 + _visits
-		for i in 60:
-			var col := P.PAPER_DEEP.darkened(rng.randf_range(0.25, 0.5))
-			var at := Vector3(0, 0.6 + rng.randf_range(0.0, 1.7), rng.randf_range(-1.3, 1.3))
-			_box_on(photos, Vector3(0.01, 0.24, 0.18), at, Prop.placeholder_material(col), Vector3(rng.randf_range(-8, 8), 0, 0), false)
+		var border := Prop.placeholder_material(P.PAPER_DEEP.darkened(0.18))
+		for row in 6:
+			for col in 9:
+				var y := 0.62 + row * 0.27
+				var z := -0.8 + col * 0.20
+				# hand-pinned, not printed: a couple of millimetres and a degree or two, no more.
+				var at := Vector3(0, y + rng.randf_range(-0.004, 0.004), z + rng.randf_range(-0.004, 0.004))
+				var tilt := Vector3(rng.randf_range(-1.6, 1.6), 0, 0)
+				_box_on(photos, Vector3(0.010, 0.24, 0.18), at, border, tilt, false)
+				# the image inside its white margin, so it reads as a photograph and not a card
+				var inset := Prop.placeholder_material(P.PAPER_DEEP.darkened(rng.randf_range(0.52, 0.64)))
+				_box_on(photos, Vector3(0.012, 0.185, 0.142), at + Vector3(0.001, 0.012, 0), inset, tilt, false)
 	photos.position = Vector3(C.x + hw - 0.2, 0.12, C.z)
 	world.add_child(photos)
 	hotspot(photos, "the photographs", func(): _line(L.inside.photos, 3.2))
@@ -495,6 +507,7 @@ func _enter_shore() -> void:
 	_lines(L.shore.opening)
 
 func _enter_fork() -> void:
+	teach("squint", "hold the right mouse button to half-close your eyes")
 	if GameState.has_flag("island_fork_said"):
 		return
 	GameState.set_flag("island_fork_said")

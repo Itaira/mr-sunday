@@ -42,12 +42,12 @@ func _island(e: Environment) -> void:
 	e.sky = sky
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = P.FOG
-	e.ambient_light_energy = 0.35
+	e.ambient_light_energy = 0.45
 	e.fog_enabled = true
 	e.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	e.fog_light_color = P.FOG
 	e.fog_light_energy = 0.9
-	e.fog_density = 0.011
+	e.fog_density = 0.007
 	e.fog_sky_affect = 0.6
 	e.fog_aerial_perspective = 0.4
 	e.glow_enabled = true
@@ -58,14 +58,14 @@ func _island(e: Environment) -> void:
 	e.adjustment_enabled = true
 	e.adjustment_contrast = 1.08
 	e.adjustment_saturation = 0.92
-	e.tonemap_exposure = 0.9
+	e.tonemap_exposure = 1.15
 	if has_ssao:
 		e.ssao_enabled = true
 		e.ssao_radius = 1.5
-		e.ssao_intensity = 2.5
+		e.ssao_intensity = 1.5
 	if has_volumetric_fog:
 		e.volumetric_fog_enabled = true
-		e.volumetric_fog_density = 0.02
+		e.volumetric_fog_density = 0.012
 		e.volumetric_fog_albedo = P.FOG.lightened(0.2)
 		e.volumetric_fog_emission = P.NIGHT
 		e.volumetric_fog_emission_energy = 0.15

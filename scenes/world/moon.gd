@@ -12,7 +12,7 @@ var grin_target := 0.0
 var forced := -1.0          ## the menu forces the grin; -1 = follow the fuse
 var direction := Vector3(-0.55, 0.32, -0.77).normalized()   ## where it hangs, from the origin
 var distance := 420.0
-var quad_size := 64.0
+var quad_size := 170.0
 var light: DirectionalLight3D
 var _quad: MeshInstance3D
 var _view: SubViewport
@@ -63,7 +63,7 @@ func _build() -> void:
 	light = DirectionalLight3D.new()
 	light.name = "Moonlight"
 	light.light_color = P.MOON.lerp(P.COLD, 0.35)
-	light.light_energy = 0.55
+	light.light_energy = 0.8
 	light.shadow_enabled = true
 	light.directional_shadow_max_distance = 110.0
 	light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
@@ -113,7 +113,7 @@ func _draw_face(cv: Control) -> void:
 	var ix := c1.x + a
 	var top2 := atan2(-h, ix - c2.x)
 	var bot2 := atan2(h, ix - c2.x)
-	pts.append_array(_arc(c2, r2, top2, bot2, 40))           # the inner edge, top to bottom
+	pts.append_array(_arc(c2, r2, top2 + TAU, bot2, 40))     # the inner edge, top to bottom, round the left
 	cv.draw_polygon(pts, [col])
 	# the eye: an almond, half shut, the pupil looking down at him
 	var eye := Vector2(150, 175)
@@ -141,8 +141,8 @@ func _draw_face(cv: Control) -> void:
 	cv.draw_polyline(PackedVector2Array([Vector2(96, 236), Vector2(34, 262), Vector2(102, 290)]), dark, 3.0, true)
 	# the grin: a lens from the left cheek round to the chin, opening with the fuse
 	var thick := lerpf(4.0, 58.0, clampf(grin, 0.0, 1.0))
-	var m0 := Vector2(84, 330)
-	var m1 := Vector2(328, 396)
+	var m0 := Vector2(72, 318)
+	var m1 := Vector2(254, 434)
 	var mouth := PackedVector2Array()
 	for i in 41:
 		var t := float(i) / 40.0
@@ -156,7 +156,7 @@ func _draw_face(cv: Control) -> void:
 	cv.draw_polyline(mouth, dark, 3.0, true)
 	# the teeth: square, with gaps, once the lips part
 	if grin > 0.18:
-		var n := 11
+		var n := 9
 		for i in n:
 			var t := (i + 0.5) / n
 			var base := m0.lerp(m1, t) + Vector2(0, sin(t * PI) * 34.0)
@@ -169,7 +169,7 @@ func _draw_face(cv: Control) -> void:
 	# the drool: from the corners, dripping, when the grin is full
 	var drool := clampf((grin - 0.8) / 0.2, 0.0, 1.0)
 	if drool > 0.0:
-		for corner: Vector2 in [Vector2(96, 352), Vector2(318, 412)]:
+		for corner: Vector2 in [Vector2(84, 340), Vector2(246, 450)]:
 			var len: float = 90.0 * drool
 			cv.draw_polygon(PackedVector2Array([corner + Vector2(-7, 0), corner + Vector2(7, 0), corner + Vector2(2, len), corner + Vector2(-2, len)]), [dark])
 			for k in 3:

@@ -51,8 +51,8 @@ func _build() -> void:
 			var b: Vector3 = verts[j * (nx + 1) + i + 1]
 			var c: Vector3 = verts[(j + 1) * (nx + 1) + i]
 			var d: Vector3 = verts[(j + 1) * (nx + 1) + i + 1]
-			_tri(st, a, c, b)
-			_tri(st, b, c, d)
+			_tri(st, a, b, c)
+			_tri(st, b, d, c)
 	st.generate_normals()
 	mesh = st.commit()
 	var mat := StandardMaterial3D.new()
@@ -88,7 +88,7 @@ static func _seg_dist(p: Vector2, a: Vector2, b: Vector2) -> float:
 	return p.distance_to(a + ab * t)
 
 func height_at(x: float, z: float) -> float:
-	var h := _noise.get_noise_2d(x, z) * amplitude + _noise2.get_noise_2d(x, z) * amplitude * 0.25
+	var h := absf(_noise.get_noise_2d(x, z)) * amplitude * 1.4 + (_noise2.get_noise_2d(x, z) + 0.5) * amplitude * 0.2
 	var d := _path_distance(x, z)
 	var press := smoothstep(path_half_width, path_half_width + 3.0, d)
 	h *= press

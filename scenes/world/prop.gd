@@ -181,18 +181,16 @@ static func tree_parts(s: Vector3, sd: int) -> Array:
 	var out := [[trunk, Transform3D(Basis(), Vector3(0, trunk_h * 0.5, 0)), bark]]
 	var lean := Basis(Vector3(1, 0, 0), deg_to_rad(rng.randf_range(-4.0, 4.0))) * Basis(Vector3(0, 0, 1), deg_to_rad(rng.randf_range(-4.0, 4.0)))
 	var crown_h := h - trunk_h
-	var low := CylinderMesh.new()
-	low.top_radius = r * 0.2
-	low.bottom_radius = r
-	low.height = crown_h * 0.62
-	low.radial_segments = 8
-	out.append([low, Transform3D(lean, Vector3(0, trunk_h + low.height * 0.5, 0)), moss])
-	var high := CylinderMesh.new()
-	high.top_radius = 0.0
-	high.bottom_radius = r * 0.72
-	high.height = crown_h * 0.55
-	high.radial_segments = 8
-	out.append([high, Transform3D(lean, Vector3(0, trunk_h + low.height * 0.78 + high.height * 0.5, 0)), moss])
+	# three cones, each a little smaller, overlapping: a pine as a child cuts one out
+	var tiers := [[1.0, 0.42, 0.0], [0.78, 0.36, 0.3], [0.52, 0.34, 0.58]]
+	for tier in tiers:
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.0 if tier[2] > 0.5 else r * 0.18 * tier[0]
+		cone.bottom_radius = r * tier[0]
+		cone.height = crown_h * tier[1]
+		cone.radial_segments = 7
+		var y: float = trunk_h + crown_h * tier[2] + cone.height * 0.5
+		out.append([cone, Transform3D(lean, Vector3(0, y, 0)), moss])
 	return out
 
 func _rock(blocks: bool) -> void:

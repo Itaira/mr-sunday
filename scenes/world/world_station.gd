@@ -124,10 +124,21 @@ func in_zone(name: String) -> bool:
 	return zone_now == name
 
 func teleport(pos: Vector3, yaw := 0.0) -> void:
-	player.global_position = pos + Vector3(0, 0.05, 0)
+	## puts him on the ground at x, z (a ray finds it), facing yaw
+	player.global_position = ground_at(pos) + Vector3(0, 0.05, 0)
 	player.velocity = Vector3.ZERO
 	player.look(yaw, 0.0)
 	zone_now = ""
+
+func ground_at(pos: Vector3) -> Vector3:
+	var space := get_world_3d().direct_space_state
+	if space == null:
+		return pos
+	var q := PhysicsRayQueryParameters3D.create(pos + Vector3(0, 80, 0), pos + Vector3(0, -80, 0), 1, [player.get_rid()])
+	var hit := space.intersect_ray(q)
+	if hit.is_empty():
+		return pos
+	return Vector3(pos.x, hit.position.y, pos.z)
 
 func _process_zones() -> void:
 	var p := Vector2(player.global_position.x, player.global_position.z)

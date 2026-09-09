@@ -125,7 +125,7 @@ func _props() -> void:
 	check(p.body != null and p.body.get_child(0) is CollisionShape3D, "the placeholder blocks")
 	var t := Prop.make("tree_a", "tree", Vector3(2.4, 7.0, 2.4))
 	add_child(t)
-	check(t.mesh_root.get_child_count() == 3, "a placeholder tree is a trunk and two crowns")
+	check(t.mesh_root.get_child_count() == 4, "a placeholder tree is a trunk and three crowns")
 	# a real model: a cube exported to glb from here, found by name
 	var cube_root := Node3D.new()
 	var cube := MeshInstance3D.new()
@@ -144,7 +144,7 @@ func _props() -> void:
 	check(not real.is_placeholder, "a slot with a model shows the model")
 	check(real.body != null, "and the model has collision")
 	var m := Prop.mesh_of("tree_b", Vector3(2.4, 7.0, 2.4), 3)
-	check(m.get_surface_count() == 3, "a tree becomes one mesh for the forest")
+	check(m.get_surface_count() == 4, "a tree becomes one mesh for the forest")
 	for n in [p, t, real, cube_root]:
 		n.queue_free()
 	await frames(1)

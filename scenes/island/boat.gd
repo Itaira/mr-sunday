@@ -45,7 +45,7 @@ func _build_world() -> void:
 	var far_cabin := Prop.make("cabin_far", "box", Vector3(5, 3, 5), P.WOOD.darkened(0.6), false)
 	far_cabin.position = Vector3(13.0, t.height_at(13.0, -86.0), -86.0)
 	world.add_child(far_cabin)
-	hint.text = "click to look   ·   E reaches   ·   hold right mouse to squint"
+	teach("look", "click to look")
 
 func _opening() -> void:
 	await player.sit(_seat, 75.0, 0.05)

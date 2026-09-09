@@ -29,7 +29,14 @@ existing lid tween. Medium.
 
 ## 2. The Polaroid of every loop (from Inscryption's death card)
 
-**Not built.** Lands with the cabin's photo wall and the loop end.
+**Built 2026-09-10.** `GameState.take_photograph()` fires from `complete_loop()` and appends a small
+dictionary — items, fuse, marks, lies, tidied — to `chronicle["photos"]`, which survives
+`reset_run()`. `island.gd:_paste_polaroids()` hangs one `Flat` per photograph on the cabin wall over
+the wall of her, newest proudest, oldest deepest; `drawings/polaroid.gd` draws the facts as **marks,
+never numbers** (an oblong per thing in the bag, a tooth per fuse tier, a scratch per lie) and burns
+the edges deeper the further down the stack it is. Only this loop's is a hotspot. He keeps twelve.
+`tests/smoke.gd` walks the whole loop: closing his eyes takes the photograph, the run is wiped and
+the photograph is not, and next loop it is on the wall.
 
 **What.** Every time he closes his eyes to end a loop, the Guide takes a photograph. He has no eyes, so
 the photograph is of whatever he was told: it shows the bag's contents, the fuse level, the last lie.
@@ -46,7 +53,17 @@ shown to the player as data.
 
 ## 3. Tidy up (from Little Misfortune's glitter)
 
-**Not built.** Cabin first.
+**Built 2026-09-09, cabin first.** `tidy` on F (`player.tidy_pressed`); `WorldStation.tidy(node,
+label)` registers a domestic thing, `_on_tidy()` pastes a `Flat` of `drawings/tidied.gd` over it and
+calls `GameState.tally("tidied")`. The count lives in the new `chronicle`, which **survives
+`reset_run()`** — the payoff ("the kitchen is exactly as tidy as the player made Hell") only works
+if closing his eyes does not wipe it. The stove, the bed and the shelf are tidyable. `tests/smoke.gd`
+asserts the defining property: bag, hunger and marks are unchanged by tidying, so it changes the
+image and never the outcome.
+
+**Still to draw:** one overlay per object, per the cost note below. `drawings/tidied.gd` is a single
+honest placeholder standing in for all of them and says so on its face. The kitchen is deliberately
+*not* tidyable: it is a seated dream where he can only look.
 
 **What.** A free verb, usable on almost anything domestic: fold it, wipe it, put it away. The cut-out
 gets a child's drawing of itself clean pasted over it, with a small paper sound. It changes the image,

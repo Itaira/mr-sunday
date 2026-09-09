@@ -16,7 +16,7 @@ const INTERACT_LAYER := 2
 @onready var env: WorldEnvironment = $Env
 @onready var camera: Camera3D = $Player/Head/Camera3D
 @onready var ui: CanvasLayer = $UI
-@onready var squint_rect: ColorRect = $UI/SquintRect
+@onready var squint_rect: ColorRect = $Post/SquintRect
 @onready var strip: ColorRect = $UI/Strip
 @onready var subtitle: Label = $UI/Subtitle
 @onready var guide_line: Control = $UI/GuideLine
@@ -64,7 +64,11 @@ class Hotspot:
 	var on_click: Callable
 	var enabled := true
 	var reach := 2.6
+	var squint_only := false      ## only reachable while his eyes are half-closed
 var hotspots: Array[Hotspot] = []
+## What is only there when he squints: the second layer, drawn, not filtered. The bible's rule is
+## "some hotspots exist only in the squint" — this is where they live.
+var squint_only: Array[Node3D] = []
 var hovered: Hotspot = null
 var _by_body: Dictionary = {}
 
@@ -76,6 +80,7 @@ var _t := 0.0
 
 func _ready() -> void:
 	player.interact_pressed.connect(_on_interact)
+	player.tidy_pressed.connect(_on_tidy)
 	crosshair.visible = false
 	cursor.text = ""
 	Prop.registry.clear()
@@ -168,6 +173,102 @@ func hotspot(node: Node3D, label: String, on_click: Callable, reach := 2.6) -> H
 	_by_body[h.body.get_instance_id()] = h
 	hotspots.append(h)
 	return h
+
+func squint_hotspot(node: Node3D, label: String, on_click: Callable, reach := 2.6) -> Hotspot:
+	## A thing that is not there until he half-closes his eyes. _pick() already filters on
+	## `enabled`, so nothing else has to know about it.
+	var h := hotspot(node, label, on_click, reach)
+	h.squint_only = true
+	h.enabled = false
+	node.visible = false
+	squint_only.append(node)
+	return h
+
+## --- teaching a verb --------------------------------------------------------
+## Little Misfortune has almost no HUD: an eye appears above a thing only when you are close and
+## facing it. A permanent six-clause control strip is a debug overlay wearing a caption's clothes,
+## and it sat in every 3D frame of this game. A verb is taught ONCE, ever, where it is first
+## needed, and then the screen belongs to the world again.
+const TEACH_SECONDS := 4.0
+
+func teach(verb: String, text: String) -> void:
+	## Shown once per save. The chronicle survives his eyes closing, so a loop does not re-teach him
+	## to walk.
+	if GameState.counted("taught_" + verb) > 0:
+		return
+	GameState.tally("taught_" + verb)
+	hint.text = text
+	hint.modulate.a = 0.0
+	var tw := create_tween()
+	tw.tween_property(hint, "modulate:a", 1.0, 0.5)
+	tw.tween_interval(TEACH_SECONDS)
+	tw.tween_property(hint, "modulate:a", 0.0, 0.9)
+	tw.tween_callback(func(): if hint.text == text: hint.text = "")
+
+## --- tidy up ------------------------------------------------------------------
+## A free verb on domestic things (approved 2026-09-08, `docs/mechanics-proposals.md` §3): fold it,
+## wipe it, put it away. A child's drawing of the thing clean is pasted over it, with a small paper
+## sound. **It changes the image and never the outcome** — that is the whole point of it. The Guide
+## counts silently, in the chronicle, which survives his eyes closing.
+const TIDIED_DRAWING := "res://scenes/heaven/paper/drawings/tidied.gd"
+var tidyable: Dictionary = {}     ## Hotspot -> true once it has been tidied
+
+func tidy(node: Node3D, label: String, on_click := Callable(), reach := 2.6) -> Hotspot:
+	var h := hotspot(node, label, on_click if on_click.is_valid() else func(): _line("[%s.]" % label, 1.6), reach)
+	tidyable[h] = false
+	return h
+
+func _on_tidy() -> void:
+	if hovered == null or not tidyable.has(hovered) or tidyable[hovered]:
+		return
+	tidyable[hovered] = true
+	var h := hovered
+	# the drawing goes over the thing, in the world, at its size. it is a placeholder until the
+	# per-object drawings are made — one per tidy-able thing, per the proposal.
+	var f := Flat.new()
+	f.drawing = load(TIDIED_DRAWING)
+	f.drawing_size = Vector2i(128, 128)
+	f.height = 0.6
+	f.wrong_scale = 0.0
+	f.billboard = true
+	f.shadow = false
+	f.position = h.node.global_position + Vector3(0, 0.35, 0)
+	world.add_child(f)
+	Sound.at(null, h.node)          # a small paper sound, when there is one
+	var n := GameState.tally("tidied")
+	_tidied_said(h.label, n)
+
+func _tidied_said(label: String, _n: int) -> void:
+	## Overridable. By default the room says nothing: he is not told he is coping.
+	say("[%s. tidy.]" % label)
+	get_tree().create_timer(1.4).timeout.connect(func(): if subtitle.text.ends_with("tidy.]"): say(""))
+
+func squint_flat(drawing: GDScript, at: Vector3, height := 2.0, size := Vector2i(128, 256), yaw := 0.0) -> Flat:
+	## A drawing that is only there in the squint: what the Guide sees in place of the thing.
+	## Perspective stays correct on the island — only the medium changes — so wrong_scale is 0.
+	var f := Flat.new()
+	f.drawing = drawing
+	f.drawing_size = size
+	f.height = height
+	f.wrong_scale = 0.0
+	f.billboard = false
+	f.shadow = false
+	f.position = at
+	f.rotation_degrees.y = yaw
+	f.visible = false
+	world.add_child(f)
+	squint_only.append(f)
+	return f
+
+func _show_squint_only(on: bool) -> void:
+	for n in squint_only:
+		if is_instance_valid(n):
+			n.visible = on
+	for h in hotspots:
+		if h.squint_only:
+			h.enabled = on
+	if not on and hovered != null and hovered.squint_only:
+		hovered = null
 
 func _interact_body(node: Node3D) -> CollisionObject3D:
 	## the body the ray hits: the node's own, or one built from its meshes
@@ -264,6 +365,12 @@ func _physics_process(_delta: float) -> void:
 	if hovered:
 		cursor.text = hovered.label
 		crosshair.text = "○"
+		# the verbs are taught on the thing they apply to, the first time he stands in front of
+		# one. never as a permanent strip across the bottom of the world.
+		if tidyable.has(hovered):
+			teach("tidy", "F tidies")
+		else:
+			teach("reach", "E reaches")
 	else:
 		cursor.text = ""
 		crosshair.text = "·"
@@ -313,11 +420,16 @@ func _process_squint(delta: float) -> void:
 		GameState.set_flag("squinted")
 		SceneRouter.set_squint(0.5)
 		_squint_amount(1.0)
+		# the world closes down; the Guide does not, because he is not on the Room bus.
+		Sound.muffle(1.0)
+		_show_squint_only(true)
 		_on_squint(true)
 	elif not held and _squinting:
 		_squinting = false
 		SceneRouter.set_squint(0.0)
 		_squint_amount(0.0)
+		Sound.muffle(0.0)
+		_show_squint_only(false)
 		_on_squint(false)
 	if _squinting:
 		_squint_held += delta
@@ -436,6 +548,19 @@ func _add_dev_bar() -> void:
 	slots.add_theme_font_size_override("font_size", 12)
 	slots.text = _slot_summary()
 	bar.add_child(slots)
+	# silence is a placeholder too, and it should be counted like one.
+	var quiet := Label.new()
+	quiet.name = "Silence"
+	quiet.theme_type_variation = &"Typewriter"
+	quiet.add_theme_font_size_override("font_size", 12)
+	bar.add_child(quiet)
+	var tick := Timer.new()
+	tick.wait_time = 1.0
+	tick.autostart = true
+	tick.timeout.connect(func():
+		var n := Sound.missing_count()
+		quiet.text = "" if n == 0 else "%d silent" % n)
+	bar.add_child(tick)
 
 func _dev_button(bar: HBoxContainer, text: String, on: Callable) -> void:
 	var b := Button.new()

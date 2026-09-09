@@ -26,7 +26,10 @@ environment = SubResource("env_default")
 
 [node name="UI" type="CanvasLayer" parent="."]
 
-[node name="SquintRect" type="ColorRect" parent="UI"]
+[node name="Post" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="SquintRect" type="ColorRect" parent="Post"]
 visible = false
 material = SubResource("squint_mat")
 anchors_preset = 15

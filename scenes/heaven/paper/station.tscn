@@ -11,7 +11,7 @@ shader_parameter/grain = 0.045
 shader_parameter/posterize_below = 0.3
 shader_parameter/levels = 5
 shader_parameter/clamp_strength = 0.55
-shader_parameter/palette_count = 12
+shader_parameter/palette_count = 14
 
 [node name="Station" type="Control"]
 layout_mode = 3

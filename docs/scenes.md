@@ -38,6 +38,18 @@ What the base provides:
   fog on Forward+ only.
 - **Lights**: `light(at, colour, energy, radius, flicker, shadows)` makes a `Lamp` (an `OmniLight3D`
   with a flicker and a visible bulb). The island reads its lights per zone from `island.json`.
+- **Teaching a verb** (2026-09-10): `teach(verb, text)` shows a line once per save — recorded in
+  `GameState.chronicle`, so a loop does not re-teach him to walk — then fades. There is no permanent
+  control strip; `E` and `F` are taught on the first hover over a thing they apply to, which is
+  Little Misfortune's eye-over-the-object rather than a HUD. Never name a key that is not bound to
+  the action you are naming: `tests/smoke.gd` asserts it.
+- **The second layer** (2026-09-09): `squint_flat(drawing, at, height, size, yaw)` hangs a drawing
+  from the paper kit in the 3D world, and `squint_hotspot(node, label, on_click)` registers a thing
+  that starts invisible and unreachable. Both join `squint_only`, which `_process_squint` shows and
+  hides with the lids, so they exist **only** while his eyes are half-closed. This is the bible's
+  "some hotspots exist only in the squint", and the reason the squint is not merely a filter: the
+  cabin's locked door has the bedroom door behind it. `tools/shots.sh <spot> debug=squint` holds
+  the squint for a screenshot so the layer can be judged by eye.
 - **Hotspots**: `hotspot(node, label, callable, reach)`. A ray from the camera on the interact
   layer picks the thing under the crosshair; its label shows in the system voice; E or a click
   fires it. `remove_hotspot(label)`, `hotspot_names()`, `poke(label)` (tests and dev).

@@ -21,7 +21,7 @@ var _sat := false
 var card: Label
 
 func _build_world() -> void:
-	kind = "living"
+	kind = "living_night"
 	load_lines("res://scenes/prologue/prologue.json")
 	L = lines
 	_cabin()
@@ -34,7 +34,7 @@ func _build_world() -> void:
 	card.add_theme_color_override("font_color", P.AIRLINE)
 	card.position = Vector2(28, 660)
 	ui.add_child(card)
-	hint.text = "click to look   ·   WASD walks   ·   E to sit"
+	teach("walk", "click to look   ·   WASD walks")
 	spawn_spots = {"door": [Vector3(0, 0, FRONT_Z + 1.6), 0.0]}
 
 func _cabin() -> void:
@@ -54,14 +54,14 @@ func _cabin() -> void:
 			Shells.box_on(cabin, Vector3(0.7, 0.34, length - 2.0), Vector3(side * 1.25, 1.75, zc), grey, Vector3.ZERO, false)   # the bins
 			for i in ROWS + 2:
 				var z := FRONT_Z + 0.5 - i * PITCH
-				Shells.box_on(cabin, Vector3(0.02, 0.32, 0.26), Vector3(side * 1.66, 1.35, z), Shells.glow(Color("f3f1ea"), 1.4), Vector3(0, 0, side * -12.0), false)
+				Shells.box_on(cabin, Vector3(0.02, 0.32, 0.26), Vector3(side * 1.66, 1.35, z), Shells.glow(P.FOG.lightened(0.28), 0.38), Vector3(0, 0, side * -12.0), false)
 		# the door and the galley at the front, the bulkhead
 		Shells.box_on(cabin, Vector3(3.4, 2.2, 0.1), Vector3(0, 1.1, FRONT_Z + 3.0), grey)
 		Shells.box_on(cabin, Vector3(1.0, 2.2, 0.6), Vector3(1.2, 1.1, FRONT_Z + 2.4), grey)
 		Shells.box_on(cabin, Vector3(3.4, 2.2, 0.1), Vector3(0, 1.1, FRONT_Z - ROWS * PITCH - 1.5), grey)
 	world.add_child(cabin)
 	var sign := Prop.make("belt_sign", "box", Vector3(0.3, 0.14, 0.05), Color("2a2a2a"), false)
-	Shells.box_on(sign, Vector3(0.26, 0.1, 0.01), Vector3(0, 0.07, 0.03), Shells.glow(P.AIRLINE.lightened(0.3), 2.0), Vector3.ZERO, false)
+	Shells.box_on(sign, Vector3(0.26, 0.1, 0.01), Vector3(0, 0.07, 0.03), Shells.glow(P.AIRLINE.lightened(0.12), 0.7), Vector3.ZERO, false)
 	sign.position = Vector3(0, 1.95, FRONT_Z + 1.0)
 	world.add_child(sign)
 	hotspot(sign, "the belt sign", func(): _line(L.belt_sign, 2.8), 3.0)

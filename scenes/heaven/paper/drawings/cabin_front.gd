@@ -3,7 +3,7 @@
 extends Crayon
 
 func _draw() -> void:
-	var storeys := clampi(int(GameState.flags.get("cabin_storeys", 1)), 1, 3)
+	var storeys := clampi(maxi(1, int(GameState.chronicle.get("cabin_storeys", 1))), 1, 3)
 	var top := 250.0 - (storeys - 1) * 110.0
 	var body := PackedVector2Array([Vector2(62, top), Vector2(450, top), Vector2(454, 470), Vector2(58, 470)])
 	var roof := PackedVector2Array([Vector2(36, top + 6), Vector2(476, top + 6), Vector2(256, top - 120)])

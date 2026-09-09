@@ -1,0 +1,59 @@
+; The buses are the sound design, before a single file exists.
+; Room is the world's acoustic: everything diegetic sends through it, so one lowpass on Room
+; muffles the whole world at once (the squint). Guide sends straight to Master and therefore never
+; picks up the reverb and never muffles — that is the bible's "the Guide's voice has no room tone",
+; made a routing fact rather than a note. Score sits silent at -80 until he lies.
+[gd_resource type="AudioBusLayout" format=3]
+
+[sub_resource type="AudioEffectReverb" id="reverb_room"]
+room_size = 0.42
+damping = 0.55
+wet = 0.18
+dry = 1.0
+hipass = 0.02
+
+[sub_resource type="AudioEffectLowPassFilter" id="lowpass_room"]
+cutoff_hz = 20500.0
+resonance = 0.35
+
+[resource]
+bus/0/name = &"Master"
+bus/0/solo = false
+bus/0/mute = false
+bus/0/bypass_fx = false
+bus/0/volume_db = 0.0
+bus/0/send = &""
+bus/1/name = &"Room"
+bus/1/solo = false
+bus/1/mute = false
+bus/1/bypass_fx = false
+bus/1/volume_db = 0.0
+bus/1/send = &"Master"
+bus/1/effect/0/effect = SubResource("reverb_room")
+bus/1/effect/0/enabled = true
+bus/1/effect/1/effect = SubResource("lowpass_room")
+bus/1/effect/1/enabled = true
+bus/2/name = &"World"
+bus/2/solo = false
+bus/2/mute = false
+bus/2/bypass_fx = false
+bus/2/volume_db = 0.0
+bus/2/send = &"Room"
+bus/3/name = &"Tone"
+bus/3/solo = false
+bus/3/mute = false
+bus/3/bypass_fx = false
+bus/3/volume_db = -6.0
+bus/3/send = &"Room"
+bus/4/name = &"Guide"
+bus/4/solo = false
+bus/4/mute = false
+bus/4/bypass_fx = false
+bus/4/volume_db = 0.0
+bus/4/send = &"Master"
+bus/5/name = &"Score"
+bus/5/solo = false
+bus/5/mute = false
+bus/5/bypass_fx = false
+bus/5/volume_db = -80.0
+bus/5/send = &"Master"

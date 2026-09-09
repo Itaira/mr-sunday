@@ -6,6 +6,7 @@
 extends WorldStation
 
 const HEAVEN := "res://scenes/heaven/gate.tscn"
+const DRAW := "res://scenes/heaven/paper/drawings/"
 const ITEM_NAMES := {"lamp": "lamp", "bread": "bread", "mirror": "mirror", "bag": "bag"}
 
 # the map. z runs away from the shore; the cabin is up and to the right, the road beyond it.
@@ -31,6 +32,7 @@ var _hatch_lid: MeshInstance3D
 var _hatch_light: Lamp
 var _dog: Prop
 var _dog_t := 0.0
+var _dog_away := 0.0
 var _dog_phase := "fork"
 var _claws_said := false
 var _looked_said := false
@@ -51,6 +53,7 @@ var _bag_options: Array = []
 var _lamp_light: Lamp
 var _window_light: Lamp
 var _window_pane: MeshInstance3D
+var _bedroom_door: Flat
 var _visits := 0
 
 func _build_world() -> void:
@@ -77,6 +80,16 @@ func _build_world() -> void:
 	var keep := [Rect2(-90, -2, 180, 30), Rect2(C.x - hw - 2.5, C.z - hd - 4.0, CABIN_W + 5.0, CABIN_D + 6.0), Rect2(C.x - 8.0, C.z + hd, 16.0, 9.0)]
 	var circles := [Vector3(FIRE.x, FIRE.z, 5.0), Vector3(GATE.x, GATE.z, 6.0), Vector3(1.0, -12.0, 4.0)]
 	world.add_child(Forest.make(terrain, want, keep, circles, 3, Rect2(-70, -200, 140, 200), 1.9, 2.6))
+	# what is under the wood. none of it blocks; the paths stay clear and readable.
+	var cover_area := Rect2(-70, -200, 140, 200)
+	var thin := 0.45 if Look.is_web else 1.0
+	for c in [
+		["stump", int(150 * thin), Vector3(0.42, 0.55, 0.42), 11, 2.2, 1.8],
+		["log", int(90 * thin), Vector3(0.32, 3.4, 0.32), 13, 3.4, 2.0],
+		["fern", int(260 * thin), Vector3(0.75, 0.5, 0.75), 17, 1.5, 1.4],
+		["rock_c", int(110 * thin), Vector3(0.55, 0.45, 0.6), 19, 2.0, 1.6],
+	]:
+		world.add_child(Scatter.make(terrain, c[0], c[1], c[2], c[3], cover_area, c[4], c[5], keep, circles))
 	_build_lights()
 	_build_shore()
 	_build_fork()
@@ -84,7 +97,7 @@ func _build_world() -> void:
 	_build_road()
 	_build_gate()
 	_add_ash()
-	hint.text = "click to look   ·   WASD walks   ·   space jumps   ·   E reaches   ·   hold right mouse to squint   ·   esc frees the mouse"
+	teach("walk", "click to look   ·   WASD walks")
 	spawn_spots = {
 		"shore": [Vector3(0, 0, 2.0), 0.0], "fork": [Vector3(0, 0, -7), 0.0], "wood": [Vector3(-7, 0, -21), 35.0],
 		"yard": [Vector3(C.x, 0, C.z + 10.0), 0.0], "inside": [Vector3(C.x, 0, C.z + 1.6), 0.0],
@@ -282,7 +295,7 @@ func _furnish(hw: float, hd: float, front: float, back: float) -> void:
 		_box_on(stove, Vector3(0.14, 1.8, 0.14), Vector3(0.15, 1.6, -0.1), Prop.placeholder_material(P.GRAPHITE.darkened(0.3)), Vector3.ZERO, false)
 	stove.position = Vector3(C.x - hw + 0.6, 0.12, back + 0.7)
 	world.add_child(stove)
-	hotspot(stove, "the stove", func(): _line("[cold. it has been cold a long time.]", 2.6))
+	tidy(stove, "the stove", func(): _line("[cold. it has been cold a long time.]", 2.6))
 	var bed := Prop.make("bed", "none")
 	if bed.is_placeholder:
 		_box_on(bed, Vector3(0.9, 0.3, 2.0), Vector3(0, 0.15, 0), wood)
@@ -290,7 +303,7 @@ func _furnish(hw: float, hd: float, front: float, back: float) -> void:
 		_box_on(bed, Vector3(0.9, 0.7, 0.08), Vector3(0, 0.35, -1.0), wood, Vector3.ZERO, false)
 	bed.position = Vector3(C.x - hw + 0.65, 0.12, C.z + 0.6)
 	world.add_child(bed)
-	hotspot(bed, "the bed", func(): _line("[made. nobody has slept in it. the pillow is dented.]", 2.8))
+	tidy(bed, "the bed", func(): _line("[made. nobody has slept in it. the pillow is dented.]", 2.8))
 	var table := Prop.make("table", "none")
 	if table.is_placeholder:
 		_box_on(table, Vector3(1.2, 0.06, 0.8), Vector3(0, 0.72, 0), wood)
@@ -318,7 +331,7 @@ func _furnish(hw: float, hd: float, front: float, back: float) -> void:
 	shelf.position = Vector3(C.x + hw - 0.3, 1.9, C.z - 1.6)
 	shelf.rotation_degrees.y = 90.0
 	world.add_child(shelf)
-	hotspot(shelf, "the shelf", func(): _line("[jars. the labels are photographs of jars.]", 2.8))
+	tidy(shelf, "the shelf", func(): _line("[jars. the labels are photographs of jars.]", 2.8))
 	_old_man = Prop.make("old_man", "figure", Vector3(0.5, 1.3, 0.5))
 	_old_man.position = Vector3(C.x - 1.6, 0.12, C.z - 1.4)
 	_old_man.rotation_degrees.y = 170.0 + 18.0 * _visits
@@ -328,6 +341,12 @@ func _furnish(hw: float, hd: float, front: float, back: float) -> void:
 	locked.position = Vector3(C.x + 1.3, 0.12, back + 0.2)
 	world.add_child(locked)
 	hotspot(locked, "the locked door", _touch_locked_door)
+	# "The cabin's locked door is the bedroom door." Not a filter over the door — a second thing,
+	# drawn, that is only there when his eyes are half-closed. ph_bedroom_door.gd was authored for
+	# this and had never been hung on anything.
+	_bedroom_door = squint_flat(load(DRAW + "ph_bedroom_door.gd"),
+		Vector3(C.x + 1.3, 1.12, back + 0.30), 2.0, Vector2i(128, 256))
+	squint_hotspot(_bedroom_door, "the bedroom door", _touch_bedroom_door, 2.8)
 	if not GameState.has_item("lamp"):
 		var lamp := Prop.make("lamp", "none")
 		if lamp.is_placeholder:
@@ -352,15 +371,58 @@ func _furnish(hw: float, hd: float, front: float, back: float) -> void:
 	# the wall of her: the same photograph, hundreds of times
 	var photos := Prop.make("photo_wall", "none", Vector3.ONE, Color.WHITE, false)
 	if photos.is_placeholder:
+		# A STRICT GRID, and that is the point. Scattering them at random angles read as a spray of
+		# clipping rectangles — as a bug. The bible calls this "the same photograph, hundreds of
+		# times": the horror is that somebody did this carefully, in rows, over and over. Order is
+		# what makes it obsessive; chaos only makes it look broken.
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 41 + _visits
-		for i in 60:
-			var col := P.PAPER_DEEP.darkened(rng.randf_range(0.25, 0.5))
-			var at := Vector3(0, 0.6 + rng.randf_range(0.0, 1.7), rng.randf_range(-1.3, 1.3))
-			_box_on(photos, Vector3(0.01, 0.24, 0.18), at, Prop.placeholder_material(col), Vector3(rng.randf_range(-8, 8), 0, 0), false)
+		var border := Prop.placeholder_material(P.PAPER_DEEP.darkened(0.18))
+		for row in 6:
+			for col in 9:
+				var y := 0.62 + row * 0.27
+				var z := -0.8 + col * 0.20
+				# hand-pinned, not printed: a couple of millimetres and a degree or two, no more.
+				var at := Vector3(0, y + rng.randf_range(-0.004, 0.004), z + rng.randf_range(-0.004, 0.004))
+				var tilt := Vector3(rng.randf_range(-1.6, 1.6), 0, 0)
+				_box_on(photos, Vector3(0.010, 0.24, 0.18), at, border, tilt, false)
+				# the image inside its white margin, so it reads as a photograph and not a card
+				var inset := Prop.placeholder_material(P.PAPER_DEEP.darkened(rng.randf_range(0.52, 0.64)))
+				_box_on(photos, Vector3(0.012, 0.185, 0.142), at + Vector3(0.001, 0.012, 0), inset, tilt, false)
 	photos.position = Vector3(C.x + hw - 0.2, 0.12, C.z)
 	world.add_child(photos)
 	hotspot(photos, "the photographs", func(): _line(L.inside.photos, 3.2))
+	_paste_polaroids(hw)
+
+func _paste_polaroids(hw: float) -> void:
+	## The Polaroid (approved 2026-09-08, mechanics-proposals §2). Every time he closed his eyes,
+	## the Guide took a photograph of what he was told. They go on the wall OVER the wall of her,
+	## newest proudest, oldest deepest and most burned. The player is never shown this as data.
+	var shots: Array = GameState.photographs()
+	if shots.is_empty():
+		return
+	var newest := shots.size() - 1
+	for i in shots.size():
+		var depth := newest - i               # 0 is this loop's
+		var f := Flat.new()
+		f.drawing = load(DRAW + "polaroid.gd")
+		f.drawing_size = Vector2i(128, 150)
+		f.height = 0.26
+		f.wrong_scale = 0.0
+		f.billboard = false
+		f.shadow = false
+		f.pivot_bottom = false
+		# stacked up the wall and along it, each newer one a little proud of the last
+		f.position = Vector3(C.x + hw - 0.16 - depth * 0.004, 0.95 + (i % 4) * 0.28, C.z - 0.55 + (i / 4) * 0.30)
+		f.rotation_degrees = Vector3(0, -90, [-2.5, 1.8, -1.1, 3.0][i % 4])
+		world.add_child(f)
+		var canvas := f.canvas()
+		if canvas:
+			canvas.set("facts", shots[i])
+			canvas.set("depth", depth)
+			f.redraw()
+		if depth == 0:
+			hotspot(f, "the photograph of you", func(): _line(L.inside.polaroid if L.inside.has("polaroid") else "[a photograph of what you told him. it is not of you.]", 3.4), 3.0)
 
 func _build_road() -> void:
 	var fire := Prop.make("fire", "none", Vector3.ONE, Color.WHITE, false)
@@ -396,11 +458,15 @@ func _build_gate() -> void:
 		_box_on(gate, Vector3(0.3, 4.0, 0.3), Vector3(-1.8, 2.0, 0), wood)
 		_box_on(gate, Vector3(0.3, 4.0, 0.3), Vector3(1.8, 2.0, 0), wood)
 		_box_on(gate, Vector3(4.2, 0.4, 0.3), Vector3(0, 4.0, 0), wood, Vector3.ZERO, false)
+		# a child painted this on the crossbar. the hand, not the grotesque: the caption says
+		# "HEAVEN, in a child's capitals" and it must not be read in a typeface an adult chose.
 		var label := Label3D.new()
-		label.text = "H E A V E N"
-		label.font_size = 96
-		label.pixel_size = 0.006
-		label.modulate = P.PAPER
+		label.text = "HEAVEN"
+		label.font = preload("res://assets/fonts/Schoolbell-Regular.ttf")
+		label.font_size = 160
+		label.pixel_size = 0.0042
+		label.modulate = P.PAPER.darkened(0.08)
+		label.outline_size = 0
 		label.position = Vector3(0, 4.0, 0.2)
 		gate.mesh_root.add_child(label)
 	_place(gate, GATE.x, GATE.z)
@@ -448,6 +514,9 @@ func _add_ash() -> void:
 	mat.albedo_color = Color(P.INK_SOFT, 0.7)
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	# without this the billboard discards the particle's scale and every mote draws at the
+	# quad's full metre, so the ash reads as grey squares hanging in the air.
+	mat.billboard_keep_scale = true
 	ash.material_override = mat
 	ash.position.y = 6.0
 	player.add_child(ash)
@@ -469,6 +538,7 @@ func _enter_shore() -> void:
 	_lines(L.shore.opening)
 
 func _enter_fork() -> void:
+	teach("squint", "hold the right mouse button to half-close your eyes")
 	if GameState.has_flag("island_fork_said"):
 		return
 	GameState.set_flag("island_fork_said")
@@ -546,9 +616,17 @@ func _process(delta: float) -> void:
 		var a: Vector3 = DOG_START if _dog_phase == "fork" else ROAD_DOG_START
 		var b: Vector3 = DOG_END if _dog_phase == "fork" else ROAD_DOG_END
 		if ang > 30.0 and _dog_t < 1.0:
-			_dog_t = minf(1.0, _dog_t + delta * 0.05)
-			var p := a.lerp(b, _dog_t)
-			_dog.position = Vector3(p.x, terrain.height_at(p.x, p.z), p.z)
+			# A thing that moves only while unwatched must CUT between positions, never slide.
+			# Sliding is a lerp and reads as physics; four held stations read as something that
+			# was somewhere else when he looked away. It also means the motion survives being
+			# glimpsed: he catches it in a pose, not mid-glide.
+			_dog_away += delta
+			if _dog_away > 0.7:
+				_dog_away = 0.0
+				_dog_t = minf(1.0, _dog_t + 0.25)
+				var p := a.lerp(b, _dog_t)
+				_dog.position = Vector3(p.x, terrain.height_at(p.x, p.z), p.z)
+				_dog.rotation_degrees.y = [12.0, -34.0, 6.0, -18.0][int(_dog_t * 4.0) % 4]
 			if _dog_phase == "fork" and _dog_t > 0.08 and not _claws_said and subtitle.text == "" and in_zone("fork"):
 				_claws_said = true
 				_line(L.fork.claws, 2.4)
@@ -608,6 +686,11 @@ func _old_man_speaks() -> void:
 		return
 	_line(L.inside.old_man[_said % 2], 2.4)
 	_said += 1
+
+func _touch_bedroom_door() -> void:
+	## only reachable in the squint. the first thing in the game that is his house, not the island.
+	GameState.set_flag("saw_bedroom_door")
+	_line(L.inside.bedroom_door if L.inside.has("bedroom_door") else "[his door. the handle is on the wrong side.]", 3.2)
 
 func _touch_locked_door() -> void:
 	if GameState.has_flag("humming_stopped"):
@@ -729,9 +812,12 @@ func _answer_bag(index: int) -> void:
 	if shown == "":
 		guide_line.say(L.road.guide_nothing)
 		if has_things:
-			var lies := int(GameState.flags.get("lies", 0)) + 1
-			GameState.set_flag("lies", lies)
-			GameState.set_flag("cabin_storeys", 1 + mini(lies, 2))
+			# The bible: the cabin "grows every time he lies to the Guide" — a hut, then a second
+			# storey after floor 3, a third after floor 6. That is across the WHOLE game, so the
+			# count cannot live in run state, which his eyes closing wipes. It lives in the
+			# chronicle, and Heaven's cabin_front drawing reads it.
+			var lies := GameState.tally("lies")
+			GameState.record("cabin_storeys", 1 + mini(lies, 2))
 			say_aside(L.road.lie_aside)
 	elif shown == "mirror":
 		GameState.set_flag("showed_mirror")

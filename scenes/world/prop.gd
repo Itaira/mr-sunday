@@ -164,25 +164,98 @@ func _tree(blocks: bool) -> void:
 		cs.height = size.y * 0.5
 		_add_shape(cs, Vector3(0, size.y * 0.25, 0))
 
-static func tree_parts(s: Vector3, sd: int) -> Array:
-	## [mesh, transform, material] for a placeholder tree. shared with the forest's MultiMesh.
+static func tree_parts(s: Vector3, sd: int, kind := "tree_a") -> Array:
+	## [mesh, transform, material] for a placeholder tree. Shared with the forest's MultiMesh.
+	##
+	## Four variants must be four SILHOUETTES, not four seeds. The wood used to be one cone shape
+	## whose variants differed by a trunk fraction of 0.34..0.46, a lean of +/-4 degrees and a small
+	## moss lerp — differences invisible at any distance, so 480 trees read as one tree stamped 480
+	## times. Repetition is the thing that reads as generated (Fran Bow: "nothing is tiled, nothing
+	## repeats"), and it is what silhouette has to fix, because the island has no textures to hide
+	## behind.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = sd
 	var h := s.y
 	var r := s.x
-	var trunk_h := h * rng.randf_range(0.34, 0.46)
+	var out: Array = []
+	var bark := placeholder_material(P.BARK)
+	var moss := placeholder_material(P.MOSS.lerp(P.NIGHT, rng.randf_range(0.0, 0.25)))
+	match kind:
+		"tree_b":   # squat and broad: a wide skirt low down
+			h *= 0.62
+		"tree_c":   # a dead snag: trunk only, snapped off flat. no canopy at all.
+			var snag := CylinderMesh.new()
+			snag.top_radius = r * 0.07
+			snag.bottom_radius = r * 0.17
+			snag.height = h * 0.58
+			snag.radial_segments = 6
+			var lean_c := Basis(Vector3(1, 0, 0), deg_to_rad(rng.randf_range(-9.0, 9.0)))
+			out.append([snag, Transform3D(lean_c, Vector3(0, snag.height * 0.5, 0)), bark])
+			for k in 2:   # two broken limbs, no needles
+				var limb := CylinderMesh.new()
+				limb.top_radius = 0.02
+				limb.bottom_radius = r * 0.05
+				limb.height = r * (0.7 + k * 0.3)
+				limb.radial_segments = 4
+				var b := Basis(Vector3(0, 1, 0), rng.randf_range(0.0, TAU)) * Basis(Vector3(0, 0, 1), deg_to_rad(58.0 + k * 14.0))
+				out.append([limb, Transform3D(b, Vector3(0, snag.height * (0.55 + k * 0.22), 0)), bark])
+			return out
+		"tree_d":   # a half-fallen leaner: the whole tree tips, caught on something unseen
+			h *= 0.9
+		"stump":    # cut, or snapped. the pale ring on top is the only bright thing down there.
+			var body := CylinderMesh.new()
+			body.top_radius = r * 0.9
+			body.bottom_radius = r
+			body.height = h
+			body.radial_segments = 7
+			out.append([body, Transform3D(Basis(), Vector3(0, h * 0.5, 0)), bark])
+			var face := CylinderMesh.new()
+			face.top_radius = r * 0.88
+			face.bottom_radius = r * 0.88
+			face.height = h * 0.06
+			face.radial_segments = 7
+			out.append([face, Transform3D(Basis(), Vector3(0, h * 0.99, 0)), placeholder_material(P.SAND.lightened(0.12))])
+			return out
+		"log":      # a fallen trunk, lying along its own length
+			var lg := CylinderMesh.new()
+			lg.top_radius = r * 0.72
+			lg.bottom_radius = r
+			lg.height = h
+			lg.radial_segments = 7
+			var lie := Basis(Vector3(0, 0, 1), deg_to_rad(90.0))
+			out.append([lg, Transform3D(lie, Vector3(0, r * 0.9, 0)), bark])
+			return out
+		"fern":     # three flattened fronds, low and wide. the floor of a wood is not grass.
+			for k in 3:
+				var fr := CylinderMesh.new()
+				fr.top_radius = 0.0
+				fr.bottom_radius = r
+				fr.height = h
+				fr.radial_segments = 5
+				var b := Basis(Vector3.UP, rng.randf_range(0.0, TAU)) * Basis(Vector3(0, 0, 1), deg_to_rad(rng.randf_range(18.0, 42.0)))
+				out.append([fr, Transform3D(b.scaled(Vector3(1.0, 0.55, 1.0)), Vector3(0, h * 0.3, 0)), moss])
+			return out
+	var trunk_h := h * (0.30 if kind == "tree_a" else 0.44)
 	var trunk := CylinderMesh.new()
 	trunk.top_radius = r * 0.09
 	trunk.bottom_radius = r * 0.16
 	trunk.height = trunk_h
 	trunk.radial_segments = 7
-	var bark := placeholder_material(P.BARK)
-	var moss := placeholder_material(P.MOSS.lerp(P.NIGHT, rng.randf_range(0.0, 0.25)))
-	var out := [[trunk, Transform3D(Basis(), Vector3(0, trunk_h * 0.5, 0)), bark]]
-	var lean := Basis(Vector3(1, 0, 0), deg_to_rad(rng.randf_range(-4.0, 4.0))) * Basis(Vector3(0, 0, 1), deg_to_rad(rng.randf_range(-4.0, 4.0)))
+	# tree_a is a tall thin spire; tree_b a broad squat one; tree_d leans hard.
+	var tilt := 0.0
+	if kind == "tree_d":
+		tilt = rng.randf_range(22.0, 31.0) * (1.0 if rng.randf() < 0.5 else -1.0)
+	var whole := Basis(Vector3(0, 0, 1), deg_to_rad(tilt))
+	out.append([trunk, Transform3D(whole, whole * Vector3(0, trunk_h * 0.5, 0)), bark])
+	var lean := whole * Basis(Vector3(1, 0, 0), deg_to_rad(rng.randf_range(-4.0, 4.0))) * Basis(Vector3(0, 0, 1), deg_to_rad(rng.randf_range(-4.0, 4.0)))
 	var crown_h := h - trunk_h
-	# three cones, each a little smaller, overlapping: a pine as a child cuts one out
-	var tiers := [[1.0, 0.42, 0.0], [0.78, 0.36, 0.3], [0.52, 0.34, 0.58]]
+	var tiers: Array = [[1.0, 0.42, 0.0], [0.78, 0.36, 0.3], [0.52, 0.34, 0.58]]
+	if kind == "tree_a":       # a spire: four narrow tiers, tight to the trunk
+		tiers = [[0.72, 0.34, 0.0], [0.58, 0.30, 0.24], [0.42, 0.28, 0.47], [0.26, 0.26, 0.7]]
+	elif kind == "tree_b":     # squat: two heavy tiers starting low. the WIDTH comes from the
+		# variant's own dims, so the tier multiplier must stay at 1.0 or the two compound and the
+		# tree becomes a mushroom wider than it is tall.
+		tiers = [[1.0, 0.55, 0.0], [0.72, 0.45, 0.38]]
 	for tier in tiers:
 		var cone := CylinderMesh.new()
 		cone.top_radius = 0.0 if tier[2] > 0.5 else r * 0.18 * tier[0]
@@ -190,7 +263,7 @@ static func tree_parts(s: Vector3, sd: int) -> Array:
 		cone.height = crown_h * tier[1]
 		cone.radial_segments = 7
 		var y: float = trunk_h + crown_h * tier[2] + cone.height * 0.5
-		out.append([cone, Transform3D(lean, Vector3(0, y, 0)), moss])
+		out.append([cone, Transform3D(lean, whole * Vector3(0, y, 0)), moss])
 	return out
 
 func _rock(blocks: bool) -> void:
@@ -262,7 +335,7 @@ static func mesh_of(name_: String, s: Vector3, sd: int) -> ArrayMesh:
 				_append(out, mi.mesh, si, xf, mi.mesh.surface_get_material(si))
 		scene.free()
 		return out
-	for part in tree_parts(s, sd):
+	for part in tree_parts(s, sd, name_):
 		_append(out, part[0], 0, part[1], part[2])
 	return out
 

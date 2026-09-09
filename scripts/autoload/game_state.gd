@@ -20,6 +20,10 @@ var launches: int = 0            # how many times the game has been opened. the 
 var marks: int = 0               # bindings: things he accepted in Hell. permanent.
 var player_name: String = ""     # whatever they typed. the narrator uses "Corvin" anyway.
 var ledger: Dictionary = {}      # reward id -> unix time first earned (the Bottler's ledger)
+## What the loop remembers about him. Survives reset_run() on purpose: the Guide's photograph, the
+## count of what he tidied, the lies. Loop state, not run state — "the kitchen is exactly as tidy
+## as the player made Hell" only works if closing his eyes does not wipe it.
+var chronicle: Dictionary = {}
 
 # --- run state --------------------------------------------------------------
 var bag: Array = []              # item ids. "bag" itself is an item — the first thing he took.
@@ -81,6 +85,21 @@ func squint() -> void:
 	hunger_changed.emit(hunger)
 	save_game()
 
+func tally(key: String, by := 1) -> int:
+	## The Guide counts silently. Survives the loop.
+	var n := int(chronicle.get(key, 0)) + by
+	chronicle[key] = n
+	save_game()
+	return n
+
+func record(key: String, value) -> void:
+	## Set (not increment) something the loop must remember. Survives reset_run().
+	chronicle[key] = value
+	save_game()
+
+func counted(key: String) -> int:
+	return int(chronicle.get(key, 0))
+
 func earn(reward_id: String) -> void:
 	## Rewards are never handed over. They turn up later. This just logs
 	## that the world owes him one; the receiving scene checks the ledger.
@@ -93,8 +112,32 @@ func look_in_mirror() -> void:
 	save_game()
 
 func complete_loop() -> void:
+	take_photograph()
 	loops_completed += 1
 	reset_run()
+
+func take_photograph() -> void:
+	## Every time he closes his eyes to end a loop, the Guide takes a photograph. He has no eyes, so
+	## it is a photograph of whatever he was TOLD: what was in the bag, how hungry he was, the last
+	## lie. It is pasted on the cabin wall next loop, over the older ones.
+	## Never shown to the player as data — `island.gd` draws it.
+	var photos: Array = chronicle.get("photos", [])
+	photos.append({
+		"loop": loops_completed,
+		"items": bag.duplicate(),
+		"fuse": fuse(),
+		"marks": marks,
+		"lies": int(chronicle.get("lies", 0)),
+		"tidied": int(chronicle.get("tidied", 0)),
+	})
+	# he only keeps so many. the oldest are underneath, and the deepest are the most burned.
+	if photos.size() > 12:
+		photos = photos.slice(photos.size() - 12)
+	chronicle["photos"] = photos
+	save_game()
+
+func photographs() -> Array:
+	return chronicle.get("photos", [])
 
 func reset_run() -> void:
 	## Closing his eyes. Dying does not call this.
@@ -113,6 +156,7 @@ func save_game() -> void:
 		"marks": marks,
 		"player_name": player_name,
 		"ledger": ledger,
+		"chronicle": chronicle,
 		"bag": bag,
 		"hunger": hunger,
 		"flags": flags,
@@ -138,6 +182,7 @@ func load_game() -> void:
 	marks = int(parsed.get("marks", 0))
 	player_name = str(parsed.get("player_name", ""))
 	ledger = parsed.get("ledger", {})
+	chronicle = parsed.get("chronicle", {})
 	bag = parsed.get("bag", [])
 	hunger = float(parsed.get("hunger", 0.0))
 	flags = parsed.get("flags", {})
@@ -150,4 +195,5 @@ func wipe() -> void:
 	marks = 0
 	player_name = ""
 	ledger = {}
+	chronicle = {}
 	reset_run()

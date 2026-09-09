@@ -1,0 +1,166 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scenes/world/world_station.gd" id="1_station"]
+[ext_resource type="PackedScene" path="res://scenes/world/player.tscn" id="2_player"]
+[ext_resource type="Shader" path="res://assets/shaders/squint_paper.gdshader" id="3_squint"]
+[ext_resource type="Script" path="res://scenes/ui/pencil.gd" id="4_pencil"]
+[ext_resource type="PackedScene" path="res://scenes/ui/guide_line.tscn" id="5_guide"]
+
+[sub_resource type="ShaderMaterial" id="squint_mat"]
+shader = ExtResource("3_squint")
+shader_parameter/amount = 0.0
+shader_parameter/grain = 0.07
+shader_parameter/levels = 4
+
+[sub_resource type="Environment" id="env_default"]
+
+[node name="Station" type="Node3D"]
+script = ExtResource("1_station")
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="Env" type="WorldEnvironment" parent="."]
+environment = SubResource("env_default")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="SquintRect" type="ColorRect" parent="UI"]
+visible = false
+material = SubResource("squint_mat")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
+
+[node name="Strip" type="ColorRect" parent="UI"]
+visible = false
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -92.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.043, 0.059, 0.11, 0.72)
+
+[node name="Subtitle" type="Label" parent="UI"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 160.0
+offset_top = -78.0
+offset_right = -160.0
+offset_bottom = -30.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.937, 0.902, 0.827, 1)
+theme_override_font_sizes/font_size = 21
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="GuideLine" parent="UI" instance=ExtResource("5_guide")]
+offset_left = 160.0
+offset_top = 420.0
+offset_right = 860.0
+offset_bottom = 500.0
+
+[node name="Aside" type="Label" parent="UI"]
+offset_left = 160.0
+offset_top = 560.0
+offset_right = 760.0
+offset_bottom = 590.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.6, 0.58, 0.55, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="Choices" type="HBoxContainer" parent="UI"]
+visible = false
+offset_left = 160.0
+offset_top = 520.0
+offset_right = 900.0
+offset_bottom = 566.0
+theme_override_constants/separation = 44
+
+[node name="A" type="Button" parent="UI/Choices"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.937, 0.902, 0.827, 1)
+theme_override_font_sizes/font_size = 24
+text = "A"
+flat = true
+
+[node name="B" type="Button" parent="UI/Choices"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.937, 0.902, 0.827, 1)
+theme_override_font_sizes/font_size = 24
+text = "B"
+flat = true
+
+[node name="Hover" type="Control" parent="UI"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("4_pencil")
+
+[node name="Crosshair" type="Label" parent="UI"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -12.0
+offset_top = -12.0
+offset_right = 12.0
+offset_bottom = 12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.937, 0.902, 0.827, 0.85)
+theme_override_font_sizes/font_size = 18
+text = "·"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Cursor" type="Label" parent="UI"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = 18.0
+offset_right = 200.0
+offset_bottom = 44.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.937, 0.902, 0.827, 1)
+theme_override_font_sizes/font_size = 17
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="UI"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -560.0
+offset_top = -34.0
+offset_right = -24.0
+offset_bottom = -10.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.6, 0.58, 0.55, 1)
+theme_type_variation = &"Typewriter"
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 2

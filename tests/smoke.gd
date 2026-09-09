@@ -28,7 +28,7 @@ func _ready() -> void:
 	check(Look.environment("living").fog_enabled == false, "the living world has no fog")
 	# task 2: palette
 	check(Palette.COLD != Palette.SICK and Palette.PAPER_ALL.size() == 12, "palette has the night and the paper")
-	for p in ["res://scenes/menu/menu.tscn","res://scenes/prologue/prologue.tscn","res://scenes/heaven/paper/station.tscn"]:
+	for p in ["res://scenes/menu/menu.tscn","res://scenes/prologue/prologue.tscn","res://scenes/heaven/paper/station.tscn","res://scenes/world/world_station.tscn"]:
 		var ps = load(p)
 		if ps == null:
 			print("LOAD FAIL ", p); errs += 1; continue
@@ -40,6 +40,7 @@ func _ready() -> void:
 		await frames(1)
 	GameState.take("bag"); GameState.refuse(); GameState.earn("fork")
 	print("bag=", GameState.bag, " fuse=", GameState.fuse(), " ledger=", GameState.ledger.keys())
+	await _world()
 	# island and roam checks return in task 7
 	GameState.complete_loop()
 	print("corrupted=", GameState.is_corrupted(), " bag after reset=", GameState.bag)
@@ -49,6 +50,65 @@ func _ready() -> void:
 	GameState.wipe()
 	print("errors=", errs)
 	get_tree().quit(errs)
+
+func key(code: int, pressed: bool) -> void:
+	var ev := InputEventKey.new()
+	ev.keycode = code
+	ev.physical_keycode = code
+	ev.pressed = pressed
+	Input.parse_input_event(ev)
+
+func _world() -> void:
+	## the body: it never turns on its own, W walks it, walls stop it, space lifts it, seats hold it
+	var st = load("res://tests/world_probe.tscn").instantiate()
+	add_child(st)
+	await frames(3)
+	st.teleport(Vector3(0, 0, 0), 0.0)
+	await frames(10)
+	check(absf(st.player.yaw) < 0.001 and absf(st.player.global_position.x) < 0.01, "the body never turns on its own")
+	key(KEY_W, true)
+	await frames(12)
+	check(st.player.global_position.z < -0.05, "W walks forward")
+	await frames(90)
+	key(KEY_W, false)
+	await frames(2)
+	check(st.player.global_position.z > -3.7, "the wall stops him")
+	st.teleport(Vector3(0, 0, -1.5), 0.0)
+	await frames(3)
+	check(st.zone_now == "here" and GameState.has_flag("probe_here"), "walking into a place fires it")
+	check(st.hotspot_names() == ["the thing"], "the thing is named")
+	st.poke("the thing")
+	check(st.hits == 1, "poking a thing by name reaches it")
+	st.teleport(Vector3(0, 0, 0.5), 0.0)
+	await frames(4)
+	check(st.hovered != null and st.hovered.label == "the thing", "the crosshair picks the thing in front of him")
+	st.teleport(Vector3(0, 0, 8), 0.0)
+	await frames(20)
+	print("  fps=", Engine.get_frames_per_second(), " on_floor=", st.player.is_on_floor(), " y=", st.player.global_position.y)
+	key(KEY_SPACE, true)
+	await frames(8)
+	key(KEY_SPACE, false)
+	print("  after jump y=", st.player.global_position.y, " vy=", st.player.velocity.y)
+	check(st.player.global_position.y > 0.2, "space jumps")
+	await frames(200)
+	check(st.player.is_on_floor(), "and he comes back down")
+	var seat := Node3D.new()
+	seat.position = Vector3(3, 0, 3)
+	st.world.add_child(seat)
+	st.player.sit(seat, 60.0, 0.05)
+	await frames(12)
+	print("  seated=", st.player.seated, " d=", st.player.global_position.distance_to(seat.global_position))
+	check(st.player.seated and st.player.global_position.distance_to(seat.global_position) < 0.05, "he sits where the seat is")
+	key(KEY_W, true)
+	await frames(10)
+	key(KEY_W, false)
+	check(st.player.global_position.distance_to(seat.global_position) < 0.05, "seated, he stays put")
+	st.player.look(200.0, 0.0)
+	check(absf(st.player.yaw) <= 60.0, "seated, the head turns only so far")
+	st.player.stand()
+	check(not st.player.seated, "he stands")
+	st.queue_free()
+	await frames(1)
 
 func _island() -> void:
 	pass

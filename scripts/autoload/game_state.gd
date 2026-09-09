@@ -112,8 +112,32 @@ func look_in_mirror() -> void:
 	save_game()
 
 func complete_loop() -> void:
+	take_photograph()
 	loops_completed += 1
 	reset_run()
+
+func take_photograph() -> void:
+	## Every time he closes his eyes to end a loop, the Guide takes a photograph. He has no eyes, so
+	## it is a photograph of whatever he was TOLD: what was in the bag, how hungry he was, the last
+	## lie. It is pasted on the cabin wall next loop, over the older ones.
+	## Never shown to the player as data — `island.gd` draws it.
+	var photos: Array = chronicle.get("photos", [])
+	photos.append({
+		"loop": loops_completed,
+		"items": bag.duplicate(),
+		"fuse": fuse(),
+		"marks": marks,
+		"lies": int(chronicle.get("lies", 0)),
+		"tidied": int(chronicle.get("tidied", 0)),
+	})
+	# he only keeps so many. the oldest are underneath, and the deepest are the most burned.
+	if photos.size() > 12:
+		photos = photos.slice(photos.size() - 12)
+	chronicle["photos"] = photos
+	save_game()
+
+func photographs() -> Array:
+	return chronicle.get("photos", [])
 
 func reset_run() -> void:
 	## Closing his eyes. Dying does not call this.

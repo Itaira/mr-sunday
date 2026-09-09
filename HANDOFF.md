@@ -151,10 +151,25 @@ whole game — but `cabin_storeys` was set into `flags` (wiped by `reset_run()`)
 island back at him, one storey taller per lie. `cabin_visits` deliberately stays run state — it is
 not what the bible says accumulates.
 
-Next: the rest of §7 — the bread, the well and the hatch as real mechanics rather than caption
-dispensers. Then the two hard calls, which need you: the camera grammar (free-look vs composed),
-and whether `look.gdshader` ever comes to the island (recommendation: after the first hero models
-land, not before).
+Also done: **the Polaroid** (approved proposal §2). `complete_loop()` calls
+`GameState.take_photograph()`, which records what he was TOLD — items, fuse, marks, lies, tidied —
+into `chronicle["photos"]`. `island.gd:_paste_polaroids()` hangs one `Flat` per photograph on the
+cabin wall over the wall of her, newest proudest, oldest deepest and most burned;
+`drawings/polaroid.gd` draws the facts as marks, never numbers. He keeps twelve.
+
+The hatch turned out to be a mechanic already. **The well and the bread were left alone on
+purpose**: neither is specified as a mechanic in the bible or the proposals — the audit invented
+that, and three of its recommendations have already contradicted the project's own design. If the
+well should do something, decide it in the bible first.
+
+Next, and both need YOU:
+1. **The camera grammar.** Free-look on the island vs walk-to in Heaven. The cheap middle path is
+   in the audit's §8: `approach()`, `look_to()`, fov 75 -> 55, delete jump, walk 3.2 -> 1.9.
+2. **Whether `look.gdshader` ever comes to the island.** Recommendation: revisit after the first
+   hero models land, not before — half-res reconciles finished art, not greybox.
+
+Then: your models and the sound files (audit §4 lists them in value order, room-tone beds first),
+and one tidy-up overlay drawing per object.
 
 ## What to build next, in order
 

@@ -392,6 +392,37 @@ func _furnish(hw: float, hd: float, front: float, back: float) -> void:
 	photos.position = Vector3(C.x + hw - 0.2, 0.12, C.z)
 	world.add_child(photos)
 	hotspot(photos, "the photographs", func(): _line(L.inside.photos, 3.2))
+	_paste_polaroids(hw)
+
+func _paste_polaroids(hw: float) -> void:
+	## The Polaroid (approved 2026-09-08, mechanics-proposals §2). Every time he closed his eyes,
+	## the Guide took a photograph of what he was told. They go on the wall OVER the wall of her,
+	## newest proudest, oldest deepest and most burned. The player is never shown this as data.
+	var shots: Array = GameState.photographs()
+	if shots.is_empty():
+		return
+	var newest := shots.size() - 1
+	for i in shots.size():
+		var depth := newest - i               # 0 is this loop's
+		var f := Flat.new()
+		f.drawing = load(DRAW + "polaroid.gd")
+		f.drawing_size = Vector2i(128, 150)
+		f.height = 0.26
+		f.wrong_scale = 0.0
+		f.billboard = false
+		f.shadow = false
+		f.pivot_bottom = false
+		# stacked up the wall and along it, each newer one a little proud of the last
+		f.position = Vector3(C.x + hw - 0.16 - depth * 0.004, 0.95 + (i % 4) * 0.28, C.z - 0.55 + (i / 4) * 0.30)
+		f.rotation_degrees = Vector3(0, -90, [-2.5, 1.8, -1.1, 3.0][i % 4])
+		world.add_child(f)
+		var canvas := f.canvas()
+		if canvas:
+			canvas.set("facts", shots[i])
+			canvas.set("depth", depth)
+			f.redraw()
+		if depth == 0:
+			hotspot(f, "the photograph of you", func(): _line(L.inside.polaroid if L.inside.has("polaroid") else "[a photograph of what you told him. it is not of you.]", 3.4), 3.0)
 
 func _build_road() -> void:
 	var fire := Prop.make("fire", "none", Vector3.ONE, Color.WHITE, false)

@@ -179,7 +179,7 @@ Effort: S = an evening, M = a day or two, L = a week.
   floor. Also apply one shared grade — ACES, contrast 1.08, saturation 0.90 — in
   `Look.environment()` *before* the match, and delete the `TONE_MAPPER_LINEAR` override in `_paper`.
 
-### 7. Objects are caption dispensers — critical / L — **STARTED 2026-09-09**
+### 7. Objects are caption dispensers — critical / L — **LARGELY DONE 2026-09-10**
 
 - **Now.** 23 hotspots on the island; almost all call `_line()` and return. `E` is a text verb.
   `ledger.third_line` gates the old man's "It's in the bag" and **nothing in the shipped game earns
@@ -203,8 +203,19 @@ Effort: S = an evening, M = a day or two, L = a week.
 - **And the counter it needed: `GameState.chronicle`**, which survives `reset_run()` (audit §11's
   foundation). `tally()` / `counted()`. The payoff in the proposal — "the kitchen is exactly as tidy
   as the player made Hell" — is impossible if his eyes closing wipes the count.
-- **Still to do.** The bread, the well and the hatch as real mechanics; one overlay drawing per
-  tidy-able object (`drawings/tidied.gd` is one honest placeholder standing in for all of them).
+- **Also done: the Polaroid** (approved proposal §2, whose own note said it "lands with the cabin's
+  photo wall and the loop end" — both of which now exist). `complete_loop()` records what he was
+  told; `_paste_polaroids()` hangs one per photograph over the wall of her, oldest deepest and most
+  burned. Drawn as marks, never numbers.
+- **The hatch was already a mechanic** — it closes, dims its own light and sets a flag. The finding
+  overstated the case there.
+- **The well and the bread were left alone, deliberately.** Neither is specified as a mechanic
+  anywhere in the bible or the proposals; the audit invented that. Three of this audit's
+  recommendations have already turned out to contradict the project's own design, so inventing a
+  fourth would be the same mistake. If the well should do something, that is a design decision to
+  take in the bible first.
+- **Still to do:** one overlay drawing per tidy-able object (`drawings/tidied.gd` is one honest
+  placeholder standing in for all of them).
 
 ### 8. Two camera grammars, split at the gate — critical / M — **PARTLY DONE 2026-09-10**
 

@@ -29,7 +29,14 @@ existing lid tween. Medium.
 
 ## 2. The Polaroid of every loop (from Inscryption's death card)
 
-**Not built.** Lands with the cabin's photo wall and the loop end.
+**Built 2026-09-10.** `GameState.take_photograph()` fires from `complete_loop()` and appends a small
+dictionary — items, fuse, marks, lies, tidied — to `chronicle["photos"]`, which survives
+`reset_run()`. `island.gd:_paste_polaroids()` hangs one `Flat` per photograph on the cabin wall over
+the wall of her, newest proudest, oldest deepest; `drawings/polaroid.gd` draws the facts as **marks,
+never numbers** (an oblong per thing in the bag, a tooth per fuse tier, a scratch per lie) and burns
+the edges deeper the further down the stack it is. Only this loop's is a hotspot. He keeps twelve.
+`tests/smoke.gd` walks the whole loop: closing his eyes takes the photograph, the run is wiped and
+the photograph is not, and next loop it is on the wall.
 
 **What.** Every time he closes his eyes to end a loop, the Guide takes a photograph. He has no eyes, so
 the photograph is of whatever he was told: it shows the bag's contents, the fuse level, the last lie.

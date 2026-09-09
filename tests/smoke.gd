@@ -380,6 +380,25 @@ func _island() -> void:
 	check(drew >= 14, "the gate is a drawn scene, not two flats on blank paper (%d)" % drew)
 	gate.queue_free()
 	await frames(1)
+	# the Polaroid: closing his eyes makes a photograph of what he was TOLD, and it turns up on
+	# the cabin wall next loop, over the older ones.
+	var shots0 := GameState.photographs().size()
+	GameState.take("lamp")
+	for i in 4:
+		GameState.refuse()
+	GameState.complete_loop()
+	var shots := GameState.photographs()
+	check(shots.size() == shots0 + 1, "closing his eyes takes a photograph")
+	check(shots[-1].has("items") and shots[-1].has("fuse") and shots[-1].has("lies"),
+		"of what he was told: the bag, the fuse, the lies")
+	check("lamp" in shots[-1]["items"] and int(shots[-1]["fuse"]) > 0, "and the facts are this run's")
+	check(GameState.bag.is_empty(), "the run is wiped, but the photograph is not")
+	var isl2 = load(ISLAND).instantiate()
+	add_child(isl2)
+	await frames(4)
+	check(isl2.hotspot_names().has("the photograph of you"), "and next loop it is on the cabin wall")
+	isl2.queue_free()
+	await frames(1)
 	# the door opens when reached for, and nothing is a button
 	check(not isl.choices.visible, "no navigation buttons")
 	isl.poke("the door")

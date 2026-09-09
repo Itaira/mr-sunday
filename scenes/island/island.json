@@ -81,7 +81,8 @@
       "[rain on a window. there's no window.]",
       "[the door is ajar the exact width of a hand. it was locked. it's locked.]"
     ],
-    "bedroom_door": "[his door. the handle is on the wrong side.]"
+    "bedroom_door": "[his door. the handle is on the wrong side.]",
+    "polaroid": "[a photograph of what you told him. he has no eyes. it is not of you.]"
   },
   "road": {
     "opening": [

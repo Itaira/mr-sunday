@@ -107,6 +107,7 @@ scenes/world/            the new 3D base (everything the island, boat, menu and 
   moon.gd                the moon quad, the face texture, the drool, the grin by fuse
   lamp.gd                a placed light with flicker and colour from the palette
   look.gd (autoload)     renderer capabilities and environment builder
+scenes/prologue/         plane.gd + prologue.json, kitchen.gd (the flashback)
 scenes/island/           island.gd + island.json (story logic, ported), boat.gd + boat.json
 scenes/menu/             the shore at night behind the title
 scenes/heaven/paper/     the old kit, moved whole: paper_station, flat, crayon, drawings, shaders
@@ -121,7 +122,8 @@ tools/shots.gd           runs the game windowed, jumps to each spawn spot, saves
 - `CharacterBody3D`, capsule 1.7 m, eye at 1.6 m, walk 3.2 m/s, jump 4.2 m/s, gravity from the
   project. Head bob none (the slow camera roll of the paper station is gone).
 - Click grabs the mouse. Mouse turns him fully, no yaw limit; pitch clamped to ±85°. WASD walks,
-  Space jumps, Esc releases the mouse, holding the right mouse button squints. `S` no longer walks
+  Space jumps, `E` or left click interacts, Esc releases the mouse, holding the right mouse button
+  squints. Input actions: `move_*`, `jump`, `interact`, `squint`. `S` no longer walks
   backward only: WASD is standard.
 - A ray from the camera, 2.6 m, on the interactable layer. The hit's label appears under the
   crosshair in the system voice; left click triggers it. `poke(label)` triggers by name for tests.
@@ -176,6 +178,50 @@ locked door (back), the hatch (floor, with green light through the boards). The 
 hinge when reached for. Story logic from `island.gd` ports unchanged: the sandwich, the clock's
 11:47, the old man who turns unseen, the lamp, the hatch, the locked door, the photo that moves.
 
+### The living world look
+
+The plane and the flashback kitchen are the opposite of the island, as the bible says: clean,
+correct, full resolution, full rate, evenly lit. No fog, no moon. Cabin lights and daylight through
+the windows; the kitchen warm and bright. Airline blue on every seat, the belt sign and the boarding
+pass, as the count thread demands. Placeholders here are the same honest flat shapes as on the
+island; figures are unlit silhouettes with no faces.
+
+### Prologue: the plane (playable)
+
+Built on the world station in the living-world look. `prologue.json` holds the lines, the seat
+number and the ambient list.
+
+1. **Boarding.** He stands at the aircraft door with the boarding pass in hand (a hotspot,
+   `the boarding pass`, that shows the seat number in the system voice). The belt sign is lit. The
+   aisle runs ahead: rows of `seat` slots in airline blue, overhead bins, a few seated
+   `passenger` silhouettes belted in and looking straight ahead, one `attendant` silhouette at the
+   galley who never turns. Ambient lines: the chime, the safety demonstration heard not seen.
+2. **Finding the seat.** Every seat is a hotspot. Wrong seats read `not yours` under the crosshair.
+   His seat reads its number and `yours`. Sitting anywhere else says one line and does nothing.
+3. **Sitting.** `E` (or click) on his seat calls `player.sit(seat)`: walking stops, the camera
+   tweens down into the seat, the belt clicks shut, yaw limited to a seated turn (±70°), pitch as
+   before. `E` cannot stand him up again; the belt sign is on.
+4. **The passenger.** The middle seat beside him holds a passenger asleep with his eyes open. When
+   the player looks away for more than a beat and looks back, the seat is empty and the belt is
+   fastened. Uses `looking_at()`; it happens once and is never referenced.
+5. **The choice.** Two offers: `the window` or `your eyes`. Both close his eyes through
+   `SceneRouter.close_eyes()`. The choice is flagged as today (`prologue_choice_window` /
+   `prologue_choice_eyes`).
+6. **The flashback.** The kitchen, seated at the table, look only. Her back to him at the counter,
+   humming (a slow sway; she never turns; no face). The dog under the table. Her plate has food;
+   his is empty. A man's jacket on the other chair reads `not your size`. Three things looked at,
+   or twelve seconds, and the eyes close again with ash beginning to fall.
+7. **Waking.** `blink_to(boat)`. The boat opens seated, belt gone, oars, the moon.
+
+Slots: `plane_cabin` (fuselage, floor, bins, windows, door), `seat`, `passenger`, `attendant`,
+`boarding_pass`, `belt_sign`, `kitchen` (walls, counter, window), `kitchen_table`, `kitchen_chair`,
+`her`, `dog`, `jacket`, `plate`.
+
+### Seated mode
+
+`player.sit(seat: Node3D, yaw_limit := 70.0)` and `player.stand()` on the player. The boat and the
+flashback use it; the island never does. Interactables still work while seated.
+
 ### Boat
 
 Seated in a real boat on real water, lantern at the bow, the island as a black mass ahead with one
@@ -183,6 +229,8 @@ warm window, the moon grinning over it. Same lines, same bag choice, same aside.
 shore.
 
 ### Menu
+
+New Game goes to the plane. Continue goes to the last scene, as today.
 
 The shore at night rendered live: the camera drifts along the waterline, the moon grins, the title
 in Libre Franklin over the fog. The corrupted state keeps its behaviour (`L` toggles in debug) with
@@ -213,7 +261,8 @@ label. The moon reads `GameState.fuse()` each frame.
 ## Testing
 
 - `tests/smoke.tscn` grows: instantiates every scene including `heaven/gate.tscn` and the moved
-  paper station; walks the island by `teleport`; pokes every hotspot by label; checks the player's
+  paper station; boards the plane, pokes a wrong seat then his seat, checks he is seated, makes the
+  choice, checks the flashback loads and routes to the boat; walks the island by `teleport`; pokes every hotspot by label; checks the player's
   yaw never changes without input; checks a jump leaves and returns to the ground; checks the
   moon's grin value follows the fuse; `errors=0`.
 - `tools/shots.gd` runs windowed (not headless), teleports to each spawn spot, waits for the fog and

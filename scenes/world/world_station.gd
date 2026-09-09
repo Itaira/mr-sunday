@@ -129,6 +129,8 @@ func teleport(pos: Vector3, yaw := 0.0) -> void:
 	player.velocity = Vector3.ZERO
 	player.look(yaw, 0.0)
 	zone_now = ""
+	if not zones.is_empty():
+		_process_zones()
 
 func ground_at(pos: Vector3) -> Vector3:
 	var space := get_world_3d().direct_space_state

@@ -63,7 +63,7 @@ func _build() -> void:
 	light = DirectionalLight3D.new()
 	light.name = "Moonlight"
 	light.light_color = P.MOON.lerp(P.COLD, 0.35)
-	light.light_energy = 0.8
+	light.light_energy = 0.6
 	light.shadow_enabled = true
 	light.directional_shadow_max_distance = 110.0
 	light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS

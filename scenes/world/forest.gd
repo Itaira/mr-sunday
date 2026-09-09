@@ -9,7 +9,7 @@ const VARIANTS := ["tree_a", "tree_b", "tree_c", "tree_d"]
 var count := 0
 var trunks: Array = []      ## Vector3 per tree, at the feet
 
-static func make(terrain: Terrain, want: int, exclusions: Array, circles: Array, seed_v: int, area := Rect2(), min_gap := 1.8) -> Forest:
+static func make(terrain: Terrain, want: int, exclusions: Array, circles: Array, seed_v: int, area := Rect2(), min_gap := 1.8, keep_off_paths := 0.0) -> Forest:
 	var f := Forest.new()
 	f.name = "Forest"
 	if area.size == Vector2.ZERO:
@@ -37,6 +37,8 @@ static func make(terrain: Terrain, want: int, exclusions: Array, circles: Array,
 					ok = false
 					break
 		if ok and terrain.height_at(x, z) < -0.15:
+			ok = false
+		if ok and keep_off_paths > 0.0 and terrain._path_distance(x, z) < keep_off_paths:
 			ok = false
 		if ok:
 			var key := Vector2i(int(floor(x / min_gap)), int(floor(z / min_gap)))

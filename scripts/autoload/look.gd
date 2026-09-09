@@ -42,7 +42,7 @@ func _island(e: Environment) -> void:
 	e.sky = sky
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = P.FOG
-	e.ambient_light_energy = 0.45
+	e.ambient_light_energy = 0.35
 	e.fog_enabled = true
 	e.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	e.fog_light_color = P.FOG

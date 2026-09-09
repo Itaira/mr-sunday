@@ -12,7 +12,7 @@ per-loop artefact, a second sight, and a few cheap tricks the engine makes easy.
 
 ## 1. The squint (from Fran Bow's pill)
 
-**Built** on the boat, the fork, the cabin (the locked door's squint plate is the placeholder photograph of the bedroom door) and the road (hold space; `IslandStation._process_squint`, `SceneRouter.set_squint`, `GameState.squint()`; the sea becomes linoleum; held past 1.6 s resets to the prologue).
+**Built** on every rendered scene (hold the right mouse button; `WorldStation._process_squint`, `SceneRouter.set_squint`, `GameState.squint()`; `assets/shaders/squint_paper.gdshader` posterizes the island onto paper and graphite with a crayon tint, a glimpse of what the Guide sees; held past 1.6 s resets to the plane). In Heaven the paper station's squint still swaps sheets to linoleum and flats to their squint drawing (the locked door's plate is the placeholder photograph of the bedroom door). Rebuilt 2026-09-09 with the lit island.
 
 **What.** Hold a key and his eyes half-close: the SceneRouter lids come in to the halfway line, and
 through the slit the scene is a second drawing, the room as it actually is. The boat's water shows the

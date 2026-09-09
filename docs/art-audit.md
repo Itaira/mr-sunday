@@ -221,17 +221,29 @@ Effort: S = an evening, M = a day or two, L = a week.
   `project.godot:53-56`) and rebind space to squint so one key means squint everywhere. Walk speed
   `3.2 → ~1.9`: he is tired, and the island reads bigger.
 
-### 9. Four tree variants are one tree with four seeds — critical / M
+### 9. Four tree variants are one tree with four seeds — critical / M — **DONE 2026-09-10**
 
 - **Now.** `prop.gd:167-194` builds every variant as trunk + three cones, differing only by
   `trunk_h` 0.34–0.46, ±4° lean and a small moss lerp. `island_wood.png` shows ~480 visually
   identical cones. `assets/models/` is empty.
 - **Them.** Fran Bow's single biggest reason it reads handmade: nothing is tiled, nothing repeats.
   Repetition is the generated tell.
-- **Do.** Give the four variants four **silhouettes**, not four seeds: a tall thin spire, a squat
-  broad one, a dead snag (trunk only, broken flat top), a half-fallen leaner with the lean baked in.
-  Then add ground cover — the placement loop in `forest.gd:23-64` already handles exclusions and
-  path clearance, so generalise it to `Scatter.make()` and run stumps, logs, ferns and rocks.
+- **Done.** `Prop.tree_parts()` now takes the slot name and branches on it: `tree_a` is a tall
+  narrow spire (four tight tiers), `tree_b` squat with two heavy low tiers, `tree_c` a **dead snag**
+  — trunk and two broken limbs, no canopy at all — and `tree_d` a leaner with 22-31 degrees of tilt
+  baked into the whole tree. `forest.gd` gives each its own dims. Part counts 5/3/3/4, asserted in
+  smoke so the wood cannot quietly collapse back to one shape.
+  - A trap met on the way: widening `tree_b` in *both* its dims and its tier multiplier compounded
+    to 12 m canopies on 5 m trees. Width belongs in the dims; the tier multiplier stays at 1.0.
+- **Done: `Scatter`** (`scenes/world/scatter.gd`), Forest's placement rule generalised to
+  knee-height things that do **not** block — 610 instances across stumps, fallen logs, ferns and
+  stones, each with per-instance yaw, scale and lean, kept off the paths so those stay readable.
+  Each is a `Prop` slot: a `stump.glb` replaces every stump at once.
+- **Honest note on what it looks like.** The cover is there and asserted, but at the island's
+  exposure, in `MOSS`/`BARK`, it does not read in a wide night shot. That is the palette being
+  obeyed, not a bug — it will matter with the lamp in hand, up close, and in the squint. Making it
+  visible across a dark clearing would mean breaking "dark on purpose", which is a lighting call
+  for the author, not a fix to make here.
 
 ### 10. The photo wall reads as a bug — major / S
 

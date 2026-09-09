@@ -66,3 +66,20 @@ MultiMesh, so keep `tree_*` under ~2k triangles each.
 | `moon` | the sky | drawn at runtime; a `moon.png` (512², face on transparent) replaces it | |
 
 Figures are placeholders of a special kind: an unlit dark capsule. They must never get a face.
+
+
+## Ground cover slots (added 2026-09-10)
+
+`Scatter.make()` puts these on the forest floor by the hundred; none of them block. A glTF named
+for the slot replaces every instance at once, exactly like the trees.
+
+| Slot | What it is | Rough size |
+|---|---|---|
+| `stump` | cut or snapped, a pale ring on top | 0.42 x 0.55 |
+| `log` | a fallen trunk lying along its length | 0.32 x 3.4 |
+| `fern` | three low flattened fronds | 0.75 x 0.5 |
+| `rock_c` | a stone, already a slot | 0.55 x 0.45 |
+
+The four tree slots are now four **silhouettes**, not four seeds — `tree_a` a tall narrow spire,
+`tree_b` squat and broad, `tree_c` a dead snag with no canopy, `tree_d` a leaner. Model them as
+four different trees; `tests/smoke.gd` asserts they stay distinct.

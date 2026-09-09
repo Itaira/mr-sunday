@@ -118,8 +118,18 @@ lighthouse window, and **11:47 is the correct time** — the bible's floor-6 dra
 clock at 11:48" as a flaw that marks a page as fabricated. Moving those hands would write a lie
 into the world as a reward.
 
-Next in the audit's order: the rest of §7 (the bread, the well, the hatch as real mechanics), the
-assets pass (§9 — four tree silhouettes, ground cover), and Heaven's framing (§8).
+Also done: **§9, the assets pass**. `Prop.tree_parts()` branches on the slot name, so the four
+variants are four silhouettes (spire / squat / dead snag / leaner) rather than four seeds; part
+counts 5/3/3/4 are asserted so the wood cannot collapse back to one shape. New `Scatter`
+(`scenes/world/scatter.gd`) puts 610 non-blocking things on the forest floor — stumps, logs, ferns,
+stones — kept off the paths. Watch out: a variant's width belongs in its dims OR its tier
+multiplier, never both; compounding them made 12 m canopies on 5 m trees.
+
+The cover is deliberately dark (MOSS/BARK) and does not read in a wide night shot. That is the
+palette being obeyed. If you want it visible across a clearing, that is a lighting decision.
+
+Next in the audit's order: the rest of §7 (the bread, the well, the hatch as real mechanics),
+Heaven's framing (§8: two-thirds of that frame is blank ground), and §10's photo wall grid.
 
 ## What to build next, in order
 

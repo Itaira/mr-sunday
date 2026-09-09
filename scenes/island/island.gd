@@ -80,6 +80,16 @@ func _build_world() -> void:
 	var keep := [Rect2(-90, -2, 180, 30), Rect2(C.x - hw - 2.5, C.z - hd - 4.0, CABIN_W + 5.0, CABIN_D + 6.0), Rect2(C.x - 8.0, C.z + hd, 16.0, 9.0)]
 	var circles := [Vector3(FIRE.x, FIRE.z, 5.0), Vector3(GATE.x, GATE.z, 6.0), Vector3(1.0, -12.0, 4.0)]
 	world.add_child(Forest.make(terrain, want, keep, circles, 3, Rect2(-70, -200, 140, 200), 1.9, 2.6))
+	# what is under the wood. none of it blocks; the paths stay clear and readable.
+	var cover_area := Rect2(-70, -200, 140, 200)
+	var thin := 0.45 if Look.is_web else 1.0
+	for c in [
+		["stump", int(150 * thin), Vector3(0.42, 0.55, 0.42), 11, 2.2, 1.8],
+		["log", int(90 * thin), Vector3(0.32, 3.4, 0.32), 13, 3.4, 2.0],
+		["fern", int(260 * thin), Vector3(0.75, 0.5, 0.75), 17, 1.5, 1.4],
+		["rock_c", int(110 * thin), Vector3(0.55, 0.45, 0.6), 19, 2.0, 1.6],
+	]:
+		world.add_child(Scatter.make(terrain, c[0], c[1], c[2], c[3], cover_area, c[4], c[5], keep, circles))
 	_build_lights()
 	_build_shore()
 	_build_fork()

@@ -169,7 +169,7 @@ func _props() -> void:
 	check(p.body != null and p.body.get_child(0) is CollisionShape3D, "the placeholder blocks")
 	var t := Prop.make("tree_a", "tree", Vector3(2.4, 7.0, 2.4))
 	add_child(t)
-	check(t.mesh_root.get_child_count() == 4, "a placeholder tree is a trunk and three crowns")
+	check(t.mesh_root.get_child_count() == 5, "a spire is a trunk and four narrow tiers")
 	# a real model: a cube exported to glb from here, found by name
 	var cube_root := Node3D.new()
 	var cube := MeshInstance3D.new()
@@ -188,7 +188,14 @@ func _props() -> void:
 	check(not real.is_placeholder, "a slot with a model shows the model")
 	check(real.body != null, "and the model has collision")
 	var m := Prop.mesh_of("tree_b", Vector3(2.4, 7.0, 2.4), 3)
-	check(m.get_surface_count() == 4, "a tree becomes one mesh for the forest")
+	check(m.get_surface_count() == 3, "a tree becomes one mesh for the forest")
+	# four variants must be four SILHOUETTES, not four seeds: 480 copies of one cone is the
+	# thing that reads as generated. Distinct part counts are the cheapest proof they differ.
+	var shapes := {}
+	for v in Forest.VARIANTS:
+		shapes[v] = Prop.mesh_of(v, Vector3(2.4, 7.0, 2.4), 3).get_surface_count()
+	check(shapes.values().max() - shapes.values().min() >= 2, "the wood has more than one tree in it (%s)" % str(shapes))
+	check(shapes["tree_c"] == 3, "and one of them is a dead snag with no canopy")
 	for n in [p, t, real, cube_root]:
 		n.queue_free()
 	await frames(1)
@@ -296,6 +303,17 @@ func _island() -> void:
 	add_child(isl)
 	await frames(4)
 	check(isl.zone_now == "shore", "he starts on the shore")
+	# the floor of the wood: what is UNDER the trees is what sells them.
+	var cover := 0
+	var kinds := 0
+	for c in isl.world.get_children():
+		if c is Scatter:
+			kinds += 1
+			for mmi in c.get_children():
+				if mmi is MultiMeshInstance3D:
+					cover += mmi.multimesh.instance_count
+	check(kinds >= 4, "the ground has more than one kind of thing on it (%d)" % kinds)
+	check(cover > 200, "and there are hundreds of them, not five rocks (%d)" % cover)
 	check(isl.terrain.height_at(0, -6) == 0.0 and isl.terrain.height_at(isl.C.x, isl.C.z) == 0.0, "the path and the cabin stand on flat ground")
 	# the yard: walking in counts the visit; the sandwich is nobody's; the clock says 11:47
 	isl.teleport(Vector3(isl.C.x, 0, isl.C.z + 8.0), 0.0)

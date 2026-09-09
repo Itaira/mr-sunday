@@ -73,7 +73,9 @@ static func make(terrain: Terrain, want: int, exclusions: Array, circles: Array,
 			continue
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = Prop.mesh_of(VARIANTS[i], Vector3(2.4, 7.0, 2.4), seed_v + i * 17)
+		# a size per silhouette as well as a shape: a spire is tall and narrow, a snag is short.
+		var dims: Vector3 = [Vector3(1.7, 9.6, 1.7), Vector3(2.9, 8.0, 2.9), Vector3(1.5, 5.6, 1.5), Vector3(2.4, 7.0, 2.4)][i]
+		mm.mesh = Prop.mesh_of(VARIANTS[i], dims, seed_v + i * 17)
 		mm.instance_count = list.size()
 		for j in list.size():
 			mm.set_instance_transform(j, list[j])

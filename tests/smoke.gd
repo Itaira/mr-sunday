@@ -28,7 +28,7 @@ func _ready() -> void:
 	check(Look.environment("living").fog_enabled == false, "the living world has no fog")
 	# task 2: palette
 	check(Palette.COLD != Palette.SICK and Palette.PAPER_ALL.size() == 12, "palette has the night and the paper")
-	for p in ["res://scenes/menu/menu.tscn","res://scenes/prologue/prologue.tscn","res://scenes/heaven/paper/station.tscn","res://scenes/world/world_station.tscn","res://scenes/heaven/gate.tscn",ISLAND]:
+	for p in ["res://scenes/menu/menu.tscn","res://scenes/prologue/prologue.tscn","res://scenes/heaven/paper/station.tscn","res://scenes/world/world_station.tscn","res://scenes/heaven/gate.tscn","res://scenes/island/boat.tscn",ISLAND]:
 		var ps = load(p)
 		if ps == null:
 			print("LOAD FAIL ", p); errs += 1; continue
@@ -43,6 +43,7 @@ func _ready() -> void:
 	await _world()
 	await _props()
 	await _ground()
+	await _boat()
 	await _island()
 	await _roam()
 	GameState.complete_loop()
@@ -179,6 +180,22 @@ func _ground() -> void:
 	check(w.material_override is ShaderMaterial, "the water is a shader")
 	for n in [t, f, m, w]:
 		n.queue_free()
+	await frames(1)
+
+func _boat() -> void:
+	## seated; leaving the bag is refused and offered again; taking it lands the boat
+	GameState.reset_run()
+	var b = load("res://scenes/island/boat.tscn").instantiate()
+	add_child(b)
+	await frames(6)
+	check(b.player.seated, "he sits in the boat")
+	check(b.hotspot_names().has("the bag"), "the bag is at his feet")
+	b._choose(1)
+	await get_tree().create_timer(2.0).timeout
+	check(GameState.hunger > 0.0 and b.choices.visible, "leaving the bag shortens the fuse and the boat doesn't land")
+	b._choose(0)
+	check(GameState.has_item("bag") and b.done, "taking the bag is the first mistake")
+	b.queue_free()
 	await frames(1)
 
 func _island() -> void:

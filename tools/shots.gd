@@ -80,8 +80,7 @@ func _shot(target: String) -> void:
 			var im: Image = moon._view.get_texture().get_image()
 			im.save_png("build/shots/moon_face.png")
 			print("shot build/shots/moon_face.png")
-	if look.has(target) and inst.has_method("teleport"):
-		var p: Vector3 = inst.player.global_position
+	if look.has(target) and inst.get("player") != null:
 		inst.player.look(look[target][0], look[target][1])
 	for i in SETTLE:
 		await get_tree().process_frame

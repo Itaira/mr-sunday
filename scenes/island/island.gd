@@ -129,40 +129,10 @@ func _build_shore() -> void:
 	zone("shore", Vector2(0, 0), 7.0, _enter_shore)
 
 func _boat_shell(boat: Prop) -> void:
-	if not boat.is_placeholder:
-		return
-	var wood := Prop.placeholder_material(P.WOOD.darkened(0.45))
-	_box_on(boat, Vector3(1.5, 0.12, 4.0), Vector3(0, 0.06, 0), wood)          # the bottom
-	_box_on(boat, Vector3(0.1, 0.55, 4.0), Vector3(-0.75, 0.3, 0), wood)       # sides
-	_box_on(boat, Vector3(0.1, 0.55, 4.0), Vector3(0.75, 0.3, 0), wood)
-	_box_on(boat, Vector3(1.6, 0.55, 0.12), Vector3(0, 0.3, -2.0), wood)       # bow and stern
-	_box_on(boat, Vector3(1.6, 0.55, 0.12), Vector3(0, 0.3, 2.0), wood)
-	_box_on(boat, Vector3(1.4, 0.06, 0.3), Vector3(0, 0.45, -0.6), wood)       # the thwart
-	_box_on(boat, Vector3(0.05, 0.05, 2.6), Vector3(-1.1, 0.5, 0.2), wood, Vector3(0, 0, 25))   # oars
-	_box_on(boat, Vector3(0.05, 0.05, 2.6), Vector3(1.1, 0.5, 0.2), wood, Vector3(0, 0, -25))
+	Shells.boat(boat)
 
 func _box_on(p: Prop, s: Vector3, at: Vector3, mat: Material, rot := Vector3.ZERO, blocks := true) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = s
-	mi.mesh = bm
-	mi.material_override = mat
-	mi.position = at
-	mi.rotation_degrees = rot
-	p.mesh_root.add_child(mi)
-	if blocks:
-		if p.body == null:
-			p.body = StaticBody3D.new()
-			p.body.name = "Body"
-			p.add_child(p.body)
-		var cs := CollisionShape3D.new()
-		var bs := BoxShape3D.new()
-		bs.size = s
-		cs.shape = bs
-		cs.position = at
-		cs.rotation_degrees = rot
-		p.body.add_child(cs)
-	return mi
+	return Shells.box_on(p, s, at, mat, rot, blocks)
 
 func _build_fork() -> void:
 	var sign := Prop.make("signpost", "none")

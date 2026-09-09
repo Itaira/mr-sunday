@@ -42,6 +42,7 @@ func _ready() -> void:
 	print("bag=", GameState.bag, " fuse=", GameState.fuse(), " ledger=", GameState.ledger.keys())
 	await _world()
 	await _props()
+	await _ground()
 	# island and roam checks return in task 7
 	GameState.complete_loop()
 	print("corrupted=", GameState.is_corrupted(), " bag after reset=", GameState.bag)
@@ -145,6 +146,37 @@ func _props() -> void:
 	var m := Prop.mesh_of("tree_b", Vector3(2.4, 7.0, 2.4), 3)
 	check(m.get_surface_count() == 3, "a tree becomes one mesh for the forest")
 	for n in [p, t, real, cube_root]:
+		n.queue_free()
+	await frames(1)
+
+func _ground() -> void:
+	## the ground is flat where the path runs, not elsewhere; the wood keeps off the path; the moon grins with the fuse
+	var t := Terrain.make(Rect2(-20, -40, 40, 44), 7, [PackedVector2Array([Vector2(0, 0), Vector2(0, -30)])], [])
+	add_child(t)
+	check(absf(t.height_at(0, -10)) < 0.05, "the path is flat")
+	check(absf(t.height_at(15, -10)) > 0.02, "the ground is not")
+	check(t.height_at(0, 16) < -0.8, "the shore goes under the water")
+	check(t.get_child_count() == 1 and t.get_child(0) is StaticBody3D, "the ground has collision")
+	var f := Forest.make(t, 50, [Rect2(-3, -40, 6, 40)], [], 3)
+	add_child(f)
+	check(f.count == 50, "fifty trees")
+	var on_path := 0
+	for tr in f.trunks:
+		if absf(tr.x) < 3.0 and tr.z < 0.0:
+			on_path += 1
+	check(on_path == 0, "none of them on the path")
+	var m := Moon.make()
+	add_child(m)
+	GameState.hunger = 0.9
+	await frames(3)
+	check(is_equal_approx(m.grin_target, 1.0), "the grin follows the fuse")
+	check(m.grin > 0.01, "and the moon is grinning")
+	GameState.hunger = 0.0
+	check(m.light.shadow_enabled, "the moon casts shadows")
+	var w := Water.make()
+	add_child(w)
+	check(w.material_override is ShaderMaterial, "the water is a shader")
+	for n in [t, f, m, w]:
 		n.queue_free()
 	await frames(1)
 

@@ -1,0 +1,44 @@
+## Heaven's gate: the first thing past the gate, and the first thing drawn. The world he walked is
+## behind him; ahead of him it is the Guide's scrapbook, at twelve frames a second. The castle is
+## not built yet, so the loop ends here, the real way.
+extends PaperStation
+
+const MENU := "res://scenes/menu/menu.tscn"
+const DRAW := "res://scenes/heaven/paper/drawings/"
+
+func _build_world() -> void:
+	load_lines("res://scenes/heaven/heaven.json")
+	night = 0.6
+	ash = false
+	make_sea(P.BROWN_PAPER.darkened(0.4))
+	make_sky(P.INK)
+	floor_sheet(Rect2(-40, -140, 80, 150), P.PAPER_DEEP.darkened(0.42), 0.01)
+	var moon := flat(load(DRAW + "moon_grin.gd"), Vector3(-30, 30, -160), 22.0, Vector2i(256, 256), 0.0, true, false, false)
+	moon.canvas().set("grin", GameState.fuse() / 3.0)
+	moon.redraw()
+	var castle := flat(load(DRAW + "castle.gd"), Vector3(6.0, 9.0, -70.0), 18.0, Vector2i(256, 256), 1.2, true, false, true)
+	castle.reference_distance = 40.0
+	var tree := load(DRAW + "tree.gd")
+	for i in 10:
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var f := flat(tree, Vector3(side * (5.0 + (i % 3) * 2.0), 2.4, -6.0 - i * 5.0), 4.8 + sin(i * 1.7) * 0.8, Vector2i(128, 256), 0.6, true, false, true)
+		f.reference_distance = 9.0
+	var guide := flat(load(DRAW + "guide_stand.gd"), Vector3(-1.6, 0.92, -3.2), 1.85, Vector2i(192, 256), 0.0, true, false, true, true)
+	hotspot(guide, "the guide", func(): guide_line.say(lines.gate.guide))
+	hint.text = "twelve frames a second   ·   hold space to squint"
+
+func _opening() -> void:
+	await wait(1.0)
+	for s in lines.gate.opening:
+		say(s)
+		await wait(2.8)
+	say("")
+	await wait(0.4)
+	guide_line.say(lines.gate.guide)
+	await wait(4.0)
+	guide_line.clear()
+	say(lines.gate.end)
+	await wait(3.0)
+	done = true
+	GameState.complete_loop()
+	SceneRouter.reset_loop_to(MENU)

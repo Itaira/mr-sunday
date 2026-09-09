@@ -1,0 +1,7 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/heaven/paper/station.tscn" id="1_station"]
+[ext_resource type="Script" path="res://scenes/heaven/gate.gd" id="2_gate"]
+
+[node name="Gate" instance=ExtResource("1_station")]
+script = ExtResource("2_gate")

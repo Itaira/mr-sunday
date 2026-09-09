@@ -28,7 +28,7 @@ func _ready() -> void:
 	check(Look.environment("living").fog_enabled == false, "the living world has no fog")
 	# task 2: palette
 	check(Palette.COLD != Palette.SICK and Palette.PAPER_ALL.size() == 12, "palette has the night and the paper")
-	for p in ["res://scenes/menu/menu.tscn","res://scenes/prologue/prologue.tscn","res://scenes/heaven/paper/station.tscn","res://scenes/world/world_station.tscn",ISLAND]:
+	for p in ["res://scenes/menu/menu.tscn","res://scenes/prologue/prologue.tscn","res://scenes/heaven/paper/station.tscn","res://scenes/world/world_station.tscn","res://scenes/heaven/gate.tscn",ISLAND]:
 		var ps = load(p)
 		if ps == null:
 			print("LOAD FAIL ", p); errs += 1; continue

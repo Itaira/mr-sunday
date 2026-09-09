@@ -16,7 +16,7 @@ const INTERACT_LAYER := 2
 @onready var env: WorldEnvironment = $Env
 @onready var camera: Camera3D = $Player/Head/Camera3D
 @onready var ui: CanvasLayer = $UI
-@onready var squint_rect: ColorRect = $UI/SquintRect
+@onready var squint_rect: ColorRect = $Post/SquintRect
 @onready var strip: ColorRect = $UI/Strip
 @onready var subtitle: Label = $UI/Subtitle
 @onready var guide_line: Control = $UI/GuideLine
@@ -64,7 +64,11 @@ class Hotspot:
 	var on_click: Callable
 	var enabled := true
 	var reach := 2.6
+	var squint_only := false      ## only reachable while his eyes are half-closed
 var hotspots: Array[Hotspot] = []
+## What is only there when he squints: the second layer, drawn, not filtered. The bible's rule is
+## "some hotspots exist only in the squint" — this is where they live.
+var squint_only: Array[Node3D] = []
 var hovered: Hotspot = null
 var _by_body: Dictionary = {}
 
@@ -168,6 +172,43 @@ func hotspot(node: Node3D, label: String, on_click: Callable, reach := 2.6) -> H
 	_by_body[h.body.get_instance_id()] = h
 	hotspots.append(h)
 	return h
+
+func squint_hotspot(node: Node3D, label: String, on_click: Callable, reach := 2.6) -> Hotspot:
+	## A thing that is not there until he half-closes his eyes. _pick() already filters on
+	## `enabled`, so nothing else has to know about it.
+	var h := hotspot(node, label, on_click, reach)
+	h.squint_only = true
+	h.enabled = false
+	node.visible = false
+	squint_only.append(node)
+	return h
+
+func squint_flat(drawing: GDScript, at: Vector3, height := 2.0, size := Vector2i(128, 256), yaw := 0.0) -> Flat:
+	## A drawing that is only there in the squint: what the Guide sees in place of the thing.
+	## Perspective stays correct on the island — only the medium changes — so wrong_scale is 0.
+	var f := Flat.new()
+	f.drawing = drawing
+	f.drawing_size = size
+	f.height = height
+	f.wrong_scale = 0.0
+	f.billboard = false
+	f.shadow = false
+	f.position = at
+	f.rotation_degrees.y = yaw
+	f.visible = false
+	world.add_child(f)
+	squint_only.append(f)
+	return f
+
+func _show_squint_only(on: bool) -> void:
+	for n in squint_only:
+		if is_instance_valid(n):
+			n.visible = on
+	for h in hotspots:
+		if h.squint_only:
+			h.enabled = on
+	if not on and hovered != null and hovered.squint_only:
+		hovered = null
 
 func _interact_body(node: Node3D) -> CollisionObject3D:
 	## the body the ray hits: the node's own, or one built from its meshes
@@ -313,11 +354,16 @@ func _process_squint(delta: float) -> void:
 		GameState.set_flag("squinted")
 		SceneRouter.set_squint(0.5)
 		_squint_amount(1.0)
+		# the world closes down; the Guide does not, because he is not on the Room bus.
+		Sound.muffle(1.0)
+		_show_squint_only(true)
 		_on_squint(true)
 	elif not held and _squinting:
 		_squinting = false
 		SceneRouter.set_squint(0.0)
 		_squint_amount(0.0)
+		Sound.muffle(0.0)
+		_show_squint_only(false)
 		_on_squint(false)
 	if _squinting:
 		_squint_held += delta
@@ -436,6 +482,19 @@ func _add_dev_bar() -> void:
 	slots.add_theme_font_size_override("font_size", 12)
 	slots.text = _slot_summary()
 	bar.add_child(slots)
+	# silence is a placeholder too, and it should be counted like one.
+	var quiet := Label.new()
+	quiet.name = "Silence"
+	quiet.theme_type_variation = &"Typewriter"
+	quiet.add_theme_font_size_override("font_size", 12)
+	bar.add_child(quiet)
+	var tick := Timer.new()
+	tick.wait_time = 1.0
+	tick.autostart = true
+	tick.timeout.connect(func():
+		var n := Sound.missing_count()
+		quiet.text = "" if n == 0 else "%d silent" % n)
+	bar.add_child(tick)
 
 func _dev_button(bar: HBoxContainer, text: String, on: Callable) -> void:
 	var b := Button.new()

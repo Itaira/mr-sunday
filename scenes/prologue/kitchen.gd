@@ -20,9 +20,9 @@ func _build_world() -> void:
 		ambient = (L.ambient as Array).duplicate()
 	var room := Prop.make("kitchen", "none")
 	if room.is_placeholder:
-		var wall := Prop.placeholder_material(Color("e6dcc4"))
-		var lino := Prop.placeholder_material(P.KITCHEN.darkened(0.15))
-		var counter := Prop.placeholder_material(Color("cdbf9e"))
+		var wall := Prop.placeholder_material(P.BONE)
+		var lino := Prop.placeholder_material(P.LINO)
+		var counter := Prop.placeholder_material(P.CLOTH)
 		Shells.box_on(room, Vector3(4.4, 0.1, 4.4), Vector3(0, -0.05, 0), lino)
 		Shells.box_on(room, Vector3(4.4, 0.1, 4.4), Vector3(0, 2.65, 0), wall, Vector3.ZERO, false)
 		Shells.box_on(room, Vector3(4.4, 2.6, 0.1), Vector3(0, 1.3, -2.2), wall)
@@ -30,8 +30,8 @@ func _build_world() -> void:
 		Shells.box_on(room, Vector3(0.1, 2.6, 4.4), Vector3(-2.2, 1.3, 0), wall)
 		Shells.box_on(room, Vector3(0.1, 2.6, 4.4), Vector3(2.2, 1.3, 0), wall)
 		Shells.box_on(room, Vector3(3.0, 0.9, 0.6), Vector3(-0.4, 0.45, -1.85), counter)
-		Shells.box_on(room, Vector3(1.4, 1.0, 0.04), Vector3(0.2, 1.7, -2.16), Shells.glow(Color("fff6e0"), 1.6), Vector3.ZERO, false)   # the window, daylight
-		Shells.box_on(room, Vector3(0.6, 1.1, 0.6), Vector3(1.8, 0.55, -1.85), Prop.placeholder_material(Color("f2f2ee")))   # the fridge? no: the stove
+		Shells.box_on(room, Vector3(1.4, 1.0, 0.04), Vector3(0.2, 1.7, -2.16), Shells.glow(P.BONE.lightened(0.5), 1.05), Vector3.ZERO, false)   # the window, daylight
+		Shells.box_on(room, Vector3(0.6, 1.1, 0.6), Vector3(1.8, 0.55, -1.85), Prop.placeholder_material(P.ENAMEL))   # the fridge? no: the stove
 	world.add_child(room)
 	var table := Prop.make("kitchen_table", "none")
 	if table.is_placeholder:
@@ -40,7 +40,7 @@ func _build_world() -> void:
 		for dx in [-0.55, 0.55]:
 			for dz in [-0.35, 0.35]:
 				Shells.box_on(table, Vector3(0.06, 0.74, 0.06), Vector3(dx, 0.37, dz), wood, Vector3.ZERO, false)
-		Shells.box_on(table, Vector3(1.4, 0.01, 1.0), Vector3(0, 0.77, 0), Prop.placeholder_material(Color("f0e8d8")), Vector3.ZERO, false)   # the cloth
+		Shells.box_on(table, Vector3(1.4, 0.01, 1.0), Vector3(0, 0.77, 0), Prop.placeholder_material(P.CLOTH.lightened(0.18)), Vector3.ZERO, false)   # the cloth
 	table.position = Vector3(0, 0, 0.3)
 	world.add_child(table)
 	for i in 2:
@@ -81,18 +81,18 @@ func _build_world() -> void:
 	dog.rotation_degrees.y = 30.0
 	world.add_child(dog)
 	hotspot(dog, "the dog", func(): _look("dog", L.dog), 3.0)
-	var his := Prop.make("plate", "cylinder", Vector3(0.28, 0.02, 0.28), Color("f4f1ea"), false)
+	var his := Prop.make("plate", "cylinder", Vector3(0.28, 0.02, 0.28), P.PAPER, false)
 	his.position = Vector3(0, 0.79, 0.62)
 	world.add_child(his)
 	hotspot(his, "your plate", func(): _look("plate", L.plate), 3.0)
-	var hers := Prop.make("plate", "cylinder", Vector3(0.28, 0.02, 0.28), Color("f4f1ea"), false)
+	var hers := Prop.make("plate", "cylinder", Vector3(0.28, 0.02, 0.28), P.PAPER, false)
 	hers.position = Vector3(0, 0.79, -0.02)
 	world.add_child(hers)
 	var bread := Prop.make("bread", "box", Vector3(0.24, 0.1, 0.16), P.KITCHEN.lightened(0.25), false)
 	bread.position = Vector3(0, 0.02, 0)
 	hers.add_child(bread)
 	hotspot(hers, "her plate", func(): _look("her_plate", L.her_plate), 3.0)
-	light(Vector3(0, 2.3, 0), Color("ffe8c0"), 2.4, 9.0, 0.0).name = "CeilingLight"
+	light(Vector3(0, 2.3, 0), P.TALLOW.lightened(0.55), 1.5, 9.0, 0.0).name = "CeilingLight"
 	hint.text = "the mouse turns your head"
 
 func _opening() -> void:

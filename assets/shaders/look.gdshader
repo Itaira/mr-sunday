@@ -10,8 +10,8 @@ uniform float grain : hint_range(0.0, 0.2) = 0.045;
 uniform float posterize_below : hint_range(0.0, 1.0) = 0.42;
 uniform int levels : hint_range(2, 8) = 4;
 uniform float clamp_strength : hint_range(0.0, 1.0) = 0.55;
-uniform int palette_count = 12;
-uniform vec3 palette[12];
+uniform int palette_count = 14;
+uniform vec3 palette[16];
 
 float hash(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -28,13 +28,16 @@ void fragment() {
 	}
 	float bd = 1e9;
 	vec3 best = col;
-	for (int i = 0; i < 12; i++) {
+	for (int i = 0; i < 16; i++) {
 		if (i >= palette_count) { break; }
 		vec3 p = palette[i];
 		float d = dot(col - p, col - p);
 		if (d < bd) { bd = d; best = p; }
 	}
-	col = mix(col, best, clamp_strength);
+	// snap hardest in the darks (where the posterize already flattens form) and barely at all
+	// in the highlights, so the page keeps its own colour instead of being pulled off-white.
+	float snap = clamp_strength * (1.0 - smoothstep(posterize_below, posterize_below + 0.25, lum));
+	col = mix(col, best, snap);
 	col += (hash(floor(FRAGCOORD.xy / 2.0)) - 0.5) * grain;
 	COLOR = vec4(col, c.a);
 }

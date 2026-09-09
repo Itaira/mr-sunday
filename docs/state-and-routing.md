@@ -32,3 +32,40 @@ A CanvasLayer with two sheets of black paper, cut edges and all. Every scene cha
 `set_squint(amount)` brings the lids to a fraction (0.5 = the halfway line) without a scene change
 and without the busy lock; `WorldStation` drives it from the `squint` input action (hold the right mouse button; space
 jumps). Held past 1.6 s, the station calls `reset_loop_to(plane)`: closing his eyes is a real reset.
+
+The squint also does two things beyond the lids, both added 2026-09-09 (see [the audit](art-audit.md)):
+it calls `Sound.muffle()`, and it shows the station's `squint_only` layer — the things that are only
+there when his eyes are half-closed.
+
+## Sound (`scripts/autoload/sound.gd`)
+
+Six buses in `default_bus_layout.tres`. The routing *is* the sound design:
+
+| Bus | Sends to | For |
+|---|---|---|
+| `Master` | — | everything |
+| `Room` | Master | the world's acoustic: reverb, and the lowpass the squint closes |
+| `World` | **Room** | positional sound (`AudioStreamPlayer3D`) |
+| `Tone` | **Room** | the room-tone bed, one per scene |
+| `Guide` | **Master** | his voice — *never* Room |
+| `Score` | Master | parked at -80 dB |
+
+`Guide` bypassing `Room` is the bible's "the Guide's voice has no room tone" made a fact you cannot
+accidentally break: he never picks up the reverb and never muffles under the squint, so when the
+world closes down he stays dry and close. `tests/smoke.gd` asserts the whole topology.
+
+API: `at(stream, node)` positional · `flat(stream, bus)` · `guide(stream)` · `bed(name, stream)`
+· `muffle(0..1)` · `lying(bool)` opens the Score. **Every call is a no-op on a null stream** and is
+counted in `Sound.missing`, which the dev bar shows as "N silent" — there are no sound files yet and
+stock or generated ones are forbidden, so silence is a placeholder and is counted like one.
+`docs/art-audit.md` §4 lists the files to record, in value order.
+
+## Step (`scripts/autoload/step.gd`)
+
+The game's own clock, so nothing animates on the monitor's schedule. `paper_t` advances in twelfths,
+`world_t` in fifteenths; `paper_ticked` is true only on the frame the paper clock moved; `notch(v,
+size)` quantises a value; `held(frames)` says which of N poses is showing.
+
+The render deliberately stays at full rate — a free-look 3D game at 12 fps feels broken at the mouse
+— and the **content** steps instead. Read `Step.paper_t` rather than accumulating your own delta,
+and gate a redraw on `Step.paper_ticked`.

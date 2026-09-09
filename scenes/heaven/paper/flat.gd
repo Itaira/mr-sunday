@@ -37,6 +37,7 @@ var _mat: ShaderMaterial
 var _shadow: MeshInstance3D
 var _mirror: MeshInstance3D
 var _band := -1
+var _stepped_once := false
 
 func _ready() -> void:
 	var aspect := float(drawing_size.x) / float(drawing_size.y)
@@ -142,6 +143,10 @@ func _process(_delta: float) -> void:
 			position.y -= height * 0.5
 			if _mirror:
 				_mirror.position.y += height * 0.5
+	# a cut-out is repositioned between exposures, not continuously. hold until the clock steps.
+	if _stepped_once and not Step.paper_ticked:
+		return
+	_stepped_once = true
 	var d := global_position.distance_to(cam.global_position)
 	if reference_distance <= 0.0:
 		reference_distance = d

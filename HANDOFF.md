@@ -14,7 +14,7 @@ lit, rendered 3D place; the paper scrapbook is Heaven. Read in this order: `READ
   `deploy`. Live: https://mr-sunday-eight.vercel.app/ (bible) and `/play/` (game).
 - Godot 4.7.2 standard. **Forward+ on desktop, GL Compatibility on web** via
   `rendering/renderer/rendering_method.web`. Web export without threads. Don't change these.
-- `tools/smoke.sh` runs `tests/smoke.tscn` headless with a hard timeout (108 checks, expect
+- `tools/smoke.sh` runs `tests/smoke.tscn` headless with a hard timeout (118 checks, expect
   `errors=0`). Run it before every push. Add each new scene to its list.
 - `tools/shots.sh all` renders a PNG per spot into `build/shots/`. Look at them before every push.
 
@@ -58,6 +58,59 @@ The shared kit:
 - `teleport()` snaps to the ground and re-evaluates zones at once (a race here once counted cabin visits four times).
 - Still forbidden: jump-scares, screen shake, glitch overlays, chromatic aberration, stock or generated assets, colours outside the palette, red on anything but his hands.
 
+## Session 4 (2026-09-09): the art audit
+
+`docs/art-audit.md` measures the build against the Fran Bow / Inscryption research — ten analysts,
+two hostile verifiers per finding, 39 of 50 survived. Read its diagnosis and its two **hard calls**
+before doing look work.
+
+One warning it records: an early draft led with "mount `look.gdshader` on every scene." That was
+**refuted** — `superpowers/plans/2026-09-09-lit-island.md:138` deliberately built the world station
+"without the SubViewport/Screen", spec rule 7 makes the squint the only way the Heaven look reaches
+the island, and Inscryption's half-res reconciles *finished* mismatched art, not greybox. Do not
+re-propose it until hero models exist.
+
+Done this session (items 1 and 2): `Palette.SNAP_SET` with the new paper ladder, ending the pink;
+the typewriter as `default_font` with LibreFranklin demoted to a fallback; the gate's HEAVEN in
+Schoolbell; the ash billboard scale. Smoke is now **118 checks, errors=0**.
+
+Also done: §6, the plane and kitchen (see the audit). The plane is `kind = "living_night"` and its
+median luma went 233 -> 35; the kitchen's hardcoded near-whites moved into a new house palette
+block (`BONE`/`CLOTH`/`LINO`/`ENAMEL`). This settles the old open question about the plane's
+brightness, which is struck from the list below.
+
+Also done: §4's **spine**. `default_bus_layout.tres` (Master / Room / World / Tone / Guide / Score)
+and a `Sound` autoload. World and Tone send through Room; **Guide sends straight to Master**, so
+"the Guide's voice has no room tone" is now routing, not a note, and the squint's `Sound.muffle()`
+closes the world down while he stays dry. Asserted in smoke.
+
+**There are still no sound files, on purpose** — stock and generated assets are forbidden, and that
+includes audio. Every `Sound` call no-ops on a null stream and is counted in `Sound.missing`; the
+dev bar shows "N silent". `docs/art-audit.md` §4 lists the exact files to record, in order; the
+room-tone beds are the highest-value ones.
+
+Also done: **§3's machinery and first two beats**, and §13. The find worth knowing: `Flat` always
+had `squint_drawing` + `set_squint()`, and `paper_station.gd` always called it on every flat — but
+**no flat had ever set a squint drawing**, so Heaven's duality was wired to nothing.
+`WorldStation` now has `squint_only` / `squint_hotspot()` / `squint_flat()`; the cabin's locked
+door has the bedroom door behind it (reachable only while squinting) and Heaven's gate door carries
+the first real `squint_drawing`. `SquintRect` moved to a `Post` CanvasLayer so the HUD posterizes
+with the world. `tools/shots.sh <spot> debug=squint` holds the squint for a screenshot.
+
+§3's remainder is **content, not code**: the boat's water as the kitchen floor, the photo wall as
+photographs. And one design call was deliberately left to you — whether a squint-only thing should
+be *required* to progress. That gates the game on a verb and is yours to decide.
+
+Also done: **§5, the motion rate**. A `Step` autoload (`paper_t` 12/s, `world_t` 15/s, plus
+`notch()` and `held()`). The render stays at full rate — 12fps free-look feels broken at the mouse
+— and the *content* steps: the paper camera's roll and bob, the head turning in two-degree notches,
+the flats holding their transform between frames, the guide as two real drawings held six frames
+each (it was a +/-1.5px offset of the same figure), and the dog cutting between four stations
+instead of drifting. Read `Step.paper_t`; gate redraws on `Step.paper_ticked`.
+
+Next in the audit's order: objects as mechanics (§7 — the clock can earn `third_line`, which
+nothing in the shipped game earns), then the assets pass (§9).
+
 ## What to build next, in order
 
 1. **Models.** The user models in Blender. Start with `tree_a`…`tree_d` (the whole wood changes at once), `cabin`, `seat`, `boat`, then the furniture. The dev bar counts what is left. `docs/models.md` has the checklist.
@@ -72,7 +125,6 @@ The shared kit:
 ## Open questions (ask, don't decide)
 
 - Her tune. Needs composing; it carries five puzzles.
-- Whether the plane should be dimmer ("the cabin lights are low" in the bible; it is bright now).
 - Whether the island's ground should be darker still. It is tuned pale enough to read the paths.
 - Hebrew version of the bible page.
 - Whether the nurse decoy is too loud.

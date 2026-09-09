@@ -6,6 +6,7 @@
 extends WorldStation
 
 const HEAVEN := "res://scenes/heaven/gate.tscn"
+const DRAW := "res://scenes/heaven/paper/drawings/"
 const ITEM_NAMES := {"lamp": "lamp", "bread": "bread", "mirror": "mirror", "bag": "bag"}
 
 # the map. z runs away from the shore; the cabin is up and to the right, the road beyond it.
@@ -31,6 +32,7 @@ var _hatch_lid: MeshInstance3D
 var _hatch_light: Lamp
 var _dog: Prop
 var _dog_t := 0.0
+var _dog_away := 0.0
 var _dog_phase := "fork"
 var _claws_said := false
 var _looked_said := false
@@ -51,6 +53,7 @@ var _bag_options: Array = []
 var _lamp_light: Lamp
 var _window_light: Lamp
 var _window_pane: MeshInstance3D
+var _bedroom_door: Flat
 var _visits := 0
 
 func _build_world() -> void:
@@ -328,6 +331,12 @@ func _furnish(hw: float, hd: float, front: float, back: float) -> void:
 	locked.position = Vector3(C.x + 1.3, 0.12, back + 0.2)
 	world.add_child(locked)
 	hotspot(locked, "the locked door", _touch_locked_door)
+	# "The cabin's locked door is the bedroom door." Not a filter over the door — a second thing,
+	# drawn, that is only there when his eyes are half-closed. ph_bedroom_door.gd was authored for
+	# this and had never been hung on anything.
+	_bedroom_door = squint_flat(load(DRAW + "ph_bedroom_door.gd"),
+		Vector3(C.x + 1.3, 1.12, back + 0.30), 2.0, Vector2i(128, 256))
+	squint_hotspot(_bedroom_door, "the bedroom door", _touch_bedroom_door, 2.8)
 	if not GameState.has_item("lamp"):
 		var lamp := Prop.make("lamp", "none")
 		if lamp.is_placeholder:
@@ -396,11 +405,15 @@ func _build_gate() -> void:
 		_box_on(gate, Vector3(0.3, 4.0, 0.3), Vector3(-1.8, 2.0, 0), wood)
 		_box_on(gate, Vector3(0.3, 4.0, 0.3), Vector3(1.8, 2.0, 0), wood)
 		_box_on(gate, Vector3(4.2, 0.4, 0.3), Vector3(0, 4.0, 0), wood, Vector3.ZERO, false)
+		# a child painted this on the crossbar. the hand, not the grotesque: the caption says
+		# "HEAVEN, in a child's capitals" and it must not be read in a typeface an adult chose.
 		var label := Label3D.new()
-		label.text = "H E A V E N"
-		label.font_size = 96
-		label.pixel_size = 0.006
-		label.modulate = P.PAPER
+		label.text = "HEAVEN"
+		label.font = preload("res://assets/fonts/Schoolbell-Regular.ttf")
+		label.font_size = 160
+		label.pixel_size = 0.0042
+		label.modulate = P.PAPER.darkened(0.08)
+		label.outline_size = 0
 		label.position = Vector3(0, 4.0, 0.2)
 		gate.mesh_root.add_child(label)
 	_place(gate, GATE.x, GATE.z)
@@ -448,6 +461,9 @@ func _add_ash() -> void:
 	mat.albedo_color = Color(P.INK_SOFT, 0.7)
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	# without this the billboard discards the particle's scale and every mote draws at the
+	# quad's full metre, so the ash reads as grey squares hanging in the air.
+	mat.billboard_keep_scale = true
 	ash.material_override = mat
 	ash.position.y = 6.0
 	player.add_child(ash)
@@ -546,9 +562,17 @@ func _process(delta: float) -> void:
 		var a: Vector3 = DOG_START if _dog_phase == "fork" else ROAD_DOG_START
 		var b: Vector3 = DOG_END if _dog_phase == "fork" else ROAD_DOG_END
 		if ang > 30.0 and _dog_t < 1.0:
-			_dog_t = minf(1.0, _dog_t + delta * 0.05)
-			var p := a.lerp(b, _dog_t)
-			_dog.position = Vector3(p.x, terrain.height_at(p.x, p.z), p.z)
+			# A thing that moves only while unwatched must CUT between positions, never slide.
+			# Sliding is a lerp and reads as physics; four held stations read as something that
+			# was somewhere else when he looked away. It also means the motion survives being
+			# glimpsed: he catches it in a pose, not mid-glide.
+			_dog_away += delta
+			if _dog_away > 0.7:
+				_dog_away = 0.0
+				_dog_t = minf(1.0, _dog_t + 0.25)
+				var p := a.lerp(b, _dog_t)
+				_dog.position = Vector3(p.x, terrain.height_at(p.x, p.z), p.z)
+				_dog.rotation_degrees.y = [12.0, -34.0, 6.0, -18.0][int(_dog_t * 4.0) % 4]
 			if _dog_phase == "fork" and _dog_t > 0.08 and not _claws_said and subtitle.text == "" and in_zone("fork"):
 				_claws_said = true
 				_line(L.fork.claws, 2.4)
@@ -608,6 +632,11 @@ func _old_man_speaks() -> void:
 		return
 	_line(L.inside.old_man[_said % 2], 2.4)
 	_said += 1
+
+func _touch_bedroom_door() -> void:
+	## only reachable in the squint. the first thing in the game that is his house, not the island.
+	GameState.set_flag("saw_bedroom_door")
+	_line(L.inside.bedroom_door if L.inside.has("bedroom_door") else "[his door. the handle is on the wrong side.]", 3.2)
 
 func _touch_locked_door() -> void:
 	if GameState.has_flag("humming_stopped"):

@@ -101,6 +101,28 @@ the drawings) and the paper shaders in `assets/shaders/`.
   there before every push. `look=island:fork,35,-5` aims the camera; `debug=bright,nowater,moonface`
   helps diagnose.
 
+## The rules that are now enforced in code (2026-09-09)
+
+The [art audit](art-audit.md) found that most of this document was true of the docs and not of the
+build. These four are now facts the code holds, not intentions:
+
+1. **The paper ladder.** `Palette.SNAP_SET` is what Heaven's shader may paint with: eight neutral
+   steps from `INK` to `PAPER`, monotonic, no gap wider than 0.17, plus the reserved story colours.
+   `PHOTOFADE` is deliberately **not** in it — it is a colour to *draw* a faded photograph with, and
+   as a snap target it sat alone near luma 0.65 and turned every lit mid-grey pink. Asserted in
+   `tests/smoke.gd`.
+2. **A font per voice.** The typewriter (`SpecialElite`) is the `default_font` and speaks for the
+   record — perception captions, system text, the menu. `Schoolbell` is the hand: the Guide's line,
+   and the gate that says HEAVEN "in a child's capitals". `LibreFranklin` survives only as a
+   glyph-coverage fallback and speaks for nobody.
+3. **One grade, three lights.** `Look._grade()` applies ACES, contrast 1.08 and saturation 0.90 to
+   every world before the per-kind branch. The worlds differ in what is lit, never in how the frame
+   responds — that shared response is most of what makes separate scenes read as one place.
+   `"living"` is a warm daylight interior; `"living_night"` is the plane.
+4. **A motion rate.** `Step` steps the paper world at twelve a second and the island's few moving
+   things at fifteen. The render stays at full rate; the *content* steps. Things that move only
+   while unwatched **cut** between held positions — a slide reads as physics.
+
 ## Anti-template checklist (per asset)
 
 - Does it read by silhouette and light alone, with no texture? If it needs a texture to read, the
@@ -112,3 +134,8 @@ the drawings) and the paper shaders in `assets/shaders/`.
   window)?
 - Is any colour outside the palette? Is anything red that is not his hands?
 - Does it jump-scare, shake, glitch, or bloom past the glow threshold? Remove it.
+- Is it a hardcoded hex? Every colour goes through `palette.gd`. The kitchen was four near-whites
+  and read as a white box until they had names (`BONE`, `CLOTH`, `LINO`, `ENAMEL`).
+- Does it move on the display's clock? Read `Step.paper_t`, not your own accumulated delta.
+- If it glows: `Shells.glow()` is **unshaded**, so the albedo is the pixel and `energy` only drives
+  bloom. Dimming a glowing thing means dimming its colour.

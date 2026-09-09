@@ -27,7 +27,47 @@ func _ready() -> void:
 	check(env.fog_enabled and env.glow_enabled, "the island environment has fog and glow")
 	check(Look.environment("living").fog_enabled == false, "the living world has no fog")
 	# task 2: palette
-	check(Palette.COLD != Palette.SICK and Palette.PAPER_ALL.size() == 12, "palette has the night and the paper")
+	check(Palette.COLD != Palette.SICK and Palette.ALL.size() == Palette.NIGHT_ALL.size() + Palette.PAPER_ALL.size(), "palette has the night and the paper")
+	# the snap set is what Heaven may paint with. PHOTOFADE is a colour to draw a faded photo
+	# with, never a target: alone near luma 0.65 it caught every lit mid-grey and went pink.
+	check(not Palette.SNAP_SET.has(Palette.PHOTOFADE), "the snap set has no photo pink in it")
+	# and the neutral ladder must have no gap wide enough to strand a value on a colour.
+	var ladder := [Palette.INK, Palette.GRAPHITE, Palette.INK_SOFT, Palette.PAPER_DARK, Palette.PAPER_MID, Palette.PAPER_SHADE, Palette.PAPER_DEEP, Palette.PAPER]
+	var gap := 0.0
+	for i in ladder.size() - 1:
+		gap = maxf(gap, absf(ladder[i + 1].get_luminance() - ladder[i].get_luminance()))
+	check(gap < 0.2, "the paper ladder has no gap wider than a fifth of the range (%.2f)" % gap)
+	for c in ladder:
+		check(Palette.SNAP_SET.has(c), "the ladder is in the snap set")
+	# task 2b: the buses. the sound design exists as routing before any file does.
+	for b in ["Master", "Room", "World", "Tone", "Guide", "Score"]:
+		check(AudioServer.get_bus_index(b) >= 0, "there is a %s bus" % b)
+	var room := AudioServer.get_bus_index("Room")
+	check(AudioServer.get_bus_send(AudioServer.get_bus_index("World")) == "Room", "the world sends through the room")
+	check(AudioServer.get_bus_send(AudioServer.get_bus_index("Tone")) == "Room", "room tone sends through the room")
+	# the load-bearing one: "the Guide's voice has no room tone" is a routing fact, not a note.
+	check(AudioServer.get_bus_send(AudioServer.get_bus_index("Guide")) == "Master", "the Guide bypasses the room")
+	check(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Score")) < -60.0, "no music while he is calm")
+	var had_lowpass := false
+	for i in AudioServer.get_bus_effect_count(room):
+		if AudioServer.get_bus_effect(room, i) is AudioEffectLowPassFilter:
+			had_lowpass = true
+	check(had_lowpass, "the room can be closed down (a lowpass on Room)")
+	Sound.muffle(1.0, 0.0)
+	await get_tree().process_frame
+	check(Sound.muffled(), "the squint muffles the world")
+	Sound.muffle(0.0, 0.0)
+	# and silence is honest: asking for a sound that does not exist is counted, never faked.
+	check(Sound.at(null, null) == null and Sound.missing_count() > 0, "a missing sound is counted, not faked")
+	# task 2c: the clock. the game has one rate and it is not the display's.
+	await frames(6)
+	var twelfth := 1.0 / Step.PAPER_FPS
+	check(absf(Step.paper_t / twelfth - roundf(Step.paper_t / twelfth)) < 0.0001, "the paper clock only ever lands on a twelfth")
+	check(Step.notch(7.3, 2.0) == 8.0 and Step.notch(6.4, 2.0) == 6.0, "a notched turn steps, it does not glide")
+	check(Step.held(6) == Step.paper_frame / 6, "a pose is held for whole frames")
+	var t0 := Step.paper_t
+	await frames(1)
+	check(Step.paper_t == t0 or absf(Step.paper_t - t0 - twelfth) < 0.0001, "and it never advances by less than one")
 	for p in ["res://scenes/menu/menu.tscn","res://scenes/prologue/plane.tscn","res://scenes/prologue/kitchen.tscn","res://scenes/heaven/paper/station.tscn","res://scenes/world/world_station.tscn","res://scenes/heaven/gate.tscn","res://scenes/island/boat.tscn",ISLAND]:
 		var ps = load(p)
 		if ps == null:
@@ -267,6 +307,20 @@ func _island() -> void:
 	check(not GameState.has_item("sandwich"), "the sandwich is nobody's to take")
 	isl.poke("the clock")
 	check(isl.subtitle.text.contains("11:47"), "the clock says 11:47")
+	# the second layer: drawn, not filtered. it must not be there until his eyes half-close,
+	# and it must be reachable only then.
+	check(isl.squint_only.size() > 0, "the island has a squint layer at all")
+	check(not isl.squint_only[0].visible, "the second layer is not there with his eyes open")
+	check(not isl.hotspot_names().has("the bedroom door"), "and it cannot be reached with them open")
+	isl._show_squint_only(true)
+	await frames(1)
+	check(isl.squint_only[0].visible, "half-closing his eyes puts it there")
+	check(isl.hotspot_names().has("the bedroom door"), "and it can be reached")
+	isl.poke("the bedroom door")
+	check(GameState.has_flag("saw_bedroom_door"), "the locked door is the bedroom door")
+	isl._show_squint_only(false)
+	await frames(1)
+	check(not isl.squint_only[0].visible, "opening them takes it away again")
 	# the door opens when reached for, and nothing is a button
 	check(not isl.choices.visible, "no navigation buttons")
 	isl.poke("the door")

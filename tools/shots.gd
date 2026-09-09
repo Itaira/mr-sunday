@@ -66,6 +66,14 @@ func _shot(target: String) -> void:
 	var bar := inst.find_child("DevBar", true, false)
 	if bar:
 		bar.visible = false
+	if "squint" in debug and inst.has_method("_show_squint_only"):
+		# hold the squint for the shot, so the second layer can be judged by eye
+		inst._show_squint_only(true)
+		var sr = inst.get("squint_rect")
+		if sr and sr.material:
+			sr.visible = true
+			sr.material.set_shader_parameter("amount", 1.0)
+		await get_tree().process_frame
 	if "nowater" in debug:
 		var w := inst.find_child("Water", true, false)
 		if w: w.visible = false

@@ -21,6 +21,12 @@ Look="*res://scripts/autoload/look.gd"
 Palette="*res://scripts/autoload/palette.gd"
 GameState="*res://scripts/autoload/game_state.gd"
 SceneRouter="*res://scripts/autoload/scene_router.gd"
+Sound="*res://scripts/autoload/sound.gd"
+Step="*res://scripts/autoload/step.gd"
+
+[audio]
+
+buses/default_bus_layout="res://default_bus_layout.tres"
 
 [display]
 

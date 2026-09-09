@@ -92,8 +92,8 @@ var done := false
 func _ready() -> void:
 	screen.texture = world.get_texture()
 	var mat: ShaderMaterial = screen.material
-	mat.set_shader_parameter("palette", PackedVector3Array(P.ALL.map(func(c: Color) -> Vector3: return Vector3(c.r, c.g, c.b))))
-	mat.set_shader_parameter("palette_count", P.ALL.size())
+	mat.set_shader_parameter("palette", PackedVector3Array(P.SNAP_SET.map(func(c: Color) -> Vector3: return Vector3(c.r, c.g, c.b))))
+	mat.set_shader_parameter("palette_count", P.SNAP_SET.size())
 	camera.position = Vector3(0, 0.9, 0)
 	camera.rotation_degrees = Vector3(-15.0, base_yaw, 0)  # the horizon two-thirds up, where a child puts it
 	camera.fov = 80.0
@@ -501,8 +501,9 @@ func _add_ash() -> void:
 
 # --- every frame ------------------------------------------------------------
 func _process(delta: float) -> void:
-	_t += delta
-	# a slow roll of a degree either way. the room is never quite level.
+	# the room is never quite level — but it is a shot on an animation stand, so it moves in
+	# twelfths, not on the monitor's schedule.
+	_t = Step.paper_t
 	camera.rotation_degrees.z = sin(_t * 0.35) * 1.1
 	camera.position.y = 0.9 + sin(_t * 0.9) * 0.02
 	if roam and not done and not _walking and not _squinting:
@@ -513,8 +514,9 @@ func _process(delta: float) -> void:
 			var vp := get_viewport().get_visible_rect().size
 			var mx := get_viewport().get_mouse_position().x / maxf(vp.x, 1.0)
 			target -= (mx - 0.5) * 2.0 * look_max_yaw
+		# the head turns in two-degree notches: a cut-out swung on the stand, never a glide.
 		_yaw = lerpf(_yaw, target, minf(1.0, delta * (12.0 if captured() else 3.0)))
-		camera.rotation_degrees.y = _yaw
+		camera.rotation_degrees.y = Step.notch(_yaw, 2.0)
 		camera.rotation_degrees.x = -15.0 + _pitch
 	if _crosshair:
 		_crosshair.visible = roam and captured() and not done

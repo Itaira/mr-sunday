@@ -25,6 +25,12 @@ func _build_world() -> void:
 		f.reference_distance = 9.0
 	var guide := flat(load(DRAW + "guide_stand.gd"), Vector3(-1.6, 0.92, -3.2), 1.85, Vector2i(192, 256), 0.0, true, false, true, true)
 	hotspot(guide, "the guide", func(): guide_line.say(lines.gate.guide))
+	# "In Heaven the slit shows a second drawing, the room as it actually is." PaperStation has
+	# always called set_squint() on every flat, and no flat had ever carried a second drawing, so
+	# the whole duality was a no-op. This is the first one that answers.
+	var door := flat(load(DRAW + "door.gd"), Vector3(3.4, 1.05, -9.0), 2.1, Vector2i(128, 256), 0.0, false, false, true)
+	door.squint_drawing = load(DRAW + "ph_bedroom_door.gd")
+	hotspot(door, "the door", func(): say(lines.gate.door if lines.gate.has("door") else "[a door drawn from a description. behind it, a photograph of one.]"))
 	hint.text = "twelve frames a second   ·   hold space to squint"
 
 func _opening() -> void:

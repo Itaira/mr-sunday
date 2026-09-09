@@ -1,8 +1,8 @@
-## IslandStation — the room every island scene stands in. The 960x540 buffer and the look
+## PaperStation — the room every island scene stands in. The 960x540 buffer and the look
 ## shader, the paper sheets for sea and sky, the flats, the slow roll, the squint, the ash,
 ## the subtitle strip and the Guide's line. A station extends this and fills in
 ## _build_world(), _opening() and, if it has one, _on_squint().
-class_name IslandStation
+class_name PaperStation
 extends Control
 
 const P := preload("res://scripts/autoload/palette.gd")
@@ -393,7 +393,7 @@ func light(at: Vector3, pool_radius := 1.6) -> void:
 	## a painted light: flats near it stay bright, and a pool of tallow lies on the ground under it
 	lights.append(at)
 	if pool_radius > 0.0:
-		var pool := flat(load("res://scenes/island/drawings/light_pool.gd"), Vector3(at.x, 0.015, at.z), pool_radius * 2.0, Vector2i(128, 128), 0.0, false, false, false)
+		var pool := flat(load("res://scenes/heaven/paper/drawings/light_pool.gd"), Vector3(at.x, 0.015, at.z), pool_radius * 2.0, Vector2i(128, 128), 0.0, false, false, false)
 		pool.rotation_degrees = Vector3(-90, 0, 0)
 		pool.pivot_bottom = false
 

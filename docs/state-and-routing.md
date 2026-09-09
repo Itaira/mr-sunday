@@ -21,12 +21,15 @@ Rules that scenes must follow:
 - `refuse()` — shortens the fuse (hunger +0.12). Leaving the bag, refusing a dish.
 - `squint()` — a little fuse (hunger +0.04). Every time the eyes half-close.
 - `earn(reward_id)` — the giver logs a debt in the ledger. A *later* scene checks `ledger` and puts the item in the bag itself.
-- `set_flag(name)` / `has_flag(name)` — scene-to-scene facts: `squinted`, `fork_left`, `fork_right`, `followed_dog`, `prologue_choice_*`, `gate_reached`; island places said once: `island_shore_said`, `island_fork_said`, `inside_said`, `road_said`; cabin: `cabin_visits` (int, counted each time the yard is entered from elsewhere; `yard_now` is the hysteresis), `cabin_inside_done` (the door was opened), `humming_stopped`, `hatch_closed`, `third_line_said`, `cabin_storeys` (1–3, the cabin grows); road: `lies` (int, "Nothing" with things in the bag), `showed_mirror`, `road_dog_said`. `set_flag` takes any JSON value, so counts are ints, not bools.
-- `ledger` entries read so far: `third_line` unlocks the old man's third line (nothing earns it yet; floor 5's lighthouse window will).
+- `set_flag(name)` / `has_flag(name)` — scene-to-scene facts: `squinted`, `fork_left`, `fork_right`, `followed_dog`, `prologue_choice_*`, `gate_reached`; island places said once: `island_shore_said`, `island_fork_said`, `inside_said`, `road_said`; cabin: `cabin_visits` (int, counted each time the yard is entered from elsewhere; `yard_now` is the hysteresis), `cabin_inside_done` (the door was opened), `humming_stopped`, `hatch_closed`, `third_line_said`, `saw_bedroom_door` (reached only in the squint); road: `showed_mirror`, `road_dog_said`. **`lies` and `cabin_storeys` moved to the chronicle** — the bible says the cabin grows across the whole game, which run state cannot hold. `set_flag` takes any JSON value, so counts are ints, not bools.
+- `ledger` entries read so far: `third_line` unlocks the old man's third line. **Nothing earns it yet, and floor 5's lighthouse window is the one that should** — do not reassign it to the cabin clock; see the refuted list in [art-audit.md](art-audit.md).
 - `fuse()` — 0–3. Never show hunger as a number; hide dialogue options, polite ones first.
 - `is_corrupted()` — true once a loop has completed. Drives the corrupted menu and the loop-2 variants.
 
-Planned (approved in the bible, not built): a per-loop record for the Polaroid, and a tidy-up counter.
+The chronicle currently holds: `tidied` (the tidy-up count), `lies`, `cabin_storeys`, `taught_*`
+(one per verb already shown), and `photos` — the Polaroid record, one small dictionary per loop
+(`items`, `fuse`, `marks`, `lies`, `tidied`), written by `take_photograph()` from `complete_loop()`
+and pasted on the cabin wall next loop. Twelve are kept.
 
 ## SceneRouter (`scripts/autoload/scene_router.gd`)
 

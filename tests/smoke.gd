@@ -17,6 +17,10 @@ func frames(n: int) -> void:
 		await get_tree().process_frame
 
 func _ready() -> void:
+	# Start from nothing. The suite shares user://sunday.save with any running copy of the game, and
+	# several checks assert a clean menu, so without this the result depends on what was last
+	# played. (Symptom when it bites: "the lantern is lit on a clean menu" fails at random.)
+	GameState.wipe()
 	# task 1: renderer and input
 	check(ProjectSettings.get_setting("rendering/renderer/rendering_method.web") == "gl_compatibility", "web falls back to compatibility")
 	for a in ["move_forward", "move_back", "move_left", "move_right", "jump", "interact", "squint"]:

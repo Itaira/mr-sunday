@@ -15,9 +15,10 @@ Dev shortcuts (debug builds only):
 
 - On the menu, press **L** to toggle the corrupted state without playing a loop.
 - In a web debug build, open `index.html#plane`, `#kitchen`, `#boat`, `#island` or `#heaven` to land on a scene, or `#shore`, `#fork`, `#wood`, `#yard`, `#inside`, `#road`, `#gate` to land on a spot on the island.
-- Every scene shows a typewriter dev bar top-left with the same scenes and spots, `heaven`, `end loop` (completes the loop and resets to the menu the real way) and how many slots still wear a placeholder.
-- Controls: click once to take the mouse, then look with it (full turn, look up and down), walk with **WASD** (arrows too), **space** jumps, **E** or a click reaches for what the crosshair names, hold the **right mouse button** to squint, **Esc** frees the mouse. Seated scenes (the plane once seated, the kitchen, the boat) only turn the head.
-- Screenshots of every spot: `tools/shots.sh all` → `build/shots/`. Smoke test: `tools/smoke.sh` (expects `errors=0`).
+- Every scene shows a typewriter dev bar top-left with the same scenes and spots, `heaven`, `end loop` (completes the loop and resets to the menu the real way), how many slots still wear a placeholder, and how many sounds were asked for and were silent.
+- Controls: click once to take the mouse, then look with it (full turn, look up and down), walk with **WASD** (arrows too), **space** jumps, **E** or a click reaches for what the crosshair names, **F** tidies a domestic thing, hold the **right mouse button** to squint, **Esc** frees the mouse. Seated scenes (the plane once seated, the kitchen, the boat) only turn the head.
+- There is no permanent control strip: a verb is shown once, where it is first needed, then fades. Hold the squint (don't tap it) — some things exist only while his eyes are half-closed.
+- Screenshots of every spot: `tools/shots.sh all` → `build/shots/`; add `"debug=squint"` to hold the squint. Smoke test: `tools/smoke.sh` (168 checks, expects `errors=0`) — and check the web renderer too: `godot --headless --rendering-method gl_compatibility --path . res://tests/smoke.tscn`.
 - Save lives at `user://sunday.save` (on Linux: `~/.local/share/godot/app_userdata/Mr Sunday/`). Delete it to start clean, or call `GameState.wipe()` from a script.
 
 ## Test the web build locally

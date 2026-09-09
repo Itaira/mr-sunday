@@ -43,6 +43,7 @@ func _ready() -> void:
 	await _world()
 	await _props()
 	await _ground()
+	await _menu()
 	await _plane()
 	await _boat()
 	await _island()
@@ -181,6 +182,21 @@ func _ground() -> void:
 	check(w.material_override is ShaderMaterial, "the water is a shader")
 	for n in [t, f, m, w]:
 		n.queue_free()
+	await frames(1)
+
+func _menu() -> void:
+	## the shore behind the title; new game goes to the plane; the corrupted menu uses less
+	var m = load("res://scenes/menu/menu.tscn").instantiate()
+	add_child(m)
+	await frames(6)
+	check(m.PROLOGUE == "res://scenes/prologue/plane.tscn", "new game boards the plane")
+	check(m.btn_new != null and not m.player.can_move, "the camera stands still on the sand")
+	check(m._lantern.visible, "the lantern is lit on a clean menu")
+	GameState.loops_completed = 1
+	m._build()
+	check(not m._lantern.visible and m._moon.forced == 1.0, "corrupted: the lantern is out and the moon has stopped pretending")
+	GameState.loops_completed = 0
+	m.queue_free()
 	await frames(1)
 
 func _plane() -> void:

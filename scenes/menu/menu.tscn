@@ -1,182 +1,133 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=4 format=3]
 
-[ext_resource type="Script" path="res://scenes/menu/menu.gd" id="1_menu"]
-[ext_resource type="Script" path="res://scenes/menu/eyes.gd" id="2_eyes"]
-[ext_resource type="Script" path="res://scenes/menu/boat.gd" id="3_boat"]
-[ext_resource type="Shader" path="res://assets/shaders/paper.gdshader" id="4_paper"]
-[ext_resource type="Script" path="res://scenes/ui/pencil.gd" id="5_pencil"]
+[ext_resource type="PackedScene" path="res://scenes/world/world_station.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scenes/menu/menu.gd" id="2_menu"]
+[ext_resource type="Script" path="res://scenes/ui/pencil.gd" id="3_pencil"]
 
-[sub_resource type="ShaderMaterial" id="paper_mat"]
-shader = ExtResource("4_paper")
-shader_parameter/paper = Color(0.937, 0.902, 0.827, 1)
-shader_parameter/grain = 0.05
-shader_parameter/fibre = 0.022
-shader_parameter/darken = 0.0
-shader_parameter/cell = 2.0
+[node name="Menu" instance=ExtResource("1_base")]
+script = ExtResource("2_menu")
 
-[node name="Menu" type="Control"]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("1_menu")
-
-[node name="Paper" type="ColorRect" parent="."]
-material = SubResource("paper_mat")
-layout_mode = 1
+[node name="Shade" type="ColorRect" parent="UI" index="0"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+color = Color(0.043, 0.059, 0.11, 0.22)
 
-[node name="Tape" type="ColorRect" parent="."]
-visible = false
-layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -78.0
-offset_top = -9.0
-offset_right = 78.0
-offset_bottom = 19.0
-grow_horizontal = 2
-rotation = -0.035
-pivot_offset = Vector2(78, 14)
-mouse_filter = 2
-color = Color(0.851, 0.643, 0.255, 0.38)
-
-[node name="Boat" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("3_boat")
-
-[node name="Eyes" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -260.0
-offset_top = 64.0
-offset_right = -80.0
-offset_bottom = 104.0
-grow_horizontal = 0
-mouse_filter = 2
-script = ExtResource("2_eyes")
-
-[node name="Title" type="Label" parent="."]
-layout_mode = 1
+[node name="Title" type="Label" parent="UI"]
 offset_left = 120.0
 offset_top = 118.0
 offset_right = 720.0
 offset_bottom = 206.0
 mouse_filter = 2
+theme_override_colors/font_color = Color(0.937, 0.902, 0.827, 1)
 theme_override_font_sizes/font_size = 64
 text = "Mr Sunday"
 
-[node name="TitleRule" type="Control" parent="."]
-layout_mode = 1
+[node name="TitleRule" type="Control" parent="UI"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("5_pencil")
+script = ExtResource("3_pencil")
 
-[node name="Weight" type="Label" parent="."]
-layout_mode = 1
+[node name="Weight" type="Label" parent="UI"]
 offset_left = 122.0
 offset_top = 218.0
 offset_right = 720.0
 offset_bottom = 246.0
 mouse_filter = 2
+theme_override_colors/font_color = Color(0.6, 0.58, 0.55, 1)
 theme_type_variation = &"Typewriter"
 theme_override_font_sizes/font_size = 16
 
-[node name="Buttons" type="VBoxContainer" parent="."]
-layout_mode = 1
+[node name="Buttons" type="VBoxContainer" parent="UI"]
 offset_left = 116.0
 offset_top = 300.0
 offset_right = 420.0
 offset_bottom = 520.0
 theme_override_constants/separation = 12
 
-[node name="NewGame" type="Button" parent="Buttons"]
+[node name="NewGame" type="Button" parent="UI/Buttons"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.937, 0.902, 0.827, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.851, 0.643, 0.255, 1)
 theme_override_font_sizes/font_size = 28
 text = "New Game"
 flat = true
 alignment = 0
 
-[node name="Continue" type="Button" parent="Buttons"]
+[node name="Continue" type="Button" parent="UI/Buttons"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.937, 0.902, 0.827, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.937, 0.902, 0.827, 0.3)
 theme_override_font_sizes/font_size = 28
 disabled = true
 text = "Continue"
 flat = true
 alignment = 0
 
-[node name="Options" type="Button" parent="Buttons"]
+[node name="Options" type="Button" parent="UI/Buttons"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.937, 0.902, 0.827, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 28
 text = "Options"
 flat = true
 alignment = 0
 
-[node name="Quit" type="Button" parent="Buttons"]
+[node name="Quit" type="Button" parent="UI/Buttons"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.937, 0.902, 0.827, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 28
 text = "Quit"
 flat = true
 alignment = 0
 
-[node name="Hover" type="Control" parent="."]
-layout_mode = 1
+[node name="MenuHover" type="Control" parent="UI"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("5_pencil")
+script = ExtResource("3_pencil")
 
-[node name="OptionsList" type="Label" parent="."]
+[node name="OptionsList" type="Label" parent="UI"]
 visible = false
-layout_mode = 1
 offset_left = 470.0
 offset_top = 306.0
 offset_right = 1180.0
 offset_bottom = 580.0
 mouse_filter = 2
+theme_override_colors/font_color = Color(0.937, 0.902, 0.827, 1)
 theme_type_variation = &"Typewriter"
 theme_override_font_sizes/font_size = 15
 
-[node name="Hint" type="Label" parent="."]
-layout_mode = 1
+[node name="MenuHint" type="Label" parent="UI"]
 offset_left = 268.0
 offset_top = 352.0
 offset_right = 620.0
 offset_bottom = 386.0
 mouse_filter = 2
+theme_override_colors/font_color = Color(0.937, 0.902, 0.827, 1)
 theme_type_variation = &"Guide"
 theme_override_font_sizes/font_size = 22
 
-[node name="Thud" type="Label" parent="."]
-layout_mode = 1
+[node name="Thud" type="Label" parent="UI"]
 offset_left = 120.0
 offset_top = 560.0
 offset_right = 420.0
 offset_bottom = 600.0
 mouse_filter = 2
+theme_override_colors/font_color = Color(0.937, 0.902, 0.827, 1)
 theme_type_variation = &"Typewriter"
 theme_override_font_sizes/font_size = 15
 

@@ -41,6 +41,7 @@ func _ready() -> void:
 	GameState.take("bag"); GameState.refuse(); GameState.earn("fork")
 	print("bag=", GameState.bag, " fuse=", GameState.fuse(), " ledger=", GameState.ledger.keys())
 	await _world()
+	await _props()
 	# island and roam checks return in task 7
 	GameState.complete_loop()
 	print("corrupted=", GameState.is_corrupted(), " bag after reset=", GameState.bag)
@@ -108,6 +109,43 @@ func _world() -> void:
 	st.player.stand()
 	check(not st.player.seated, "he stands")
 	st.queue_free()
+	await frames(1)
+
+func _props() -> void:
+	## a slot wears a placeholder until a glb with its name exists
+	var p := Prop.make("nothing_here", "box", Vector3(1, 2, 1), Color.RED)
+	add_child(p)
+	check(p.is_placeholder, "a slot with no model is a placeholder")
+	var mi: MeshInstance3D = null
+	for c in p.mesh_root.get_children():
+		if c is MeshInstance3D:
+			mi = c
+	check(mi != null and mi.material_override.resource_name == "placeholder", "the placeholder says so on its material")
+	check(p.body != null and p.body.get_child(0) is CollisionShape3D, "the placeholder blocks")
+	var t := Prop.make("tree_a", "tree", Vector3(2.4, 7.0, 2.4))
+	add_child(t)
+	check(t.mesh_root.get_child_count() == 3, "a placeholder tree is a trunk and two crowns")
+	# a real model: a cube exported to glb from here, found by name
+	var cube_root := Node3D.new()
+	var cube := MeshInstance3D.new()
+	cube.mesh = BoxMesh.new()
+	cube.name = "cube"
+	cube_root.add_child(cube)
+	add_child(cube_root)
+	var doc := GLTFDocument.new()
+	var st := GLTFState.new()
+	check(doc.append_from_scene(cube_root, st) == OK, "a glb can be written")
+	check(doc.write_to_filesystem(st, "user://smoke_cube.glb") == OK, "and saved")
+	Prop.search_paths = ["user://"]
+	var real := Prop.make("smoke_cube", "box")
+	add_child(real)
+	Prop.search_paths = ["res://assets/models/"]
+	check(not real.is_placeholder, "a slot with a model shows the model")
+	check(real.body != null, "and the model has collision")
+	var m := Prop.mesh_of("tree_b", Vector3(2.4, 7.0, 2.4), 3)
+	check(m.get_surface_count() == 3, "a tree becomes one mesh for the forest")
+	for n in [p, t, real, cube_root]:
+		n.queue_free()
 	await frames(1)
 
 func _island() -> void:

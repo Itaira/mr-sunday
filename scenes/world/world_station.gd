@@ -78,6 +78,7 @@ func _ready() -> void:
 	player.interact_pressed.connect(_on_interact)
 	crosshair.visible = false
 	cursor.text = ""
+	Prop.registry.clear()
 	_build_world()
 	env.environment = Look.environment(kind)
 	_add_dev_bar()
@@ -433,15 +434,9 @@ func _dev_button(bar: HBoxContainer, text: String, on: Callable) -> void:
 	bar.add_child(b)
 
 func _slot_summary() -> String:
-	## filled in once Prop exists (task 5): how many slots still wear a placeholder
-	if not ClassDB.class_exists("Prop") and not ResourceLoader.exists("res://scenes/world/prop.gd"):
-		return ""
-	var script: Script = load("res://scenes/world/prop.gd")
-	if script == null:
-		return ""
-	var reg: Array = script.get("registry")
+	## how many slots on this scene still wear a placeholder
 	var ph := 0
-	for p in reg:
+	for p in Prop.registry:
 		if p.is_placeholder:
 			ph += 1
-	return "%d/%d placeholder slots" % [ph, reg.size()] if reg.size() > 0 else ""
+	return "%d/%d placeholder slots" % [ph, Prop.registry.size()] if Prop.registry.size() > 0 else ""

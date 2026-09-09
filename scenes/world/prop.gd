@@ -1,0 +1,283 @@
+## Prop — a model slot. Every thing in the world is one: a tree, the stove, the old man.
+## It shows a placeholder built from simple shapes until a glTF file with the slot's name
+## exists in assets/models/, then it shows that, with no code change. Placeholders are honest:
+## their material is named "placeholder" and the dev bar counts them.
+## Origin at the feet (y = 0 at the bottom), Y up, metres.
+class_name Prop
+extends Node3D
+
+const P := preload("res://scripts/autoload/palette.gd")
+
+static var registry: Array = []
+static var search_paths: Array = ["res://assets/models/"]
+
+var model_name := ""
+var placeholder := "box"
+var is_placeholder := true
+var body: StaticBody3D
+var mesh_root: Node3D
+var size := Vector3.ONE
+var colour := Color.WHITE
+var seed_ := 0
+
+static func make(name_: String, placeholder_: String, size_ := Vector3.ONE, colour_ := Color.WHITE, blocks := true) -> Prop:
+	var p := Prop.new()
+	p.name = name_.capitalize().replace(" ", "")
+	p.model_name = name_
+	p.placeholder = placeholder_
+	p.size = size_
+	p.colour = colour_
+	p.seed_ = hash(name_) % 1000
+	p.mesh_root = Node3D.new()
+	p.mesh_root.name = "Mesh"
+	p.add_child(p.mesh_root)
+	var scene := _load_model(name_)
+	if scene:
+		p.is_placeholder = false
+		p.mesh_root.add_child(scene)
+		if blocks:
+			p._collide_trimesh(scene)
+	else:
+		p.is_placeholder = true
+		p._build_placeholder(blocks)
+	registry.append(p)
+	return p
+
+static func model_path(name_: String) -> String:
+	for dir in search_paths:
+		var path: String = dir + name_ + ".glb"
+		if path.begins_with("res://"):
+			if ResourceLoader.exists(path):
+				return path
+		elif FileAccess.file_exists(path):
+			return path
+	return ""
+
+static func _load_model(name_: String) -> Node3D:
+	var path := model_path(name_)
+	if path == "":
+		return null
+	if path.begins_with("res://"):
+		var ps := load(path)
+		if ps is PackedScene:
+			return (ps as PackedScene).instantiate()
+	var doc := GLTFDocument.new()
+	var state := GLTFState.new()
+	var err := doc.append_from_file(path, state)
+	if err != OK:
+		push_warning("Prop: %s failed to load (%s); the placeholder stands" % [path, error_string(err)])
+		return null
+	return doc.generate_scene(state)
+
+static func placeholder_material(c: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.resource_name = "placeholder"
+	m.albedo_color = c
+	m.roughness = 1.0
+	m.metallic = 0.0
+	return m
+
+static func unlit_material(c: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.resource_name = "placeholder"
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = c
+	return m
+
+# --- placeholders --------------------------------------------------------------
+func _build_placeholder(blocks: bool) -> void:
+	match placeholder:
+		"box": _box(size, colour, blocks)
+		"plank": _box(size, colour, blocks)
+		"cylinder": _cylinder(size.x * 0.5, size.y, colour, blocks)
+		"cone": _cone(size.x * 0.5, size.y, colour, blocks)
+		"tree": _tree(blocks)
+		"rock": _rock(blocks)
+		"figure": _figure(blocks)
+		"none": pass
+		_: _box(size, colour, blocks)
+
+func _add_mesh(mesh: Mesh, at: Vector3, mat: Material, rot := Vector3.ZERO, scl := Vector3.ONE) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.position = at
+	mi.rotation_degrees = rot
+	mi.scale = scl
+	mesh_root.add_child(mi)
+	return mi
+
+func _add_shape(shape: Shape3D, at: Vector3, rot := Vector3.ZERO) -> void:
+	if body == null:
+		body = StaticBody3D.new()
+		body.name = "Body"
+		add_child(body)
+	var cs := CollisionShape3D.new()
+	cs.shape = shape
+	cs.position = at
+	cs.rotation_degrees = rot
+	body.add_child(cs)
+
+func _box(s: Vector3, c: Color, blocks: bool) -> void:
+	var bm := BoxMesh.new()
+	bm.size = s
+	_add_mesh(bm, Vector3(0, s.y * 0.5, 0), placeholder_material(c))
+	if blocks:
+		var bs := BoxShape3D.new()
+		bs.size = s
+		_add_shape(bs, Vector3(0, s.y * 0.5, 0))
+
+func _cylinder(r: float, h: float, c: Color, blocks: bool) -> void:
+	var cm := CylinderMesh.new()
+	cm.top_radius = r
+	cm.bottom_radius = r
+	cm.height = h
+	cm.radial_segments = 10
+	_add_mesh(cm, Vector3(0, h * 0.5, 0), placeholder_material(c))
+	if blocks:
+		var cs := CylinderShape3D.new()
+		cs.radius = r
+		cs.height = h
+		_add_shape(cs, Vector3(0, h * 0.5, 0))
+
+func _cone(r: float, h: float, c: Color, blocks: bool) -> void:
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.0
+	cm.bottom_radius = r
+	cm.height = h
+	cm.radial_segments = 8
+	_add_mesh(cm, Vector3(0, h * 0.5, 0), placeholder_material(c))
+	if blocks:
+		var cs := CylinderShape3D.new()
+		cs.radius = r * 0.5
+		cs.height = h
+		_add_shape(cs, Vector3(0, h * 0.5, 0))
+
+func _tree(blocks: bool) -> void:
+	## size.y = height, size.x = canopy radius. a trunk and two stacked crowns, a little askew.
+	var parts := tree_parts(size, seed_)
+	for part in parts:
+		_add_mesh(part[0], part[1].origin, part[2], part[1].basis.get_euler() * (180.0 / PI))
+	if blocks:
+		var cs := CylinderShape3D.new()
+		cs.radius = maxf(0.22, size.x * 0.12)
+		cs.height = size.y * 0.5
+		_add_shape(cs, Vector3(0, size.y * 0.25, 0))
+
+static func tree_parts(s: Vector3, sd: int) -> Array:
+	## [mesh, transform, material] for a placeholder tree. shared with the forest's MultiMesh.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = sd
+	var h := s.y
+	var r := s.x
+	var trunk_h := h * rng.randf_range(0.34, 0.46)
+	var trunk := CylinderMesh.new()
+	trunk.top_radius = r * 0.09
+	trunk.bottom_radius = r * 0.16
+	trunk.height = trunk_h
+	trunk.radial_segments = 7
+	var bark := placeholder_material(P.BARK)
+	var moss := placeholder_material(P.MOSS.lerp(P.NIGHT, rng.randf_range(0.0, 0.25)))
+	var out := [[trunk, Transform3D(Basis(), Vector3(0, trunk_h * 0.5, 0)), bark]]
+	var lean := Basis(Vector3(1, 0, 0), deg_to_rad(rng.randf_range(-4.0, 4.0))) * Basis(Vector3(0, 0, 1), deg_to_rad(rng.randf_range(-4.0, 4.0)))
+	var crown_h := h - trunk_h
+	var low := CylinderMesh.new()
+	low.top_radius = r * 0.2
+	low.bottom_radius = r
+	low.height = crown_h * 0.62
+	low.radial_segments = 8
+	out.append([low, Transform3D(lean, Vector3(0, trunk_h + low.height * 0.5, 0)), moss])
+	var high := CylinderMesh.new()
+	high.top_radius = 0.0
+	high.bottom_radius = r * 0.72
+	high.height = crown_h * 0.55
+	high.radial_segments = 8
+	out.append([high, Transform3D(lean, Vector3(0, trunk_h + low.height * 0.78 + high.height * 0.5, 0)), moss])
+	return out
+
+func _rock(blocks: bool) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_
+	var sm := SphereMesh.new()
+	sm.radius = 0.5
+	sm.height = 1.0
+	sm.radial_segments = 6
+	sm.rings = 4
+	var scl := Vector3(size.x, size.y * rng.randf_range(0.6, 0.9), size.z * rng.randf_range(0.8, 1.2))
+	_add_mesh(sm, Vector3(0, scl.y * 0.4, 0), placeholder_material(P.STONE.lerp(P.NIGHT, rng.randf_range(0.0, 0.3))), Vector3(0, rng.randf_range(0, 360), 0), scl)
+	if blocks:
+		var ss := SphereShape3D.new()
+		ss.radius = maxf(scl.x, scl.z) * 0.45
+		_add_shape(ss, Vector3(0, scl.y * 0.4, 0))
+
+func _figure(blocks: bool) -> void:
+	## a person, as much as a placeholder is allowed to be: a dark shape, no face
+	var h := size.y if size.y > 0.0 else 1.7
+	var cm := CapsuleMesh.new()
+	cm.radius = 0.24
+	cm.height = h
+	cm.radial_segments = 10
+	_add_mesh(cm, Vector3(0, h * 0.5, 0), unlit_material(P.NIGHT.darkened(0.6)))
+	if blocks:
+		var cs := CapsuleShape3D.new()
+		cs.radius = 0.28
+		cs.height = h
+		_add_shape(cs, Vector3(0, h * 0.5, 0))
+
+func _collide_trimesh(scene: Node) -> void:
+	for mi in _meshes_under(scene):
+		mi.create_trimesh_collision()
+	for sb in _bodies_under(scene):
+		if body == null:
+			body = sb
+
+static func _meshes_under(node: Node) -> Array:
+	var out := []
+	if node is MeshInstance3D:
+		out.append(node)
+	for c in node.get_children():
+		out += _meshes_under(c)
+	return out
+
+static func _bodies_under(node: Node) -> Array:
+	var out := []
+	if node is StaticBody3D:
+		out.append(node)
+	for c in node.get_children():
+		out += _bodies_under(c)
+	return out
+
+# --- meshes for MultiMesh ---------------------------------------------------------
+static func mesh_of(name_: String, s: Vector3, sd: int) -> ArrayMesh:
+	## one ArrayMesh for a slot: the user's model if it exists, else the placeholder tree.
+	var out := ArrayMesh.new()
+	var scene := _load_model(name_)
+	if scene:
+		for mi in _meshes_under(scene):
+			var xf: Transform3D = mi.transform
+			var n: Node = mi.get_parent()
+			while n and n != scene:
+				if n is Node3D:
+					xf = (n as Node3D).transform * xf
+				n = n.get_parent()
+			for si in mi.mesh.get_surface_count():
+				_append(out, mi.mesh, si, xf, mi.mesh.surface_get_material(si))
+		scene.free()
+		return out
+	for part in tree_parts(s, sd):
+		_append(out, part[0], 0, part[1], part[2])
+	return out
+
+static func _append(out: ArrayMesh, mesh: Mesh, surface: int, xf: Transform3D, mat: Material) -> void:
+	var arrays := mesh.surface_get_arrays(surface)
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var norms: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	for i in verts.size():
+		verts[i] = xf * verts[i]
+	if norms:
+		for i in norms.size():
+			norms[i] = (xf.basis * norms[i]).normalized()
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = norms
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	out.surface_set_material(out.get_surface_count() - 1, mat)

@@ -17,6 +17,17 @@ func frames(n: int) -> void:
 		await get_tree().process_frame
 
 func _ready() -> void:
+	# task 1: renderer and input
+	check(ProjectSettings.get_setting("rendering/renderer/rendering_method.web") == "gl_compatibility", "web falls back to compatibility")
+	for a in ["move_forward", "move_back", "move_left", "move_right", "jump", "interact", "squint"]:
+		check(InputMap.has_action(a), "input action " + a)
+	check((InputMap.action_get_events("jump")[0] as InputEventKey).physical_keycode == KEY_SPACE, "space jumps")
+	check(InputMap.action_get_events("squint")[0] is InputEventMouseButton, "the squint is the right mouse button")
+	var env: Environment = Look.environment("island")
+	check(env.fog_enabled and env.glow_enabled, "the island environment has fog and glow")
+	check(Look.environment("living").fog_enabled == false, "the living world has no fog")
+	# task 2: palette
+	check(Palette.COLD != Palette.SICK and Palette.PAPER_ALL.size() == 12, "palette has the night and the paper")
 	for p in ["res://scenes/menu/menu.tscn","res://scenes/prologue/prologue.tscn","res://scenes/island/boat.tscn",ISLAND]:
 		var ps = load(p)
 		if ps == null:
@@ -137,7 +148,6 @@ func _roam() -> void:
 	await frames(1)
 	check(isl.camera.position.z < z0 - 0.05, "W walks forward")
 	check(isl.camera.position.z >= isl.roam_bounds.position.y, "walking stays inside the bounds")
-	check((InputMap.action_get_events("squint")[0] as InputEventKey).physical_keycode == KEY_SPACE, "the squint is space")
 	var yaw0: float = isl.body_yaw
 	await frames(40)
 	check(is_equal_approx(isl.body_yaw, yaw0), "the body doesn't turn on its own")

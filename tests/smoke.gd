@@ -357,6 +357,29 @@ func _island() -> void:
 	# the count is the loop's, not the run's: closing his eyes must not wipe how tidy he was.
 	GameState.reset_run()
 	check(GameState.counted("tidied") == tidied0 + 1, "the chronicle survives his eyes closing")
+	# the bible: the cabin "grows every time he lies to the Guide" — across the whole game, not
+	# within one run. that only works if the count outlives reset_run().
+	GameState.tally("lies"); GameState.tally("lies")
+	GameState.record("cabin_storeys", 1 + mini(GameState.counted("lies"), 2))
+	var storeys_before := int(GameState.chronicle.get("cabin_storeys", 1))
+	check(storeys_before > 1, "lying adds a storey to the cabin")
+	GameState.reset_run()
+	check(int(GameState.chronicle.get("cabin_storeys", 1)) == storeys_before, "and the cabin does not shrink when he closes his eyes")
+	# and Heaven must actually quote the island back at him: cabin_front.gd reads the storey count
+	# and had never been hung on anything.
+	var gate = load("res://scenes/heaven/gate.tscn").instantiate()
+	add_child(gate)
+	await frames(3)
+	var names: Array = gate.hotspot_names()
+	check(names.has("the cabin"), "Heaven shows him the cabin he lied to build (%s)" % str(names))
+	check(names.has("the door"), "and the door with a photograph behind it")
+	var drew := 0
+	for f in gate.flats:
+		if f.visible:
+			drew += 1
+	check(drew >= 14, "the gate is a drawn scene, not two flats on blank paper (%d)" % drew)
+	gate.queue_free()
+	await frames(1)
 	# the door opens when reached for, and nothing is a button
 	check(not isl.choices.visible, "no navigation buttons")
 	isl.poke("the door")

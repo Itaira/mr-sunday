@@ -144,9 +144,17 @@ Also done: **§12, §10, and the useful half of §8.**
   where a child puts it" — the framing is authored, and the fault was a blank floor, not a high
   horizon.
 
-Next: the rest of §7 (the bread, the well, the hatch as real mechanics) and §11 (repoint
-`island.gd`'s per-loop flags at `GameState.chronicle`, which now exists). Then the two hard calls,
-which need you: the camera grammar, and whether the filter ever comes to the island.
+Also done: **§11**. The bible says the cabin "grows every time he lies to the Guide", across the
+whole game — but `cabin_storeys` was set into `flags` (wiped by `reset_run()`) and read by
+`drawings/cabin_front.gd`, which was never hung on anything. A three-link dead chain. `lies` and
+`cabin_storeys` now live in `GameState.chronicle`; the gate hangs the cabin, so Heaven quotes the
+island back at him, one storey taller per lie. `cabin_visits` deliberately stays run state — it is
+not what the bible says accumulates.
+
+Next: the rest of §7 — the bread, the well and the hatch as real mechanics rather than caption
+dispensers. Then the two hard calls, which need you: the camera grammar (free-look vs composed),
+and whether `look.gdshader` ever comes to the island (recommendation: after the first hero models
+land, not before).
 
 ## What to build next, in order
 

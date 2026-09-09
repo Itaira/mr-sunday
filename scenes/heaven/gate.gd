@@ -38,6 +38,12 @@ func _build_world() -> void:
 	# "In Heaven the slit shows a second drawing, the room as it actually is." PaperStation has
 	# always called set_squint() on every flat, and no flat had ever carried a second drawing, so
 	# the whole duality was a no-op. This is the first one that answers.
+	# The cabin he just walked out of, redrawn from description, as many storeys tall as the lies
+	# he told to get here. cabin_front.gd was written to read that count and had never been hung on
+	# anything, so nothing in Heaven had ever quoted the island back at him.
+	var cabin := flat(load(DRAW + "cabin_front.gd"), Vector3(12.5, 3.4, -28.0), 7.0, Vector2i(256, 256), 0.8, false, false, true)
+	cabin.reference_distance = 24.0
+	hotspot(cabin, "the cabin", func(): say(lines.gate.cabin if lines.gate.has("cabin") else "[his cabin. someone drew it from a description. it has too many floors.]"))
 	var door := flat(load(DRAW + "door.gd"), Vector3(3.4, 1.05, -9.0), 2.1, Vector2i(128, 256), 0.0, false, false, true)
 	door.squint_drawing = load(DRAW + "ph_bedroom_door.gd")
 	hotspot(door, "the door", func(): say(lines.gate.door if lines.gate.has("door") else "[a door drawn from a description. behind it, a photograph of one.]"))

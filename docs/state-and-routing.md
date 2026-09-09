@@ -7,7 +7,12 @@ Two tiers of state, saved as JSON to `user://sunday.save` (the `saved_at` stamp 
 | Tier | Fields | Cleared by |
 |---|---|---|
 | Run | `bag`, `hunger`, `flags`, `mirror_looks` | `reset_run()` — his eyes closing |
-| Loop | `loops_completed`, `launches`, `marks`, `player_name`, `ledger` | never (only `wipe()`, dev only) |
+| Loop | `loops_completed`, `launches`, `marks`, `player_name`, `ledger`, `chronicle` | never (only `wipe()`, dev only) |
+
+`chronicle` (added 2026-09-10) is what the loop remembers about him: `tally(key)` counts, `record(key,
+value)` sets, `counted(key)` reads. It holds `tidied`, `lies`, `cabin_storeys` and the `taught_*`
+verbs. Anything the bible says accumulates **across** loops belongs here, not in `flags` — the cabin
+"grows every time he lies to the Guide", which is impossible if his eyes closing wipes the count.
 
 Rules that scenes must follow:
 

@@ -92,6 +92,11 @@ func tally(key: String, by := 1) -> int:
 	save_game()
 	return n
 
+func record(key: String, value) -> void:
+	## Set (not increment) something the loop must remember. Survives reset_run().
+	chronicle[key] = value
+	save_game()
+
 func counted(key: String) -> int:
 	return int(chronicle.get(key, 0))
 

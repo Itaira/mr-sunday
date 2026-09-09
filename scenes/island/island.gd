@@ -781,9 +781,12 @@ func _answer_bag(index: int) -> void:
 	if shown == "":
 		guide_line.say(L.road.guide_nothing)
 		if has_things:
-			var lies := int(GameState.flags.get("lies", 0)) + 1
-			GameState.set_flag("lies", lies)
-			GameState.set_flag("cabin_storeys", 1 + mini(lies, 2))
+			# The bible: the cabin "grows every time he lies to the Guide" — a hut, then a second
+			# storey after floor 3, a third after floor 6. That is across the WHOLE game, so the
+			# count cannot live in run state, which his eyes closing wipes. It lives in the
+			# chronicle, and Heaven's cabin_front drawing reads it.
+			var lies := GameState.tally("lies")
+			GameState.record("cabin_storeys", 1 + mini(lies, 2))
 			say_aside(L.road.lie_aside)
 	elif shown == "mirror":
 		GameState.set_flag("showed_mirror")

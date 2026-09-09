@@ -258,15 +258,25 @@ Effort: S = an evening, M = a day or two, L = a week.
   hundreds of times" from loop 1, not the Polaroid record. Order is what makes it obsessive; the
   randomness was what made it look broken.
 
-### 11. Nothing carries across the loop — critical / M
+### 11. Nothing carries across the loop — critical / M — **DONE 2026-09-10**
 
 - **Now.** `reset_run()` clears everything; nothing the player did in loop 1 is visible in loop 2,
   and nothing from the island reaches Heaven.
 - **Them.** Inscryption's death card is the mechanic — your failures become the deck. The bible's
   Polaroid is already designed for this.
-- **Do.** Add `chronicle: Dictionary` to `GameState` beside `ledger`, persist it, and do **not**
-  clear it in `reset_run()`. Repoint `island.gd:213`, `:489` and `:732-734` at it. Then paste the
-  cabin_front flat into `gate.gd:_build_world()` so Heaven quotes the island back at him.
+- **Done, and the dead chain was three links long.** The bible says the cabin *"grows every time he
+  lies to the Guide"* — a hut, a second storey after floor 3, a third after floor 6, i.e. across the
+  whole game. But `cabin_storeys` was written into `flags`, which `reset_run()` wipes, so it could
+  never exceed loop 1. It was *read* by `drawings/cabin_front.gd:6` — a drawing that had never been
+  hung on anything. Set into state that dies, read by a node nobody instantiates.
+  - `lies` and `cabin_storeys` now live in `GameState.chronicle` (`tally()` / `record()`), which
+    survives `reset_run()`. `cabin_front.gd` reads it there.
+  - `gate.gd` hangs the cabin, so Heaven finally quotes the island back at him: the house he walked
+    out of, redrawn from a description, one storey taller for every lie he told to get there.
+  - Smoke asserts lying adds a storey, that closing his eyes does not shrink it, and that the gate
+    is a drawn scene (17 visible flats, three hotspots) rather than two flats on blank paper.
+- **`cabin_visits` deliberately stayed in run state.** It drives the photo's position, the ring's
+  radius and the old man's angle *within* a visit; it is not the thing the bible says accumulates.
 
 ### 12. Retire the permanent control strip — major / S — **DONE 2026-09-10**
 

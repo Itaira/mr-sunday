@@ -11,7 +11,7 @@ session-to-session summary see [HANDOFF.md](../HANDOFF.md).
 - Free verbs: **E reaches**, **F tidies** (cabin), **right mouse squints** — and the squint now shows drawn things that are not otherwise there.
 - Playable end to end for loop 1: **menu → plane (board, find 14A, sit, the passenger, the choice) → the kitchen dream → the boat → the island → Heaven's gate → the loop ends** and the menu corrupts.
 - Every object is a model slot waiting for the user's Blender glTF; placeholders are honest and counted in the dev bar. See [models](models.md).
-- `tests/smoke.gd` walks every scene headless (158 checks, `errors=0`). `tools/shots.sh` takes screenshots per spot for judging the look.
+- `tests/smoke.gd` walks every scene headless (163 checks, `errors=0`). `tools/shots.sh` takes screenshots per spot for judging the look.
 
 ## Design
 

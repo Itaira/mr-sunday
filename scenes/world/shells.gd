@@ -45,7 +45,8 @@ static func boat(p: Prop) -> void:
 	box_on(p, Vector3(1.5, 0.12, 4.0), Vector3(0, 0.06, 0), wood)          # the bottom
 	box_on(p, Vector3(0.1, 0.55, 4.0), Vector3(-0.75, 0.3, 0), wood)       # sides
 	box_on(p, Vector3(0.1, 0.55, 4.0), Vector3(0.75, 0.3, 0), wood)
-	box_on(p, Vector3(1.6, 0.55, 0.12), Vector3(0, 0.3, -2.0), wood)       # bow and stern
+	box_on(p, Vector3(1.6, 0.75, 0.12), Vector3(0, 0.4, -2.0), wood)       # bow and stern
+	box_on(p, Vector3(0.06, 0.9, 0.06), Vector3(0, 0.85, -1.95), wood, Vector3.ZERO, false)   # the lantern's pole
 	box_on(p, Vector3(1.6, 0.55, 0.12), Vector3(0, 0.3, 2.0), wood)
 	box_on(p, Vector3(1.4, 0.06, 0.3), Vector3(0, 0.45, -0.6), wood)       # the thwart he sits on
 	box_on(p, Vector3(1.4, 0.06, 0.3), Vector3(0, 0.45, 0.9), wood)        # the one the Guide sits on

@@ -1,7 +1,7 @@
 ## The main menu. Paper. Clean on first launch; after the first loop it's a taped photograph of paper.
 extends Control
 
-const PROLOGUE := "res://scenes/prologue/prologue.tscn"
+const PROLOGUE := "res://scenes/prologue/plane.tscn"
 const TITLE := "Mr Sunday"
 const TARGET := "Corvin"
 

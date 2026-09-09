@@ -48,7 +48,8 @@ func _build_world() -> void:
 	hint.text = "click to look   ·   E reaches   ·   hold right mouse to squint"
 
 func _opening() -> void:
-	player.sit(_seat, 75.0, 0.05)
+	await player.sit(_seat, 75.0, 0.05)
+	player.look(player.yaw, -16.0)
 	await wait(1.4)
 	for s in lines.opening:
 		say(s)

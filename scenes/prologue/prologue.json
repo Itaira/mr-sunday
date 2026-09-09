@@ -1,0 +1,29 @@
+{
+	"seat": "14A",
+	"seat_side": "Window",
+	"card": "BOARDING PASS   ·   14A   ·   WINDOW",
+	"boarding": ["[the door. the cabin lights are low.]", "[find your seat.]"],
+	"boarding_loop2": "You have been here before. The seat remembers.",
+	"wrong_seat": "Not yours.",
+	"wrong_seat_again": "Still not yours.",
+	"attendant": "She smiles at the space beside your head. “Welcome aboard.”",
+	"belt_sign": "[the belt sign. it has been on the whole time.]",
+	"belt": "[the belt clicks shut. you didn't do it.]",
+	"passenger": "The man beside you is asleep. His eyes are open.",
+	"empty": "[the seat beside you is empty. the belt is fastened.]",
+	"prompt": "The window, or your eyes.",
+	"choices": {"window": "The window", "eyes": "Your eyes"},
+	"close": "You close your eyes.",
+	"ambient": ["[a chime. nobody looks up.]", "[the safety demonstration, heard, not seen.]", "[somewhere behind you, a child is counting.]"],
+	"kitchen": {
+		"opening": ["[a kitchen. warm. it smells of bread.]"],
+		"her": "Her back. She's humming. She doesn't turn round.",
+		"her_again": "She still doesn't turn round. The tune goes on.",
+		"dog": "The dog, under the table. It knows you.",
+		"plate": "Your plate. Empty. It was always empty.",
+		"her_plate": "Her plate. She eats. You never do.",
+		"jacket": "A man's jacket on the chair. Not your size.",
+		"ash": "[something falls past the window. it isn't snow.]",
+		"ambient": ["[the humming. seven notes, then it starts again.]"]
+	}
+}

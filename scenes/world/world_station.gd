@@ -389,6 +389,7 @@ func load_lines(path: String) -> void:
 	lines = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if lines.has("ambient"):
 		ambient = (lines.ambient as Array).duplicate()
+	_ambient_t = randf_range(18.0, 30.0)
 
 func _line(text: String, seconds := 2.6) -> void:
 	say(text)

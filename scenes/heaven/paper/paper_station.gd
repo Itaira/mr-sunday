@@ -7,7 +7,7 @@ extends Control
 
 const P := preload("res://scripts/autoload/palette.gd")
 const SHEET := preload("res://assets/shaders/sheet.gdshader")
-const PROLOGUE := "res://scenes/prologue/prologue.tscn"
+const PROLOGUE := "res://scenes/prologue/plane.tscn"
 const SQUINT_LIMIT := 1.6
 
 @onready var screen: TextureRect = $Screen

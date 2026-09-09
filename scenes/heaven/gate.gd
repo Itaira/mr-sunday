@@ -13,7 +13,7 @@ func _build_world() -> void:
 	make_sea(P.BROWN_PAPER.darkened(0.4))
 	make_sky(P.INK)
 	floor_sheet(Rect2(-40, -140, 80, 150), P.PAPER_DEEP.darkened(0.42), 0.01)
-	var moon := flat(load(DRAW + "moon_grin.gd"), Vector3(-26, 13, -120), 20.0, Vector2i(256, 256), 0.0, true, false, false)
+	var moon := flat(load(DRAW + "moon_grin.gd"), Vector3(-24, 15, -80), 24.0, Vector2i(256, 256), 0.0, true, false, false)
 	moon.canvas().set("grin", GameState.fuse() / 3.0)
 	moon.redraw()
 	var castle := flat(load(DRAW + "castle.gd"), Vector3(6.0, 9.0, -70.0), 18.0, Vector2i(256, 256), 1.2, true, false, true)

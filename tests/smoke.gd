@@ -28,7 +28,7 @@ func _ready() -> void:
 	check(Look.environment("living").fog_enabled == false, "the living world has no fog")
 	# task 2: palette
 	check(Palette.COLD != Palette.SICK and Palette.PAPER_ALL.size() == 12, "palette has the night and the paper")
-	for p in ["res://scenes/menu/menu.tscn","res://scenes/prologue/prologue.tscn","res://scenes/heaven/paper/station.tscn","res://scenes/world/world_station.tscn","res://scenes/heaven/gate.tscn","res://scenes/island/boat.tscn",ISLAND]:
+	for p in ["res://scenes/menu/menu.tscn","res://scenes/prologue/plane.tscn","res://scenes/prologue/kitchen.tscn","res://scenes/heaven/paper/station.tscn","res://scenes/world/world_station.tscn","res://scenes/heaven/gate.tscn","res://scenes/island/boat.tscn",ISLAND]:
 		var ps = load(p)
 		if ps == null:
 			print("LOAD FAIL ", p); errs += 1; continue
@@ -43,6 +43,7 @@ func _ready() -> void:
 	await _world()
 	await _props()
 	await _ground()
+	await _plane()
 	await _boat()
 	await _island()
 	await _roam()
@@ -180,6 +181,40 @@ func _ground() -> void:
 	check(w.material_override is ShaderMaterial, "the water is a shader")
 	for n in [t, f, m, w]:
 		n.queue_free()
+	await frames(1)
+
+func _plane() -> void:
+	## board, find 14A, sit, choose; then the kitchen, look only
+	GameState.reset_run()
+	var pl = load("res://scenes/prologue/plane.tscn").instantiate()
+	add_child(pl)
+	await frames(6)
+	check(not pl.player.seated, "he boards standing")
+	check(pl.hotspot_names().has("14A · yours") and pl.hotspot_names().has("13C · not yours"), "the seats are named")
+	pl.poke("13C · not yours")
+	await frames(2)
+	check(not pl.player.seated and pl.subtitle.text.contains("Not yours"), "a wrong seat says so")
+	pl.poke("14A · yours")
+	await get_tree().create_timer(1.2).timeout
+	check(pl.player.seated, "E on his seat sits him")
+	check(pl.subtitle.text.contains("belt"), "the belt does itself")
+	pl._choose(0)
+	check(GameState.has_flag("prologue_choice_window") and pl.done, "the window closes his eyes")
+	pl.queue_free()
+	await frames(1)
+	var k = load("res://scenes/prologue/kitchen.tscn").instantiate()
+	add_child(k)
+	await frames(8)
+	check(k.player.seated, "the dream is seated")
+	for n in ["her", "the dog", "your plate", "her plate", "the jacket"]:
+		check(k.hotspot_names().has(n), n + " is there to look at")
+	k.poke("the jacket")
+	check(k.subtitle.text.contains("size"), "the jacket is not his size")
+	k.poke("her")
+	k.poke("the dog")
+	await frames(2)
+	check(k.done, "three things looked at, and the dream ends")
+	k.queue_free()
 	await frames(1)
 
 func _boat() -> void:

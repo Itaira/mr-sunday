@@ -46,7 +46,17 @@ shown to the player as data.
 
 ## 3. Tidy up (from Little Misfortune's glitter)
 
-**Not built.** Cabin first.
+**Built 2026-09-09, cabin first.** `tidy` on F (`player.tidy_pressed`); `WorldStation.tidy(node,
+label)` registers a domestic thing, `_on_tidy()` pastes a `Flat` of `drawings/tidied.gd` over it and
+calls `GameState.tally("tidied")`. The count lives in the new `chronicle`, which **survives
+`reset_run()`** — the payoff ("the kitchen is exactly as tidy as the player made Hell") only works
+if closing his eyes does not wipe it. The stove, the bed and the shelf are tidyable. `tests/smoke.gd`
+asserts the defining property: bag, hunger and marks are unchanged by tidying, so it changes the
+image and never the outcome.
+
+**Still to draw:** one overlay per object, per the cost note below. `drawings/tidied.gd` is a single
+honest placeholder standing in for all of them and says so on its face. The kitchen is deliberately
+*not* tidyable: it is a seated dream where he can only look.
 
 **What.** A free verb, usable on almost anything domestic: fold it, wipe it, put it away. The cut-out
 gets a child's drawing of itself clean pasted over it, with a small paper sound. It changes the image,

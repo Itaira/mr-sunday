@@ -321,6 +321,24 @@ func _island() -> void:
 	isl._show_squint_only(false)
 	await frames(1)
 	check(not isl.squint_only[0].visible, "opening them takes it away again")
+	# tidy up: a free verb that changes the image and never the outcome.
+	check(isl.tidyable.size() >= 3, "the cabin has things that can be tidied")
+	var before_bag: Array = GameState.bag.duplicate()
+	var before_hunger: float = GameState.hunger
+	var before_marks: int = GameState.marks
+	var tidied0 := GameState.counted("tidied")
+	var target = isl.tidyable.keys()[0]
+	isl.hovered = target
+	isl._on_tidy()
+	await frames(1)
+	check(GameState.counted("tidied") == tidied0 + 1, "the Guide counts what he tidied")
+	check(GameState.bag == before_bag and GameState.hunger == before_hunger and GameState.marks == before_marks,
+		"tidying changes the image and never the outcome")
+	isl._on_tidy()
+	check(GameState.counted("tidied") == tidied0 + 1, "and a thing already tidy cannot be tidied twice")
+	# the count is the loop's, not the run's: closing his eyes must not wipe how tidy he was.
+	GameState.reset_run()
+	check(GameState.counted("tidied") == tidied0 + 1, "the chronicle survives his eyes closing")
 	# the door opens when reached for, and nothing is a button
 	check(not isl.choices.visible, "no navigation buttons")
 	isl.poke("the door")

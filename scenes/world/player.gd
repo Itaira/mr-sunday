@@ -5,6 +5,7 @@ class_name Player
 extends CharacterBody3D
 
 signal interact_pressed
+signal tidy_pressed
 
 @export var speed := 3.2
 @export var jump_speed := 4.2
@@ -71,6 +72,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("interact"):
 		interact_pressed.emit()
+	if event.is_action_pressed("tidy"):
+		tidy_pressed.emit()
 
 func _physics_process(delta: float) -> void:
 	if seated or not can_move:

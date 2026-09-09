@@ -108,8 +108,18 @@ the flats holding their transform between frames, the guide as two real drawings
 each (it was a +/-1.5px offset of the same figure), and the dog cutting between four stations
 instead of drifting. Read `Step.paper_t`; gate redraws on `Step.paper_ticked`.
 
-Next in the audit's order: objects as mechanics (§7 — the clock can earn `third_line`, which
-nothing in the shipped game earns), then the assets pass (§9).
+Also done: **tidy up** (the approved proposal §3, "cabin first"), and `GameState.chronicle`.
+`tidy` on F, `WorldStation.tidy()`, the stove/bed/shelf, a `tidied` count that survives
+`reset_run()`. Smoke asserts it changes the image and never the outcome.
+
+**A warning, because the audit got this one wrong and a later session might repeat it:** do NOT
+have the cabin clock earn `third_line`. `docs/state-and-routing.md` assigns that to floor 5's
+lighthouse window, and **11:47 is the correct time** — the bible's floor-6 draft pile uses "the
+clock at 11:48" as a flaw that marks a page as fabricated. Moving those hands would write a lie
+into the world as a reward.
+
+Next in the audit's order: the rest of §7 (the bread, the well, the hatch as real mechanics), the
+assets pass (§9 — four tree silhouettes, ground cover), and Heaven's framing (§8).
 
 ## What to build next, in order
 

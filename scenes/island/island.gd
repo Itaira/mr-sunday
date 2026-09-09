@@ -87,7 +87,7 @@ func _build_world() -> void:
 	_build_road()
 	_build_gate()
 	_add_ash()
-	hint.text = "click to look   ·   WASD walks   ·   space jumps   ·   E reaches   ·   hold right mouse to squint   ·   esc frees the mouse"
+	hint.text = "click to look   ·   WASD walks   ·   space jumps   ·   E reaches   ·   F tidies   ·   hold right mouse to squint   ·   esc frees the mouse"
 	spawn_spots = {
 		"shore": [Vector3(0, 0, 2.0), 0.0], "fork": [Vector3(0, 0, -7), 0.0], "wood": [Vector3(-7, 0, -21), 35.0],
 		"yard": [Vector3(C.x, 0, C.z + 10.0), 0.0], "inside": [Vector3(C.x, 0, C.z + 1.6), 0.0],
@@ -285,7 +285,7 @@ func _furnish(hw: float, hd: float, front: float, back: float) -> void:
 		_box_on(stove, Vector3(0.14, 1.8, 0.14), Vector3(0.15, 1.6, -0.1), Prop.placeholder_material(P.GRAPHITE.darkened(0.3)), Vector3.ZERO, false)
 	stove.position = Vector3(C.x - hw + 0.6, 0.12, back + 0.7)
 	world.add_child(stove)
-	hotspot(stove, "the stove", func(): _line("[cold. it has been cold a long time.]", 2.6))
+	tidy(stove, "the stove", func(): _line("[cold. it has been cold a long time.]", 2.6))
 	var bed := Prop.make("bed", "none")
 	if bed.is_placeholder:
 		_box_on(bed, Vector3(0.9, 0.3, 2.0), Vector3(0, 0.15, 0), wood)
@@ -293,7 +293,7 @@ func _furnish(hw: float, hd: float, front: float, back: float) -> void:
 		_box_on(bed, Vector3(0.9, 0.7, 0.08), Vector3(0, 0.35, -1.0), wood, Vector3.ZERO, false)
 	bed.position = Vector3(C.x - hw + 0.65, 0.12, C.z + 0.6)
 	world.add_child(bed)
-	hotspot(bed, "the bed", func(): _line("[made. nobody has slept in it. the pillow is dented.]", 2.8))
+	tidy(bed, "the bed", func(): _line("[made. nobody has slept in it. the pillow is dented.]", 2.8))
 	var table := Prop.make("table", "none")
 	if table.is_placeholder:
 		_box_on(table, Vector3(1.2, 0.06, 0.8), Vector3(0, 0.72, 0), wood)
@@ -321,7 +321,7 @@ func _furnish(hw: float, hd: float, front: float, back: float) -> void:
 	shelf.position = Vector3(C.x + hw - 0.3, 1.9, C.z - 1.6)
 	shelf.rotation_degrees.y = 90.0
 	world.add_child(shelf)
-	hotspot(shelf, "the shelf", func(): _line("[jars. the labels are photographs of jars.]", 2.8))
+	tidy(shelf, "the shelf", func(): _line("[jars. the labels are photographs of jars.]", 2.8))
 	_old_man = Prop.make("old_man", "figure", Vector3(0.5, 1.3, 0.5))
 	_old_man.position = Vector3(C.x - 1.6, 0.12, C.z - 1.4)
 	_old_man.rotation_degrees.y = 170.0 + 18.0 * _visits

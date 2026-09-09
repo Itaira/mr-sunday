@@ -10,7 +10,7 @@ session-to-session summary see [HANDOFF.md](../HANDOFF.md).
 - The island is a **lit, rendered 3D place** (terrain, a wood of ~480 trees, the moon and its shadows, coloured fog, a furnished cabin), played in full first person with jump. The paper look moved to Heaven and appears past the gate. See [art direction](art-direction.md).
 - Playable end to end for loop 1: **menu → plane (board, find 14A, sit, the passenger, the choice) → the kitchen dream → the boat → the island → Heaven's gate → the loop ends** and the menu corrupts.
 - Every object is a model slot waiting for the user's Blender glTF; placeholders are honest and counted in the dev bar. See [models](models.md).
-- `tests/smoke.gd` walks every scene headless (142 checks, `errors=0`). `tools/shots.sh` takes screenshots per spot for judging the look.
+- `tests/smoke.gd` walks every scene headless (147 checks, `errors=0`). `tools/shots.sh` takes screenshots per spot for judging the look.
 
 ## Design
 

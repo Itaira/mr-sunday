@@ -179,7 +179,7 @@ Effort: S = an evening, M = a day or two, L = a week.
   floor. Also apply one shared grade — ACES, contrast 1.08, saturation 0.90 — in
   `Look.environment()` *before* the match, and delete the `TONE_MAPPER_LINEAR` override in `_paper`.
 
-### 7. Objects are caption dispensers — critical / L
+### 7. Objects are caption dispensers — critical / L — **STARTED 2026-09-09**
 
 - **Now.** 23 hotspots on the island; almost all call `_line()` and return. `E` is a text verb.
   `ledger.third_line` gates the old man's "It's in the bag" and **nothing in the shipped game earns
@@ -187,10 +187,24 @@ Effort: S = an evening, M = a day or two, L = a week.
 - **Them.** Inscryption's cabin: candles are lives, the clock at 11:00 releases the wolf, the
   painting shows a board to recreate, the carvings give a dagger that replaces the pliers. Domestic
   objects are scarier when they are load-bearing.
-- **Do.** Convert four props to hooks that already exist. The clock (`island.gd:219-223`) gets
-  draggable hands and a `set_time()`; setting it to the time on the boarding pass calls
-  `GameState.earn("third_line")` — that closes a loop the code has already half-built. Then the
-  bread, the well and the hatch.
+- **The clock half of this finding is wrong, and was not done.** Two things it missed. First,
+  `docs/state-and-routing.md` already assigns `third_line`: *"nothing earns it yet; floor 5's
+  lighthouse window will."* Handing it to the clock would quietly overwrite a planned design.
+  Second, and worse: the boarding pass carries no time, and **11:47 is the *correct* time in this
+  fiction** — the bible's floor-6 draft-pile puzzle uses "the clock at 11:48" as one of the flaws
+  that marks a page as a fabrication. A mechanic that moves those hands writes a lie into the world
+  as a reward. The clock is right; it just isn't going.
+- **Done instead: tidy up**, which was already approved (2026-09-08), already in the bible, already
+  spec'd in [mechanics-proposals](mechanics-proposals.md) §3, and marked "Not built. Cabin first."
+  `tidy` on F; `WorldStation.tidy(node, label)` registers a domestic thing and `_on_tidy()` pastes a
+  drawing of it clean over it. The stove, the bed and the shelf. It is the right answer to this
+  finding's real complaint — a verb that is not `_line()` — and it is Little Misfortune's glitter,
+  which the research names as the model.
+- **And the counter it needed: `GameState.chronicle`**, which survives `reset_run()` (audit §11's
+  foundation). `tally()` / `counted()`. The payoff in the proposal — "the kitchen is exactly as tidy
+  as the player made Hell" — is impossible if his eyes closing wipes the count.
+- **Still to do.** The bread, the well and the hatch as real mechanics; one overlay drawing per
+  tidy-able object (`drawings/tidied.gd` is one honest placeholder standing in for all of them).
 
 ### 8. Two camera grammars, split at the gate — critical / M
 

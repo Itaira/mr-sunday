@@ -80,6 +80,7 @@ var _t := 0.0
 
 func _ready() -> void:
 	player.interact_pressed.connect(_on_interact)
+	player.tidy_pressed.connect(_on_tidy)
 	crosshair.visible = false
 	cursor.text = ""
 	Prop.registry.clear()
@@ -182,6 +183,44 @@ func squint_hotspot(node: Node3D, label: String, on_click: Callable, reach := 2.
 	node.visible = false
 	squint_only.append(node)
 	return h
+
+## --- tidy up ------------------------------------------------------------------
+## A free verb on domestic things (approved 2026-09-08, `docs/mechanics-proposals.md` §3): fold it,
+## wipe it, put it away. A child's drawing of the thing clean is pasted over it, with a small paper
+## sound. **It changes the image and never the outcome** — that is the whole point of it. The Guide
+## counts silently, in the chronicle, which survives his eyes closing.
+const TIDIED_DRAWING := "res://scenes/heaven/paper/drawings/tidied.gd"
+var tidyable: Dictionary = {}     ## Hotspot -> true once it has been tidied
+
+func tidy(node: Node3D, label: String, on_click := Callable(), reach := 2.6) -> Hotspot:
+	var h := hotspot(node, label, on_click if on_click.is_valid() else func(): _line("[%s.]" % label, 1.6), reach)
+	tidyable[h] = false
+	return h
+
+func _on_tidy() -> void:
+	if hovered == null or not tidyable.has(hovered) or tidyable[hovered]:
+		return
+	tidyable[hovered] = true
+	var h := hovered
+	# the drawing goes over the thing, in the world, at its size. it is a placeholder until the
+	# per-object drawings are made — one per tidy-able thing, per the proposal.
+	var f := Flat.new()
+	f.drawing = load(TIDIED_DRAWING)
+	f.drawing_size = Vector2i(128, 128)
+	f.height = 0.6
+	f.wrong_scale = 0.0
+	f.billboard = true
+	f.shadow = false
+	f.position = h.node.global_position + Vector3(0, 0.35, 0)
+	world.add_child(f)
+	Sound.at(null, h.node)          # a small paper sound, when there is one
+	var n := GameState.tally("tidied")
+	_tidied_said(h.label, n)
+
+func _tidied_said(label: String, _n: int) -> void:
+	## Overridable. By default the room says nothing: he is not told he is coping.
+	say("[%s. tidy.]" % label)
+	get_tree().create_timer(1.4).timeout.connect(func(): if subtitle.text.ends_with("tidy.]"): say(""))
 
 func squint_flat(drawing: GDScript, at: Vector3, height := 2.0, size := Vector2i(128, 256), yaw := 0.0) -> Flat:
 	## A drawing that is only there in the squint: what the Guide sees in place of the thing.

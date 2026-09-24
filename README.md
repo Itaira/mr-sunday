@@ -18,7 +18,7 @@ Dev shortcuts (debug builds only):
 - Every scene shows a typewriter dev bar top-left with the same scenes and spots, `heaven`, `end loop` (completes the loop and resets to the menu the real way), how many slots still wear a placeholder, and how many sounds were asked for and were silent.
 - Controls: click once to take the mouse, then look with it (full turn, look up and down), walk with **WASD** (arrows too), **space** jumps, **E** or a click reaches for what the crosshair names, **F** tidies a domestic thing, hold the **right mouse button** to squint, **Esc** frees the mouse. Seated scenes (the plane once seated, the kitchen, the boat) only turn the head.
 - There is no permanent control strip: a verb is shown once, where it is first needed, then fades. Hold the squint (don't tap it) — some things exist only while his eyes are half-closed.
-- Screenshots of every spot: `tools/shots.sh all` → `build/shots/`; add `"debug=squint"` to hold the squint. Smoke test: `tools/smoke.sh` (168 checks, expects `errors=0`) — and check the web renderer too: `godot --headless --rendering-method gl_compatibility --path . res://tests/smoke.tscn`.
+- Screenshots of every spot: `tools/shots.sh all` → `build/shots/`; add `"debug=squint"` to hold the squint. Smoke test: `tools/smoke.sh` (177 checks, expects `errors=0`) — and check the web renderer too: `godot --headless --rendering-method gl_compatibility --path . res://tests/smoke.tscn`.
 - Save lives at `user://sunday.save` (on Linux: `~/.local/share/godot/app_userdata/Mr Sunday/`). Delete it to start clean, or call `GameState.wipe()` from a script.
 
 ## Test the web build locally
@@ -59,9 +59,10 @@ The first run of the action creates the `deploy` branch. If Vercel complains the
       fonts/               Libre Franklin (system), Special Elite (typewriter), Schoolbell (the Guide's hand)
       theme/sunday.tres    the one Theme
       models/              drop your glTF files here, named after their slot (see docs/models.md)
+      animations/          shared clips for rigged figures: humanoid.glb, dog.glb
       shaders/             water, moon, squint_paper (the island); paper, look, flat, sheet (Heaven)
     scenes/
-      world/               the base of every rendered scene: world_station, player, prop, shells, terrain, forest, water, moon, lamp
+      world/               the base of every rendered scene: world_station, player, prop, actor, shells, terrain, forest, water, moon, lamp
       menu/                the main menu: the shore at night. clean first; corrupted after loop 1
       prologue/            the plane (playable) and the kitchen dream
       island/              the boat, and the island in one piece
@@ -79,5 +80,5 @@ The first run of the action creates the `deploy` branch. If Vercel complains the
 - Things he takes: `GameState.take(id)`. Things he *accepts* from someone: `GameState.accept(id)` — that binds him. Things he refuses: `GameState.refuse()`.
 - Rewards are never handed over. The giving scene calls `GameState.earn(id)`; the receiving scene checks `GameState.ledger` and puts it in the bag itself, a floor later.
 - Rendered scenes are world stations: inherit `scenes/world/world_station.tscn`, extend `WorldStation`, put the lines in a JSON next to the scene. Heaven's scenes inherit `scenes/heaven/paper/station.tscn` and extend `PaperStation`.
-- Every object is a `Prop` slot; the placeholder's material is named `placeholder` and the user's glTF replaces it by name. Colours come from `Palette`, fonts from the Theme.
+- Every object is a `Prop` slot; the placeholder's material is named `placeholder` and a glTF replaces it by name. Rigged figures are asked for motions by name: `prop.act("sit")`. Colours come from `Palette`, fonts from the Theme.
 - Nothing jump-scares. See `docs/art-direction.md` for the checklist.

@@ -559,7 +559,13 @@ func _add_dev_bar() -> void:
 	tick.autostart = true
 	tick.timeout.connect(func():
 		var n := Sound.missing_count()
-		quiet.text = "" if n == 0 else "%d silent" % n)
+		var still := Actor.missing_count()
+		var parts: Array = []
+		if n > 0:
+			parts.append("%d silent" % n)
+		if still > 0:
+			parts.append("%d motions with no clip" % still)
+		quiet.text = "   ".join(parts))
 	bar.add_child(tick)
 
 func _dev_button(bar: HBoxContainer, text: String, on: Callable) -> void:

@@ -42,6 +42,7 @@ var _drift: Tween
 var _moon: Moon
 var _boat: Prop
 var _lantern: Lamp
+var _guide: Prop
 var _boat_far := Vector3(-14.0, -0.2, 36.0)
 var _boat_near := Vector3(0.9, -0.2, 8.4)
 
@@ -61,8 +62,11 @@ func _build_world() -> void:
 	var guide := Prop.make("guide", "none", Vector3.ONE, Color.WHITE, false)
 	Shells.figure_seated(guide)
 	guide.position = Vector3(0, 0.5, 0.9)
-	guide.rotation_degrees.y = 180.0
+	guide.rotation_degrees.y = 0.0     # models face +Z: he faces the stern, and rows
 	_boat.add_child(guide)
+	if guide.actor:
+		guide.actor.seat_height = 0.38
+	_guide = guide
 	_lantern = Lamp.make(P.COLD, 2.0, 8.0, 0.25)
 	_lantern.position = Vector3(0, 1.1, -2.1)
 	_boat.add_child(_lantern)
@@ -113,6 +117,8 @@ func _process(delta: float) -> void:
 	if _boat:
 		_boat.rotation_degrees.z = sin(_t * 0.9) * 1.4
 		_boat.position.y = -0.2 + sin(_t * 0.7) * 0.05
+		if Step.world_ticked:
+			Actor.row(_boat, _guide, Step.world_t)
 	player.rotation_degrees.y = player.yaw   # the drift tween writes yaw; the body follows
 
 func _dev_jump() -> void:
@@ -138,6 +144,9 @@ func _build() -> void:
 	_boat.position = _boat_far
 	# the corrupted menu uses less, never more: the lantern is out, and the moon has stopped pretending
 	_lantern.visible = not corrupted
+	var glow := _boat.part("lantern_glow")   # a boat.glb may carry the lit glass as its own node
+	if glow:
+		glow.visible = not corrupted
 	_moon.set_grin(1.0 if corrupted else 0.0)
 	if corrupted:
 		weight.text = "(the bag is heavier now)"

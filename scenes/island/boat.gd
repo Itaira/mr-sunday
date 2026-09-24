@@ -10,6 +10,7 @@ var _bag: Prop
 var _boat: Prop
 var _seat: Node3D
 var _turned := false
+var _guide: Prop
 
 func _build_world() -> void:
 	kind = "island"
@@ -27,8 +28,11 @@ func _build_world() -> void:
 	var guide := Prop.make("guide", "none", Vector3.ONE, Color.WHITE, false)
 	Shells.figure_seated(guide)
 	guide.position = Vector3(0, 0.5, 0.9)
-	guide.rotation_degrees.y = 180.0   # he faces the stern, and the water. not you.
+	guide.rotation_degrees.y = 0.0     # he faces the stern, and the water. not you. (+Z is his front)
 	_boat.add_child(guide)
+	if guide.actor:
+		guide.actor.seat_height = 0.38   # the thwart is 0.38 above the boards
+	_guide = guide
 	hotspot(guide, "the man rowing", func(): _line("He doesn't look up. The oars go in, and come out.", 3.0), 3.0)
 	_bag = Prop.make("bag", "box", Vector3(0.5, 0.36, 0.3), P.BROWN_PAPER.darkened(0.3), false)
 	_bag.position = Vector3(0.42, 0.12, -1.3)
@@ -67,6 +71,9 @@ func _process(delta: float) -> void:
 	if _boat:
 		_boat.rotation_degrees.z = sin(t * 0.9) * 1.4
 		_boat.position.y = -0.2 + sin(t * 0.7) * 0.05
+	# the oars go in, and come out: the stroke and the oars share one clock (Actor.row)
+	if Step.world_ticked:
+		Actor.row(_boat, _guide, Step.world_t)
 	if player.seated:
 		player.head.rotation_degrees.z = sin(t * 0.9) * 1.4
 		player.head.position.y = player.seated_eye_height + sin(t * 0.7) * 0.05

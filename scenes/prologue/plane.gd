@@ -69,6 +69,7 @@ func _cabin() -> void:
 	attendant.position = Vector3(-1.0, 0, FRONT_Z + 2.2)
 	attendant.rotation_degrees.y = 200.0
 	world.add_child(attendant)
+	attendant.act("clasp")
 	hotspot(attendant, "the attendant", func(): _line(L.attendant, 3.0), 3.0)
 	var lamp := light(Vector3(0, 2.0, FRONT_Z - 2.0), Color("fff2dc"), 1.2, 12.0)
 	lamp.name = "CabinLight"
@@ -111,6 +112,9 @@ func _seats_and_people() -> void:
 				var who := Prop.make("passenger", "none", Vector3.ONE, Color.WHITE, false)
 				Shells.figure_seated(who)
 				who.position = Vector3(0, 0.46, 0.08)
+				if who.actor:
+					who.rotation_degrees.y = 180.0   # models face +Z; the seat faces -Z
+					who.act("sit", true)             # asleep with his eyes open: not a breath
 				seat.add_child(who)
 				if id == "14B":
 					_passenger = who

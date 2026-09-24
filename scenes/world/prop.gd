@@ -1,9 +1,9 @@
 ## Prop — a model slot. Every thing in the world is one: a tree, the stove, the old man.
-## It shows, in order of preference: a glTF file with the slot's name in assets/models/; else a
-## model authored in code by the Workshop (scenes/world/workshop/); else a placeholder built from
-## simple shapes. Placeholders are honest: their material is named "placeholder" and the dev bar
-## counts them. A Workshop model is not a placeholder, and a .glb still replaces it by name.
-## Origin at the feet (y = 0 at the bottom), Y up, metres.
+## It shows a placeholder built from simple shapes until a glTF file with the slot's name
+## exists in assets/models/, then it shows that, with no code change. Placeholders are honest:
+## their material is named "placeholder" and the dev bar counts them.
+## Origin at the feet (y = 0 at the bottom), Y up, metres. A model with a skeleton gets an Actor,
+## so scenes can ask it for a motion by name: `prop.act("sit")`. Placeholders ignore that.
 class_name Prop
 extends Node3D
 
@@ -15,8 +15,7 @@ static var search_paths: Array = ["res://assets/models/"]
 var model_name := ""
 var placeholder := "box"
 var is_placeholder := true
-var authored := false          ## built by the Workshop, in code
-var figure: Figure             ## set when the slot is a rigged, animated figure
+var actor: Actor               ## set when the model has a skeleton: it plays motions by name
 var body: StaticBody3D
 var mesh_root: Node3D
 var size := Vector3.ONE
@@ -38,12 +37,9 @@ static func make(name_: String, placeholder_: String, size_ := Vector3.ONE, colo
 	if scene:
 		p.is_placeholder = false
 		p.mesh_root.add_child(scene)
+		p.actor = Actor.attach(p, scene, name_)
 		if blocks:
-			p._collide_trimesh(scene)
-	elif Workshop.has(name_):
-		p.is_placeholder = false
-		p.authored = true
-		p._build_authored(blocks)
+			p._collide(scene)
 	else:
 		p.is_placeholder = true
 		p._build_placeholder(blocks)
@@ -76,6 +72,16 @@ static func _load_model(name_: String) -> Node3D:
 		return null
 	return doc.generate_scene(state)
 
+func act(motion: String, still := false) -> void:
+	## play a motion ("idle", "walk", "sit", "sit_ground", "row", "stir", "warm", "clasp"; the dog:
+	## "stand", "walk", "sit", "lie", "look_back"). Does nothing on a placeholder or a still thing.
+	if actor:
+		actor.play(motion, still)
+
+func part(name_: String) -> Node3D:
+	## a named node inside the model (the boat's "oar_l", the cabin's "pane"), or null
+	return mesh_root.find_child(name_, true, false) as Node3D
+
 static func placeholder_material(c: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.resource_name = "placeholder"
@@ -90,50 +96,6 @@ static func unlit_material(c: Color) -> StandardMaterial3D:
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.albedo_color = c
 	return m
-
-func part(name_: String) -> Node3D:
-	## a named piece of the model (a lid, a pane, an oar), whoever made it: a node of that name in
-	## the user's glb, or a part the Workshop kept separate. Null on a placeholder.
-	var n := mesh_root.find_child(name_, true, false)
-	return n as Node3D
-
-# --- authored in code ------------------------------------------------------------
-func _build_authored(blocks: bool) -> void:
-	if Workshop.is_figure(model_name):
-		figure = Workshop.CAST.make(model_name, size)
-		mesh_root.add_child(figure)
-		if blocks:
-			var cs := CapsuleShape3D.new()
-			cs.radius = figure.girth
-			cs.height = maxf(figure.height, cs.radius * 2.0)
-			_add_shape(cs, Vector3(0, cs.height * 0.5, 0))
-		return
-	var m: Dictionary = Workshop.model(model_name, size, seed_)
-	var mi := MeshInstance3D.new()
-	mi.name = "Model"
-	mi.mesh = m.mesh
-	mesh_root.add_child(mi)
-	for name_ in m.parts:
-		var pmi := MeshInstance3D.new()
-		pmi.name = name_
-		pmi.mesh = m.parts[name_][0]
-		pmi.transform = m.parts[name_][1]
-		var holder: Node3D = mesh_root
-		if "#" in name_:
-			# "flame#0", "flame#1"...: poses of one thing, shown one at a time on the world clock
-			var group: String = name_.get_slice("#", 0)
-			holder = mesh_root.get_node_or_null(group)
-			if holder == null:
-				holder = Held.new()
-				holder.name = group
-				mesh_root.add_child(holder)
-		holder.add_child(pmi)
-	for e in m.extras:
-		mesh_root.add_child((e as Node).duplicate())
-	if blocks:
-		for sh in m.shapes:
-			_add_shape(sh[0], Vector3.ZERO)
-			(body.get_child(body.get_child_count() - 1) as CollisionShape3D).transform = sh[1]
 
 # --- placeholders --------------------------------------------------------------
 func _build_placeholder(blocks: bool) -> void:
@@ -346,12 +308,57 @@ func _figure(blocks: bool) -> void:
 		cs.height = h
 		_add_shape(cs, Vector3(0, h * 0.5, 0))
 
-func _collide_trimesh(scene: Node) -> void:
-	for mi in _meshes_under(scene):
-		mi.create_trimesh_collision()
+## Things you can walk into or around, and bigger than this, get their real shape as collision;
+## anything smaller gets one box. A detailed chair as a trimesh is thousands of triangles of
+## physics for something you only need to bump into.
+const TRIMESH_OVER := Vector3(2.5, 3.0, 2.5)
+
+func _collide(scene: Node3D) -> void:
+	## the model's own collision wins: name a mesh "something-col" or "-colonly" in Blender (or
+	## "-convcolonly") and the importer makes the body. Otherwise: a capsule for a figure, the
+	## real shape for a building or a boat, a box for everything else.
 	for sb in _bodies_under(scene):
 		if body == null:
 			body = sb
+	if body:
+		return
+	var aabb := _local_aabb(scene)
+	if aabb.size == Vector3.ZERO:
+		return
+	if actor:
+		var cs := CapsuleShape3D.new()
+		cs.radius = clampf(maxf(aabb.size.x, aabb.size.z) * 0.35, 0.15, 0.5)
+		cs.height = maxf(aabb.size.y, cs.radius * 2.0)
+		_add_shape(cs, Vector3(aabb.get_center().x, aabb.position.y + cs.height * 0.5, aabb.get_center().z))
+	elif aabb.size.x > TRIMESH_OVER.x or aabb.size.y > TRIMESH_OVER.y or aabb.size.z > TRIMESH_OVER.z:
+		for mi in _meshes_under(scene):
+			(mi as MeshInstance3D).create_trimesh_collision()
+		for sb in _bodies_under(scene):
+			if body == null:
+				body = sb
+	else:
+		var bs := BoxShape3D.new()
+		bs.size = aabb.size
+		_add_shape(bs, aabb.get_center())
+
+static func _local_aabb(scene: Node3D) -> AABB:
+	## the model's bounds in the prop's own frame, without needing the tree
+	var out := AABB()
+	var first := true
+	for mi in _meshes_under(scene):
+		var m: MeshInstance3D = mi
+		if m.mesh == null:
+			continue
+		var xf := m.transform
+		var n: Node = m.get_parent()
+		while n and n != scene.get_parent():
+			if n is Node3D:
+				xf = (n as Node3D).transform * xf
+			n = n.get_parent()
+		var b := xf * m.mesh.get_aabb()
+		out = b if first else out.merge(b)
+		first = false
+	return out
 
 static func _meshes_under(node: Node) -> Array:
 	var out := []
@@ -375,6 +382,21 @@ static func mesh_of(name_: String, s: Vector3, sd: int) -> ArrayMesh:
 	var out := ArrayMesh.new()
 	var scene := _load_model(name_)
 	if scene:
+		# one mesh at the model's origin: use it as it is, so the LODs the importer generated
+		# come with it into the MultiMesh
+		var only := _meshes_under(scene)
+		if only.size() == 1 and (only[0] as MeshInstance3D).mesh is ArrayMesh:
+			var single: MeshInstance3D = only[0]
+			var xf0 := single.transform
+			var up: Node = single.get_parent()
+			while up and up != scene.get_parent():
+				if up is Node3D:
+					xf0 = (up as Node3D).transform * xf0
+				up = up.get_parent()
+			if xf0.is_equal_approx(Transform3D.IDENTITY):
+				var mesh := single.mesh as ArrayMesh
+				scene.free()
+				return mesh
 		for mi in _meshes_under(scene):
 			var xf: Transform3D = mi.transform
 			var n: Node = mi.get_parent()
@@ -386,10 +408,6 @@ static func mesh_of(name_: String, s: Vector3, sd: int) -> ArrayMesh:
 				_append(out, mi.mesh, si, xf, mi.mesh.surface_get_material(si))
 		scene.free()
 		return out
-	if Workshop.has(name_):
-		var wm := Workshop.mesh(name_, s, sd)
-		if wm:
-			return wm
 	for part in tree_parts(s, sd, name_):
 		_append(out, part[0], 0, part[1], part[2])
 	return out

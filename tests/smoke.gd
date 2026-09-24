@@ -86,6 +86,7 @@ func _ready() -> void:
 	print("bag=", GameState.bag, " fuse=", GameState.fuse(), " ledger=", GameState.ledger.keys())
 	await _world()
 	await _props()
+	await _actors()
 	await _ground()
 	await _menu()
 	await _plane()
@@ -160,6 +161,74 @@ func _world() -> void:
 	st.queue_free()
 	await frames(1)
 
+func _actors() -> void:
+	## a rigged model plays motions by NAME, found loosely in its clips, on the world clock; a
+	## motion with no clip is counted like a silent sound; a figure collides as a capsule
+	var root := Node3D.new()
+	root.name = "rig"
+	var sk := Skeleton3D.new()
+	sk.name = "Skeleton"
+	root.add_child(sk)
+	sk.add_bone("Hips")
+	sk.set_bone_rest(0, Transform3D(Basis(), Vector3(0, 1, 0)))
+	sk.reset_bone_poses()
+	var arrays := BoxMesh.new().get_mesh_arrays()
+	var n: int = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	var bones := PackedInt32Array()
+	var weights := PackedFloat32Array()
+	for i in n:
+		bones.append_array([0, 0, 0, 0])
+		weights.append_array([1.0, 0.0, 0.0, 0.0])
+	arrays[Mesh.ARRAY_BONES] = bones
+	arrays[Mesh.ARRAY_WEIGHTS] = weights
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var body_mi := MeshInstance3D.new()
+	body_mi.name = "Body"
+	body_mi.mesh = am
+	var skin := Skin.new()
+	skin.add_bind(0, Transform3D(Basis(), Vector3(0, -1, 0)))
+	body_mi.skin = skin
+	sk.add_child(body_mi)
+	body_mi.skeleton = NodePath("..")
+	var ap := AnimationPlayer.new()
+	ap.name = "AnimationPlayer"
+	root.add_child(ap)
+	var anim := Animation.new()
+	anim.length = 1.0
+	anim.loop_mode = Animation.LOOP_LINEAR
+	var tr := anim.add_track(Animation.TYPE_POSITION_3D)
+	anim.track_set_path(tr, "Skeleton:Hips")
+	anim.position_track_insert_key(tr, 0.0, Vector3(0, 1, 0))
+	anim.position_track_insert_key(tr, 1.0, Vector3(0, 1.5, 0))
+	var lib := AnimationLibrary.new()
+	lib.add_animation("Sitting Idle", anim)
+	ap.add_animation_library("", lib)
+	add_child(root)
+	var doc := GLTFDocument.new()
+	var st := GLTFState.new()
+	check(doc.append_from_scene(root, st) == OK and doc.write_to_filesystem(st, "user://smoke_rig.glb") == OK, "a rigged glb can be written")
+	Prop.search_paths = ["user://"]
+	var p := Prop.make("smoke_rig", "figure", Vector3(0.5, 1.7, 0.5))
+	add_child(p)
+	Prop.search_paths = ["res://assets/models/"]
+	check(p.actor != null, "a model with a skeleton gets an Actor")
+	if p.actor:
+		check(p.actor.player.callback_mode_process == AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL, "it plays on the world clock, not the monitor's")
+		check(p.actor.play("sit"), "\"Sitting Idle\" plays the motion \"sit\"")
+		check(not p.actor.play("row") and Actor.missing.has("smoke_rig: row"), "a motion with no clip is counted, not faked")
+		p.act("sit", true)
+		check(p.actor.still and p.actor.clip != "", "a still figure holds its pose")
+	check(p.body != null and p.body.get_child(0) is CollisionShape3D and (p.body.get_child(0) as CollisionShape3D).shape is CapsuleShape3D, "a figure collides as a capsule")
+	var plain := Prop.make("nothing_moves_here", "box")
+	add_child(plain)
+	plain.act("walk")
+	check(plain.actor == null, "a placeholder ignores motions")
+	Actor.missing.erase("smoke_rig: row")
+	for x in [p, plain, root]:
+		x.queue_free()
+	await frames(1)
+
 func _props() -> void:
 	## a slot wears a placeholder until a glb with its name exists
 	var p := Prop.make("nothing_here", "box", Vector3(1, 2, 1), Color.RED)
@@ -191,6 +260,7 @@ func _props() -> void:
 	Prop.search_paths = ["res://assets/models/"]
 	check(not real.is_placeholder, "a slot with a model shows the model")
 	check(real.body != null, "and the model has collision")
+	check(real.body != null and (real.body.get_child(0) as CollisionShape3D).shape is BoxShape3D, "a small model collides as one box, not a trimesh")
 	var m := Prop.mesh_of("tree_b", Vector3(2.4, 7.0, 2.4), 3)
 	check(m.get_surface_count() == 3, "a tree becomes one mesh for the forest")
 	# four variants must be four SILHOUETTES, not four seeds: 480 copies of one cone is the

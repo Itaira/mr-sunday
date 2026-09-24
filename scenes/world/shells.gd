@@ -54,8 +54,9 @@ static func boat(p: Prop) -> void:
 	box_on(p, Vector3(0.05, 0.05, 2.6), Vector3(1.1, 0.5, 0.2), wood, Vector3(0, 0, -25), false)
 
 static func figure_seated(p: Prop) -> void:
-	## a seated figure: a dark, lower shape, no face
+	## a seated figure: a dark, lower shape, no face. A real model sits instead.
 	if not p.is_placeholder:
+		p.act("sit")
 		return
 	var dark := Prop.unlit_material(P.NIGHT.darkened(0.6))
 	box_on(p, Vector3(0.44, 0.5, 0.5), Vector3(0, 0.25, 0.05), dark, Vector3.ZERO, false)     # lap

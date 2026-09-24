@@ -11,6 +11,7 @@ class_name Scatter
 extends Node3D
 
 const P := preload("res://scripts/autoload/palette.gd")
+const VISIBLE := 70.0
 
 static func make(terrain: Terrain, slot: String, want: int, size: Vector3, seed_v: int,
 		area := Rect2(), min_gap := 1.2, keep_off_paths := 0.0, exclusions := [], circles := []) -> Scatter:
@@ -60,15 +61,13 @@ static func make(terrain: Terrain, slot: String, want: int, size: Vector3, seed_
 		xforms.append(Transform3D(basis.scaled(Vector3(sc, sc * rng.randf_range(0.8, 1.25), sc)), Vector3(x, y - 0.03, z)))
 	if xforms.is_empty():
 		return s
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = Prop.mesh_of(slot, size, seed_v)
-	mm.instance_count = xforms.size()
-	for i in xforms.size():
-		mm.set_instance_transform(i, xforms[i])
-	var mmi := MultiMeshInstance3D.new()
-	mmi.name = slot
-	mmi.multimesh = mm
-	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	s.add_child(mmi)
+	# in grid squares like the wood, and gone past VISIBLE metres: a stump that far off is a few
+	# pixels of fog, and drawing hundreds of them is most of what the web build would spend.
+	var mesh := Prop.mesh_of(slot, size, seed_v)
+	var chunks := Forest.chunked(xforms, Forest.CHUNK)
+	for key in chunks:
+		var mmi := Forest.multimesh(mesh, chunks[key], "%s_%d_%d" % [slot, key.x, key.y])
+		mmi.visibility_range_end = VISIBLE
+		mmi.visibility_range_end_margin = 6.0
+		s.add_child(mmi)
 	return s

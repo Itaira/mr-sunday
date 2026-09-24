@@ -15,7 +15,9 @@ Figures (humanoid): rigged, their motions baked in and named after the motions t
 ("idle", "sit", "row"), and written straight to assets/models/<slot>.glb. Library motions are ids
 from Meshy's animation library; anything else is a text prompt for Text to Motion.
 """
-import base64, json, os, struct, sys, time, urllib.request, urllib.error
+import json, os, struct, sys, time, urllib.request, urllib.error
+from glb import read_glb, write_glb, repack
+from grade import grade
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -152,34 +154,9 @@ def figure(slot, spec, st):
         clips.append((f, []))
     dst = os.path.join(ROOT, "assets", "models", slot + ".glb")
     merge(clips, dst)
-    print("  wrote", os.path.relpath(dst, ROOT))
+    print("  wrote", os.path.relpath(dst, ROOT), "-", grade(dst))
 
 # --- glb: rename clips after motions, and gather clips from files that share one rig ----------------
-def read_glb(path):
-    data = open(path, "rb").read()
-    assert data[:4] == b"glTF", path + " is not a glb"
-    js, binc, off = None, b"", 12
-    while off < len(data):
-        n, kind = struct.unpack_from("<II", data, off)
-        chunk = data[off + 8: off + 8 + n]
-        if kind == 0x4E4F534A:
-            js = json.loads(chunk)
-        elif kind == 0x004E4942:
-            binc = chunk
-        off += 8 + n
-    return js, bytearray(binc)
-
-def write_glb(path, js, binc):
-    j = json.dumps(js, separators=(",", ":")).encode()
-    j += b" " * (-len(j) % 4)
-    binc = bytes(binc) + b"\0" * (-len(binc) % 4)
-    js_len = 12 + 8 + len(j) + (8 + len(binc) if binc else 0)
-    with open(path, "wb") as f:
-        f.write(struct.pack("<III", 0x46546C67, 2, js_len))
-        f.write(struct.pack("<II", len(j), 0x4E4F534A) + j)
-        if binc:
-            f.write(struct.pack("<II", len(binc), 0x004E4942) + binc)
-
 def merge(clips, dst):
     """the first file is the base (mesh, skin, its clips); later files add only their clips, whose
     channels point at nodes by index, so every file must be the same rig exported the same way"""
@@ -214,7 +191,7 @@ def merge(clips, dst):
                     s[k] = accs[a]
             base.setdefault("animations", []).append(anim)
     _metres(base, binc)
-    write_glb(dst, base, _repack(base, binc))
+    write_glb(dst, base, repack(base, binc))
 
 def _floats(js, binc, a):
     """(offset, count) of an accessor's float data, for editing in place"""
@@ -261,55 +238,6 @@ def _metres(js, binc):
                 off, n = _floats(js, binc, a)
                 vals = [v * k for v in struct.unpack_from(f"<{n}f", binc, off)]
                 struct.pack_into(f"<{n}f", binc, off, *vals)
-
-def _repack(js, binc):
-    """a new binary chunk holding only the views still used; PNG textures without alpha become JPEG"""
-    used = {acc["bufferView"] for acc in js["accessors"] if "bufferView" in acc}
-    used |= {im["bufferView"] for im in js.get("images", []) if "bufferView" in im}
-    swap = {}
-    for im in js.get("images", []):
-        if im.get("mimeType") == "image/png" and "bufferView" in im:
-            jpg = _jpeg(bytes(_view(js, binc, im["bufferView"])))
-            if jpg:
-                swap[im["bufferView"]] = jpg
-                im["mimeType"] = "image/jpeg"
-    out, remap, views = bytearray(), {}, []
-    for i, bv in enumerate(js["bufferViews"]):
-        if i not in used:
-            continue
-        data = swap.get(i) or _view(js, binc, i)
-        out += b"\0" * (-len(out) % 4)
-        nb = dict(bv, byteOffset=len(out), byteLength=len(data), buffer=0)
-        out += data
-        remap[i] = len(views)
-        views.append(nb)
-    js["bufferViews"] = views
-    for acc in js["accessors"]:
-        if "bufferView" in acc:
-            acc["bufferView"] = remap[acc["bufferView"]]
-    for im in js.get("images", []):
-        if "bufferView" in im:
-            im["bufferView"] = remap[im["bufferView"]]
-    js["buffers"] = [{"byteLength": len(out)}]
-    return out
-
-def _view(js, binc, i):
-    bv = js["bufferViews"][i]
-    o = bv.get("byteOffset", 0)
-    return binc[o:o + bv["byteLength"]]
-
-def _jpeg(png):
-    try:
-        from PIL import Image
-        import io
-    except ImportError:
-        return None
-    im = Image.open(io.BytesIO(png))
-    if im.mode in ("RGBA", "LA") and im.getchannel("A").getextrema()[0] < 255:
-        return None  # real transparency: keep the PNG
-    buf = io.BytesIO()
-    im.convert("RGB").save(buf, "JPEG", quality=88)
-    return buf.getvalue()
 
 def _rename(js, motions):
     anims = js.get("animations", [])

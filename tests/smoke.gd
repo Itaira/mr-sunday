@@ -261,6 +261,21 @@ func _props() -> void:
 	check(not real.is_placeholder, "a slot with a model shows the model")
 	check(real.body != null, "and the model has collision")
 	check(real.body != null and (real.body.get_child(0) as CollisionShape3D).shape is BoxShape3D, "a small model collides as one box, not a trimesh")
+	# every model in the game went through tools/forge/grade.py: one look, whatever made it
+	for f in DirAccess.get_files_at("res://assets/models/"):
+		if not f.ends_with(".glb"):
+			continue
+		var bytes := FileAccess.get_file_as_bytes("res://assets/models/" + f)
+		var js: Variant = JSON.parse_string(bytes.slice(20, 20 + bytes.decode_u32(12)).get_string_from_utf8())
+		var graded: bool = js is Dictionary and js.get("asset", {}).get("extras", {}).has("graded")
+		check(graded, "%s is graded (run tools/forge/grade.py)" % f)
+		var slot := f.get_basename()
+		var fig := Prop.make(slot, "box")
+		add_child(fig)
+		if fig.actor:  # Meshy's rigs come in centimetres; a figure a hundred times too small collides as a speck
+			var h := Prop._local_aabb(fig.mesh_root.get_child(0)).size.y
+			check(h > 0.3 and h < 3.0, "%s is measured in metres (%.2f m tall)" % [slot, h])
+		fig.queue_free()
 	var m := Prop.mesh_of("tree_b", Vector3(2.4, 7.0, 2.4), 3)
 	check(m.get_surface_count() == 3, "a tree becomes one mesh for the forest")
 	# four variants must be four SILHOUETTES, not four seeds: 480 copies of one cone is the

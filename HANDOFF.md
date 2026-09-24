@@ -77,7 +77,10 @@ ends and the menu corrupts.
   reverb and never muffles under the squint. Every `Sound` call no-ops on a null stream and is
   counted.
 - Every thing is a `Prop` slot; placeholders keep `resource_name = "placeholder"` and are counted in
-  the dev bar. Figures are dark capsules, never a face.
+  the dev bar. Figure *placeholders* are dark capsules, never a face. Real figures follow
+  art-direction rule 9: the Guide and the plane wear white face masks; only the old man has a face.
+- **Grounded realism** (decided 2026-09-24): real materials, nothing glossy, nothing loud.
+  `tools/forge/grade.py` enforces it on every model and smoke fails an ungraded one.
 - **Models may be stock or generated** (decided 2026-09-24): AI image-to-3D, CC0 libraries, Mixamo
   and mocap are all allowed for models and animation. A rigged `.glb` gets an `Actor`; scenes ask
   for motions by name (`prop.act("sit")`). See [models.md](docs/models.md) and

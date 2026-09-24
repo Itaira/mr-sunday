@@ -12,9 +12,9 @@ the rebuild is `superpowers/specs/2026-09-09-lit-island-design.md`.
 | Renderer | Forward+ on desktop; the web build falls back to GL Compatibility through the per-platform project setting. One `Environment` builder (`Look`) hides the difference. |
 | The island | A real, rendered, lit 3D place in the manner of Firewatch and Outer Wilds: terrain, a wood by the hundred, real light and shadow, thick coloured fog, a furnished cabin you walk into. |
 | Heaven | The scrapbook. Everything the eyeless Guide drew (the 2026-09-08 thesis) moves past the gate, at twelve frames a second. The old kit is intact in `scenes/heaven/paper/`. |
-| The living world | Unchanged from the bible: clean, even, correct, full rate. The plane and the kitchen are built in it. |
+| The living world | Unchanged from the bible: clean, even, correct, full rate. The plane and the kitchen are built in it. **Same models and grade as the island** (2026-09-24); only the light is brighter and even. |
 | The moon | A Soul Eater moon: fat crescent, one heavy-lidded eye, a long nose, a grin full of square teeth, drool at the corners. Its grin is the fuse. |
-| Models | **Revised 2026-09-24:** stock and generated models and animation are allowed (AI image-to-3D, CC0 libraries, Mixamo, mocap). Every object is still a slot; a glTF named for the slot replaces the placeholder with no code change. See [models.md](models.md). |
+| Models | **Revised 2026-09-24:** stock and generated models and animation are allowed (AI image-to-3D, CC0 libraries, Mixamo, mocap), in **grounded realism**: rule 4 and rule 9 below. Every object is still a slot; a glTF named for the slot replaces the placeholder with no code change. See [models.md](models.md). |
 | Controls | Full first person: free mouse-look, pitch, WASD, jump on space, E reaches, the squint on the held right mouse button. |
 | Colours | Red stays reserved for his hands. Airline blue and green lose their reservation; the island is full of both. |
 
@@ -38,9 +38,11 @@ Guide sees.
 3. **Cold and warm.** Cold blue and sick green for the island's lights: lanterns in the trees, the
    well behind the cabin, under the hatch, the castle's foot. Warm tallow only from the cabin
    window, the lamp and the fire. Warm means someone is there.
-4. **Strong silhouettes, hard shadows, painted sky.** A model may bring its own textures and normal
-   maps (revised 2026-09-24), but it must still read by silhouette and light first. Keep one style
-   across sources: generate from one concept sheet, one palette.
+4. **Grounded realism, hard shadows, painted sky** (decided 2026-09-24). Models are real things
+   with real materials: photo-scanned or photoreal generated, weathered, with their own textures.
+   Two limits hold them together, enforced by `tools/forge/grade.py` on every model: **nothing is
+   glossy** (roughness never below 0.7; metal stays metal, dull) and **nothing is loud** (colour 20%
+   toward grey). They must still read by silhouette and light first.
 5. **Dark on purpose.** Exposure sits low. Three lit steps: the thing you can reach is lit; the
    thing you should notice is lit differently; the rest is fog.
 6. **Nothing moves while watched.** The dog leads, the old man turns, the passenger vanishes, only
@@ -49,6 +51,15 @@ Guide sees.
    crayon tint. It costs a little fuse. Held too long, a real reset.
 8. **Placeholders are honest.** Every placeholder material is named `placeholder`; figures are
    dark unlit capsules with no face; the dev bar counts the slots still waiting for a model.
+9. **Faces that aren't theirs** (decided 2026-09-24). The Guide and the people on the plane wear
+   white porcelain masks shaped like a face, a little too large, tied on with black cord. The
+   Guide's has closed carved eyelids and no eye holes: he has no face to see with. The passenger's
+   and the attendant's have round eye holes, and behind the passenger's his real eyes are open
+   and staring, asleep. **The old man is the one real face**: eighty, gaunt, frozen in terror, an
+   old scar through one eyebrow and cheek. He is the protagonist from a later loop, so the scar's
+   side must match the eyepatch man's patch (the concept put it on his right). Her face is never
+   seen: her back is turned. The traveler's is in the shadow of her hood. None of these is
+   photographed, so the mirror's face stays the first photographed face in the game.
 
 Allowed post-processing: glow, ACES tonemap, contrast and saturation adjustment, light SSAO,
 grain in the squint. Still forbidden: screen shake, glitch overlays, chromatic aberration,

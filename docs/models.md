@@ -160,7 +160,13 @@ both desktop (S3TC) and mobile (ETC2) texture compression.
 | `plate` | the dream ×2 | | 0.28 × 0.02 × 0.28 |
 | `moon` | the sky | drawn at runtime; a `moon.png` (512², face on transparent) replaces it | |
 
-Figure placeholders are an unlit dark capsule. Real figures must never get a face either.
+Figure placeholders are an unlit dark capsule. Real figures follow art-direction rule 9: the Guide
+and the people on the plane wear white face masks, her back is turned, the traveler's face is in
+her hood's shadow, and only the old man shows a face.
+
+Every model is graded (`tools/forge/grade.py`: roughness at least 0.7, colour 20% toward grey)
+after the forge; `meshy.py` grades its figures itself. Smoke fails a model that isn't graded, and
+a rigged figure that isn't measured in metres.
 
 
 ## Ground cover slots (added 2026-09-10)

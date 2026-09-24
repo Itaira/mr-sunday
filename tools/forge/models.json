@@ -70,5 +70,10 @@
     "src": "polyhaven:painted_wooden_chair_01",
     "tris": 3000,
     "yaw": 180
+  },
+  "stump": {
+    "src": "res://build/sources/meshy/stump.glb",
+    "tris": 1200,
+    "height": 0.55
   }
 }

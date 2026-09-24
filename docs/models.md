@@ -25,16 +25,30 @@ source fills which slot (`src`, `tris`, `yaw`, `height`, `scale`, `scale_xyz`, `
     godot --headless --path . res://tools/forge/forge.tscn -- stove lamp
     godot --path . res://tools/forge/look.tscn -- stove    # turntable PNGs → build/look/
 
-Filled from Poly Haven (CC0, photo-scanned) so far: stove, bed, table, chair, lamp, fire, bag,
+Filled from Poly Haven (CC0, photo-scanned): stove, bed, table, chair, lamp, fire, bag,
 log, fern, rocks, the kitchen's table and chair. See `assets/models/CREDITS.md`. Poly Haven's
 trees are millions of triangles and its stumps read as mounds, so trees, stumps, the cabin, the
 boat, the gate and every figure still wait for generated models.
 
-`tools/forge/generate.py <slot>…` generates them: FLUX.1-schnell (Apache-2.0) draws a concept from
-`tools/forge/prompts.json`, TRELLIS.2 (MIT) turns it into a textured model, and the slot is added
-to the forge manifest. Both run on free Hugging Face Spaces and need a free token in the
-environment variable `HF_TOKEN` (the anonymous GPU quota is shared and usually spent). Figures come
-out unrigged: rig them (Mixamo, AccuRig, Meshy) before they can play motions.
+**The Meshy route (paid, the one in use).** `tools/forge/meshy.py` needs `MESHY_API_KEY`:
+
+    tools/forge/meshy.py concept guide cabin     # a concept image each (6 credits): look first
+    tools/forge/meshy.py model guide cabin       # model (30); figures also rig (5) and motions (3 each)
+    tools/forge/meshy.py balance
+
+A thing's model lands in `build/sources/meshy/` and in the forge manifest; forge it as above. A
+figure is rigged and written straight to `assets/models/<slot>.glb` with its clips inside, each
+named after the motion it plays (`idle`, `sit`, `row`), so the Actor finds it without aliases. A
+figure's `motions` in `prompts.json` maps a motion to a Meshy animation-library id (a number) or
+to a Text to Motion prompt (`{"prompt", "duration"}`, 13 credits) for what the library lacks:
+rowing, stirring, warming hands, clasped hands. Task ids are kept in `build/sources/meshy/<slot>.json`,
+so an interrupted run resumes without paying twice. Meshy deletes outputs after 3 days; the script
+downloads at once. The dog has `"rig": false` until quadruped rigging is tried: the library has
+no dog motions.
+
+**The free route.** `tools/forge/generate.py <slot>…`: FLUX.1-schnell (Apache-2.0) draws the
+concept, TRELLIS.2 (MIT) makes the model, both on free Hugging Face Spaces with `HF_TOKEN`. The
+free GPU quota covers about one model a day, and its figures come out unrigged.
 
 ## Figures: rigs, motions and clips
 

@@ -19,3 +19,10 @@ CC0 (public domain, https://polyhaven.com/license): no attribution required; lis
 | `rock_c` | [Poly Haven: stone_01](https://polyhaven.com/a/stone_01) (CC0) |
 | `kitchen_table` | [Poly Haven: dining_table](https://polyhaven.com/a/dining_table) (CC0) |
 | `kitchen_chair` | [Poly Haven: painted_wooden_chair_01](https://polyhaven.com/a/painted_wooden_chair_01) (CC0) |
+
+Generated with [Meshy](https://www.meshy.ai) on a paid plan (outputs owned by the user, commercial
+use allowed) by `tools/forge/meshy.py` from the prompts in `tools/forge/prompts.json`:
+
+| Slot | Source |
+|---|---|
+| `stump` | Meshy: nano-banana-2 concept → image-to-3D (Meshy 7.1), forged to 1.2k triangles |

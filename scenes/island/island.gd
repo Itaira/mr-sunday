@@ -135,6 +135,7 @@ func _build_shore() -> void:
 	guide.position = Vector3(0.0, 0.25, 0.4)
 	guide.rotation_degrees.y = 180.0
 	boat.add_child(guide)
+	guide.act("idle")
 	hotspot(guide, "the man in the boat", func(): _line(L.shore.guide, 3.2), 4.0)
 	for i in 5:
 		var r := Prop.make("rock_%s" % ["a", "b", "c"][i % 3], "rock", Vector3(0.9 + (i % 2) * 0.5, 0.7, 1.0))
@@ -166,6 +167,7 @@ func _build_fork() -> void:
 	# the dog, only at the edge of the lens
 	_dog = Prop.make("dog", "figure", Vector3(0.4, 0.6, 1.0), Color.WHITE, false)
 	_place(_dog, DOG_START.x, DOG_START.z)
+	_dog.act("look_back")
 	zone("fork", Vector2(1.0, -12.0), 6.5, _enter_fork)
 	zone("wood", Vector2(-10.0, -24.0), 8.0, _enter_left)
 
@@ -336,6 +338,7 @@ func _furnish(hw: float, hd: float, front: float, back: float) -> void:
 	_old_man.position = Vector3(C.x - 1.6, 0.12, C.z - 1.4)
 	_old_man.rotation_degrees.y = 170.0 + 18.0 * _visits
 	world.add_child(_old_man)
+	_old_man.act("sit_ground", true)   # he does not move while he is watched. at all.
 	hotspot(_old_man, "the old man", _old_man_speaks)
 	var locked := Prop.make("door_locked", "plank", Vector3(0.9, 2.0, 0.08), P.WOOD.darkened(0.2))
 	locked.position = Vector3(C.x + 1.3, 0.12, back + 0.2)
@@ -434,7 +437,8 @@ func _build_road() -> void:
 	hotspot(fire, "the fire", func(): _line(L.road.fire), 3.2)
 	light(Vector3(FIRE.x, 0.9, FIRE.z), P.TALLOW, 5.0, 11.0, 0.35, true)
 	var traveler := Prop.make("traveler", "figure", Vector3(0.6, 1.7, 0.6))
-	_place(traveler, FIRE.x + 1.3, FIRE.z - 0.9, 200.0)
+	_place(traveler, FIRE.x + 1.3, FIRE.z - 0.9, 305.0)   # facing the fire (models face +Z)
+	traveler.act("warm")
 	hotspot(traveler, "the traveler", _traveler)
 	_bread = Prop.make("bread", "box", Vector3(0.3, 0.15, 0.2), P.KITCHEN.lightened(0.2), false)
 	_place(_bread, FIRE.x - 0.9, FIRE.z + 1.0, 0.0, 0.02)
@@ -449,6 +453,7 @@ func _build_road() -> void:
 	_guide.model_name = "guide"
 	_place(_guide, FIRE.x - 3.0, FIRE.z + 2.0)
 	_guide.visible = false
+	_guide.act("idle")
 	zone("road", Vector2(FIRE.x - 1.0, FIRE.z + 1.0), 9.0, _enter_road)
 
 func _build_gate() -> void:
@@ -627,6 +632,8 @@ func _process(delta: float) -> void:
 				var p := a.lerp(b, _dog_t)
 				_dog.position = Vector3(p.x, terrain.height_at(p.x, p.z), p.z)
 				_dog.rotation_degrees.y = [12.0, -34.0, 6.0, -18.0][int(_dog_t * 4.0) % 4]
+				# and he is found in a different pose at each place: sitting, looking back, standing
+				_dog.act(["sit", "look_back", "stand", "look_back"][int(_dog_t * 4.0) % 4])
 			if _dog_phase == "fork" and _dog_t > 0.08 and not _claws_said and subtitle.text == "" and in_zone("fork"):
 				_claws_said = true
 				_line(L.fork.claws, 2.4)
@@ -786,7 +793,7 @@ func _guide_returns() -> void:
 	var fwd := Vector3(-sin(yaw), 0, -cos(yaw))
 	var p := player.global_position + fwd * 2.2 + left * 1.3
 	_guide.position = Vector3(p.x, terrain.height_at(p.x, p.z), p.z)
-	_guide.rotation_degrees.y = player.yaw + 180.0
+	_guide.rotation_degrees.y = player.yaw   # models face +Z: this turns him to face you
 	_guide.visible = true
 	say(L.road.guide_back)
 	await wait(2.2)

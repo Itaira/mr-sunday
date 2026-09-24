@@ -14,7 +14,7 @@ the rebuild is `superpowers/specs/2026-09-09-lit-island-design.md`.
 | Heaven | The scrapbook. Everything the eyeless Guide drew (the 2026-09-08 thesis) moves past the gate, at twelve frames a second. The old kit is intact in `scenes/heaven/paper/`. |
 | The living world | Unchanged from the bible: clean, even, correct, full rate. The plane and the kitchen are built in it. |
 | The moon | A Soul Eater moon: fat crescent, one heavy-lidded eye, a long nose, a grin full of square teeth, drool at the corners. Its grin is the fuse. |
-| Models | The user models in Blender. Every object is a slot; a glTF named for the slot replaces the placeholder with no code change. See [models.md](models.md). |
+| Models | **Revised 2026-09-24:** stock and generated models and animation are allowed (AI image-to-3D, CC0 libraries, Mixamo, mocap). Every object is still a slot; a glTF named for the slot replaces the placeholder with no code change. See [models.md](models.md). |
 | Controls | Full first person: free mouse-look, pitch, WASD, jump on space, E reaches, the squint on the held right mouse button. |
 | Colours | Red stays reserved for his hands. Airline blue and green lose their reservation; the island is full of both. |
 
@@ -38,8 +38,9 @@ Guide sees.
 3. **Cold and warm.** Cold blue and sick green for the island's lights: lanterns in the trees, the
    well behind the cabin, under the hatch, the castle's foot. Warm tallow only from the cabin
    window, the lamp and the fire. Warm means someone is there.
-4. **Simple shapes, hard shadows, painted sky.** Low-poly forms, flat shading, one roughness. No
-   texture packs, no normal maps. The detail is in the silhouette and the light.
+4. **Strong silhouettes, hard shadows, painted sky.** A model may bring its own textures and normal
+   maps (revised 2026-09-24), but it must still read by silhouette and light first. Keep one style
+   across sources: generate from one concept sheet, one palette.
 5. **Dark on purpose.** Exposure sits low. Three lit steps: the thing you can reach is lit; the
    thing you should notice is lit differently; the rest is fog.
 6. **Nothing moves while watched.** The dog leads, the old man turns, the passenger vanishes, only
@@ -50,8 +51,8 @@ Guide sees.
    dark unlit capsules with no face; the dev bar counts the slots still waiting for a model.
 
 Allowed post-processing: glow, ACES tonemap, contrast and saturation adjustment, light SSAO,
-grain in the squint. Still forbidden: screen shake, glitch overlays, chromatic aberration, stock
-models, generated images, jump-scares.
+grain in the squint. Still forbidden: screen shake, glitch overlays, chromatic aberration,
+jump-scares. (Stock and generated *models* are allowed since 2026-09-24; audio is not.)
 
 ### The moon
 

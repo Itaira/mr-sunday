@@ -15,7 +15,7 @@ Read in this order: `README.md`, `docs/main.md`, `docs/art-direction.md`,
   `deploy`. Live: https://mr-sunday-eight.vercel.app/ (bible) and `/play/` (game).
 - Godot 4.7.2 standard. **Forward+ on desktop, GL Compatibility on web** via
   `rendering/renderer/rendering_method.web`. Web export without threads. Don't change these.
-- `tools/smoke.sh` — **168 checks, expect `errors=0`**. Run before every push; add each new scene.
+- `tools/smoke.sh` — **177 checks, expect `errors=0`**. Run before every push; add each new scene.
 - `tools/shots.sh all` renders a PNG per spot into `build/shots/`. Look at them before every push.
 
 Local (Godot at `/Applications/Godot.app/Contents/MacOS/Godot`):
@@ -78,6 +78,10 @@ ends and the menu corrupts.
   counted.
 - Every thing is a `Prop` slot; placeholders keep `resource_name = "placeholder"` and are counted in
   the dev bar. Figures are dark capsules, never a face.
+- **Models may be stock or generated** (decided 2026-09-24): AI image-to-3D, CC0 libraries, Mixamo
+  and mocap are all allowed for models and animation. A rigged `.glb` gets an `Actor`; scenes ask
+  for motions by name (`prop.act("sit")`). See [models.md](docs/models.md) and
+  [the pipeline report](reports/Free%203D%20model%20pipeline%20for%20Godot.md).
 - Lights have story reasons: cold blue and sick green for what should not be there, tallow for the
   window, the lamp, the fire. The moon is the only sky light. Fog is a material.
 - Every colour goes through `palette.gd`. Heaven paints only from `Palette.SNAP_SET`.
@@ -166,8 +170,8 @@ Four recommendations from the art audit were checked against the project's own d
 ## What not to do
 
 - Don't add jump-scares, screen shake, glitch overlays, chromatic aberration.
-- Don't use stock or generated assets — **including audio**. Boxes with a `placeholder` material,
-  and honest silence, are the rule.
+- Don't use stock or generated **audio**. Honest silence is the rule there. (Models and animation
+  may be stock or generated since 2026-09-24; placeholders stay honest until they are replaced.)
 - Don't rewrite the bible's content; extend it, consistent with "The night".
 - Don't switch renderer, engine version, or the deploy pipeline without asking.
 - Don't invent a mechanic for an object the bible doesn't give one to. Decide it in the bible first.

@@ -14,7 +14,7 @@ do next, see [HANDOFF.md](../HANDOFF.md).
   frames a second. The squint bridges them. See [art direction](art-direction.md).
 - Verbs: **E reaches**, **F tidies**, **right mouse held squints**. There is no control strip — a
   verb is taught once, on the thing it applies to.
-- `tests/smoke.gd` walks every scene headless — **168 checks, `errors=0`**. `tools/shots.sh` takes a
+- `tests/smoke.gd` walks every scene headless — **177 checks, `errors=0`**. `tools/shots.sh` takes a
   screenshot per spot; `debug=squint` holds the squint so the second layer can be judged.
 - Everything on screen is still a placeholder: `assets/models/` and `assets/audio/` are both empty,
   by the no-stock-assets rule. The dev bar counts the model slots and the silent sounds.
@@ -46,7 +46,7 @@ unconnected. The work was wiring, not authoring.
 - [Art audit](art-audit.md) — the build measured against the references. **Read its hard calls and
   its refuted list before doing look work**: four of its own findings turned out to contradict the
   project's design.
-- [Models](models.md) — the slot list, the ground-cover slots, the Blender checklist.
+- [Models](models.md) — the slot list, where models come from, motions and clips, the export checklist.
 - [Mechanics proposals](mechanics-proposals.md) — the eight approved additions and which are built.
 - [Visual references](research/visual-references.md) and [mechanics references](research/mechanics-references.md).
 - Specs and plans: `superpowers/specs/`, `superpowers/plans/`.
@@ -66,7 +66,9 @@ unconnected. The work was wiring, not authoring.
 - The island is real; Heaven is paper. **The squint is the only way the Heaven look reaches the
   island** — that is specified, not an oversight.
 - Red is reserved for his hands. The moon's grin is the fuse; hunger is never a number.
-- No jump-scares, screen shake, glitch overlays, or stock and generated assets — **audio included**.
+- No jump-scares, screen shake, glitch overlays, or stock and generated **audio**.
+- Models and animation may be stock or generated (2026-09-24): AI image-to-3D, CC0 libraries,
+  Mixamo, mocap. See [models](models.md) and the [pipeline report](../reports/Free%203D%20model%20pipeline%20for%20Godot.md).
 
 ## Next milestone
 

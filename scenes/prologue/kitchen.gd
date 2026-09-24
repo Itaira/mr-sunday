@@ -70,9 +70,12 @@ func _build_world() -> void:
 	_her.rotation_degrees.y = 180.0   # her back to him
 	world.add_child(_her)
 	hotspot(_her, "her", func(): _look("her", L.her_again if _looked.has("her") else L.her), 4.0)
-	var sway := create_tween().set_loops().set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
-	sway.tween_property(_her, "rotation_degrees:y", 176.0, 1.3)
-	sway.tween_property(_her, "rotation_degrees:y", 184.0, 1.3)
+	_her.act("stir")
+	if _her.actor == null:
+		# the placeholder can only sway; a real model stirs and sways in its own clip
+		var sway := create_tween().set_loops().set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
+		sway.tween_property(_her, "rotation_degrees:y", 176.0, 1.3)
+		sway.tween_property(_her, "rotation_degrees:y", 184.0, 1.3)
 	var dog := Prop.make("dog", "none", Vector3.ONE, Color.WHITE, false)
 	if dog.is_placeholder:
 		Shells.box_on(dog, Vector3(0.36, 0.3, 0.9), Vector3(0, 0.15, 0), Prop.unlit_material(P.NIGHT.darkened(0.5)), Vector3.ZERO, false)
@@ -80,6 +83,7 @@ func _build_world() -> void:
 	dog.position = Vector3(0.25, 0, 0.35)
 	dog.rotation_degrees.y = 30.0
 	world.add_child(dog)
+	dog.act("lie")   # under the table
 	hotspot(dog, "the dog", func(): _look("dog", L.dog), 3.0)
 	var his := Prop.make("plate", "cylinder", Vector3(0.28, 0.02, 0.28), P.PAPER, false)
 	his.position = Vector3(0, 0.79, 0.62)

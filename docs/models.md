@@ -3,7 +3,82 @@
 Every object in the rendered world is a **slot** (`scenes/world/prop.gd`, class `Prop`). A slot
 shows a placeholder built from simple shapes until a file named `assets/models/<slot>.glb` exists;
 then it shows that file. Nothing else changes. The dev bar (top-left in debug builds) counts how
-many slots on the current scene still wear a placeholder.
+many slots on the current scene still wear a placeholder, and how many motions had no clip.
+
+## Where models come from (2026-09-24)
+
+Stock and generated models and animation are allowed. The researched pipeline, with licences to
+check, is in [`reports/Free 3D model pipeline for Godot.md`](../reports/Free%203D%20model%20pipeline%20for%20Godot.md).
+In short: concept image → image-to-3D (Meshy / Tripo, or open weights) → remesh → auto-rig →
+`.glb`; stock clips from Mixamo and the CC0 Quaternius Universal Animation Library; odd clips
+(rowing, stirring) from video mocap; props from CC0 libraries (Poly Haven) or phone scans.
+
+## The forge: sources into slots, without Blender
+
+`tools/forge/` turns a source model into a slot-ready `.glb`: it bakes every mesh into one model,
+turns and scales it, puts the origin at the feet, cuts it to a triangle budget with Godot's own
+mesh simplifier, and embeds the textures. One manifest, `tools/forge/models.json`, says which
+source fills which slot (`src`, `tris`, `yaw`, `height`, `scale`, `scale_xyz`, `keep`,
+`image_format`).
+
+    tools/forge/polyhaven.py barrel_stove Lantern_01      # CC0 downloads → build/sources/
+    godot --headless --path . res://tools/forge/forge.tscn -- stove lamp
+    godot --path . res://tools/forge/look.tscn -- stove    # turntable PNGs → build/look/
+
+Filled from Poly Haven (CC0, photo-scanned) so far: stove, bed, table, chair, lamp, fire, bag,
+log, fern, rocks, the kitchen's table and chair. See `assets/models/CREDITS.md`. Poly Haven's
+trees are millions of triangles and its stumps read as mounds, so trees, stumps, the cabin, the
+boat, the gate and every figure still wait for generated models.
+
+`tools/forge/generate.py <slot>…` generates them: FLUX.1-schnell (Apache-2.0) draws a concept from
+`tools/forge/prompts.json`, TRELLIS.2 (MIT) turns it into a textured model, and the slot is added
+to the forge manifest. Both run on free Hugging Face Spaces and need a free token in the
+environment variable `HF_TOKEN` (the anonymous GPU quota is shared and usually spent). Figures come
+out unrigged: rig them (Mixamo, AccuRig, Meshy) before they can play motions.
+
+## Figures: rigs, motions and clips
+
+A `.glb` with a skeleton gets an **Actor** (`scenes/world/actor.gd`). Scenes never name clips; they
+ask for a **motion**, and the Actor finds a clip that plays it:
+
+| Motion | Who | Clip names it accepts (case, spaces and dashes ignored) |
+|---|---|---|
+| `idle` | the Guide on the shore and the road | idle, breathing idle, standing idle |
+| `walk` | (spare) | walk, walking |
+| `sit` | the passenger, any seated figure | sit, sitting, sitting idle, seated idle |
+| `sit_ground` | the old man (held still) | sit ground, sitting on ground |
+| `warm` | the traveler at the fire | warm, warming hands (falls back to sit_ground) |
+| `row` | the Guide in the boat | row, rowing |
+| `stir` | her, at the stove | stir, stirring, cooking |
+| `clasp` | the attendant | clasp, hands clasped (falls back to idle) |
+| `stand` / `sit` / `lie` / `look_back` | the dog | stand/idle, sit, lie/lying/lie down, look back |
+
+Where the Actor looks, in order: the model's own clips; then `assets/animations/<slot>.glb`; then
+the shared `assets/animations/humanoid.glb` (or `dog.glb` for the dog). Shared clips only fit
+models whose skeletons match, so import every humanoid — the characters **and** the animation
+files — with the same **BoneMap** (Advanced Import → Skeleton3D → Retarget → Bone Map, profile
+`SkeletonProfileHumanoid`). Mixamo files map automatically.
+
+- Clips are sampled on the world clock (`Step.world_t`, 15 a second), like everything that moves.
+- Changing motion **cuts**; it never blends. The dog is found in a new pose at each place.
+- Figures **face +Z**, the glTF convention (Mixamo, Meshy and Tripo all export that way).
+- Seated motions (`sit`, `row`) are played with the prop at the **seat's surface**; the Actor drops
+  the model by `seat_height` (0.45, the thwart 0.38), so export sitting clips with the feet on the
+  floor, as Mixamo does.
+- Use **In Place** clips. The scenes move figures by cutting between places, never by root motion.
+
+## Parts the scenes look for by name
+
+- `boat.glb`: `oar_l` and `oar_r`, each with its **origin at the oarlock** and the oar lying along
+  ±X. `Actor.row()` sweeps, dips and feathers them in time with the Guide's `row` clip. Optional:
+  `lantern_glow`, the lit glass, which the corrupted menu hides.
+
+## Collision
+
+A model's own collision wins: name a mesh `…-col`, `…-colonly` or `…-convcolonly` in Blender and
+the importer builds the body. Otherwise a figure gets a capsule, anything bigger than
+2.5 × 3 × 2.5 m (the cabin, the boat, the gate) gets its real shape, and everything else gets one
+box. The cabin **needs** its doorway open: if its trimesh blocks the door, give it `-colonly` walls.
 
 ## Export checklist (Blender)
 
@@ -16,7 +91,13 @@ many slots on the current scene still wear a placeholder.
 - Name the file exactly as the slot below. Lower case, underscores.
 
 Repeated slots (`tree_a`, `seat`, `chair`) use one mesh for every instance; the trees go into a
-MultiMesh, so keep `tree_*` under ~2k triangles each.
+MultiMesh cut into 32 m squares, so keep `tree_*` under ~2k triangles each and export each tree
+as **one mesh at the origin**, which lets the importer's LODs carry into the forest. Ground cover
+is not drawn past 70 m.
+
+Budgets for the web build (Compatibility renderer, unverified rules of thumb — profile it):
+figures 3–8k triangles, props 0.3–2k, textures 1k (512 for small props). The web export ships
+both desktop (S3TC) and mobile (ETC2) texture compression.
 
 ## Slots
 
@@ -65,7 +146,7 @@ MultiMesh, so keep `tree_*` under ~2k triangles each.
 | `plate` | the dream ×2 | | 0.28 × 0.02 × 0.28 |
 | `moon` | the sky | drawn at runtime; a `moon.png` (512², face on transparent) replaces it | |
 
-Figures are placeholders of a special kind: an unlit dark capsule. They must never get a face.
+Figure placeholders are an unlit dark capsule. Real figures must never get a face either.
 
 
 ## Ground cover slots (added 2026-09-10)

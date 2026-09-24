@@ -5,9 +5,45 @@ class_name Forest
 extends Node3D
 
 const VARIANTS := ["tree_a", "tree_b", "tree_c", "tree_d"]
+## the wood is cut into squares this many metres across, one MultiMesh per variant per square, so
+## the renderer can skip the squares behind him. One MultiMesh for the whole island is one huge
+## box that is always on screen: every tree drawn every frame, at full detail, on the web too.
+const CHUNK := 32.0
 
 var count := 0
 var trunks: Array = []      ## Vector3 per tree, at the feet
+
+static func chunked(xforms: Array, size: float) -> Dictionary:
+	## transforms grouped by the grid square their origin falls in
+	var out := {}
+	for xf in xforms:
+		var o: Vector3 = (xf as Transform3D).origin
+		var key := Vector2i(int(floor(o.x / size)), int(floor(o.z / size)))
+		if not out.has(key):
+			out[key] = []
+		out[key].append(xf)
+	return out
+
+static func multimesh(mesh: Mesh, xforms: Array, name_: String) -> MultiMeshInstance3D:
+	## one MultiMeshInstance3D standing at the middle of its instances, so its own position (which a
+	## visibility range measures from) is where its trees actually are
+	var c := Vector3.ZERO
+	for xf in xforms:
+		c += (xf as Transform3D).origin
+	c /= float(maxi(xforms.size(), 1))
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = xforms.size()
+	for j in xforms.size():
+		var xf: Transform3D = xforms[j]
+		mm.set_instance_transform(j, Transform3D(xf.basis, xf.origin - c))
+	var mmi := MultiMeshInstance3D.new()
+	mmi.position = c
+	mmi.name = name_
+	mmi.multimesh = mm
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	return mmi
 
 static func make(terrain: Terrain, want: int, exclusions: Array, circles: Array, seed_v: int, area := Rect2(), min_gap := 1.8, keep_off_paths := 0.0) -> Forest:
 	var f := Forest.new()
@@ -71,19 +107,13 @@ static func make(terrain: Terrain, want: int, exclusions: Array, circles: Array,
 		var list: Array = per_variant[i]
 		if list.is_empty():
 			continue
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
 		# a size per silhouette as well as a shape: a spire is tall and narrow, a snag is short.
 		var dims: Vector3 = [Vector3(1.7, 9.6, 1.7), Vector3(2.9, 8.0, 2.9), Vector3(1.5, 5.6, 1.5), Vector3(2.4, 7.0, 2.4)][i]
-		mm.mesh = Prop.mesh_of(VARIANTS[i], dims, seed_v + i * 17)
-		mm.instance_count = list.size()
-		for j in list.size():
-			mm.set_instance_transform(j, list[j])
-		var mmi := MultiMeshInstance3D.new()
-		mmi.name = VARIANTS[i]
-		mmi.multimesh = mm
-		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		f.add_child(mmi)
+		var mesh := Prop.mesh_of(VARIANTS[i], dims, seed_v + i * 17)
+		var chunks := chunked(list, CHUNK)
+		for key in chunks:
+			var group: Array = chunks[key]
+			f.add_child(multimesh(mesh, group, "%s_%d_%d" % [VARIANTS[i], key.x, key.y]))
 		for xf in list:
 			var cs := CollisionShape3D.new()
 			var sh := CylinderShape3D.new()

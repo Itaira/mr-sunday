@@ -13,6 +13,23 @@ In short: concept image → image-to-3D (Meshy / Tripo, or open weights) → rem
 `.glb`; stock clips from Mixamo and the CC0 Quaternius Universal Animation Library; odd clips
 (rowing, stirring) from video mocap; props from CC0 libraries (Poly Haven) or phone scans.
 
+## The forge: sources into slots, without Blender
+
+`tools/forge/` turns a source model into a slot-ready `.glb`: it bakes every mesh into one model,
+turns and scales it, puts the origin at the feet, cuts it to a triangle budget with Godot's own
+mesh simplifier, and embeds the textures. One manifest, `tools/forge/models.json`, says which
+source fills which slot (`src`, `tris`, `yaw`, `height`, `scale`, `scale_xyz`, `keep`,
+`image_format`).
+
+    tools/forge/polyhaven.py barrel_stove Lantern_01      # CC0 downloads → build/sources/
+    godot --headless --path . res://tools/forge/forge.tscn -- stove lamp
+    godot --path . res://tools/forge/look.tscn -- stove    # turntable PNGs → build/look/
+
+Filled from Poly Haven (CC0, photo-scanned) so far: stove, bed, table, chair, lamp, fire, bag,
+log, fern, rocks, the kitchen's table and chair. See `assets/models/CREDITS.md`. Poly Haven's
+trees are millions of triangles and its stumps read as mounds, so trees, stumps, the cabin, the
+boat, the gate and every figure still wait for generated models.
+
 ## Figures: rigs, motions and clips
 
 A `.glb` with a skeleton gets an **Actor** (`scenes/world/actor.gd`). Scenes never name clips; they

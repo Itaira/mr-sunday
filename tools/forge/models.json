@@ -1,0 +1,74 @@
+{
+  "_about": "slot -> source and budget. src: polyhaven:<id> (CC0) or a path to a .glb/.gltf. tris: triangle budget. yaw: degrees to turn so the front faces +Z. height: fit to this height in metres. scale: uniform scale. keep: only meshes whose node name contains this. scale_xyz: [x,y,z]. image_format: JPEG (default) or PNG for textures with alpha.",
+  "stove": {
+    "src": "polyhaven:barrel_stove",
+    "tris": 6000
+  },
+  "bed": {
+    "src": "polyhaven:vintage_day_bed",
+    "tris": 6000,
+    "yaw": 90
+  },
+  "table": {
+    "src": "polyhaven:wooden_table_02",
+    "tris": 4000
+  },
+  "chair": {
+    "src": "polyhaven:painted_wooden_chair_02",
+    "tris": 3000,
+    "height": 0.95
+  },
+  "lamp": {
+    "src": "polyhaven:Lantern_01",
+    "tris": 4000
+  },
+  "fire": {
+    "src": "polyhaven:stone_fire_pit",
+    "tris": 3000
+  },
+  "bag": {
+    "src": "polyhaven:vintage_suitcase",
+    "tris": 3000,
+    "keep": "suitcase_02",
+    "scale": 0.75
+  },
+  "log": {
+    "src": "polyhaven:dead_tree_trunk",
+    "tris": 1500
+  },
+  "fern": {
+    "src": "polyhaven:fern_02",
+    "tris": 1000,
+    "scale": 0.75,
+    "image_format": "PNG"
+  },
+  "rock_a": {
+    "src": "polyhaven:rock_07",
+    "tris": 2500,
+    "height": 0.7
+  },
+  "rock_b": {
+    "src": "polyhaven:boulder_01",
+    "tris": 2500,
+    "height": 0.8
+  },
+  "rock_c": {
+    "src": "polyhaven:stone_01",
+    "tris": 600,
+    "height": 0.45
+  },
+  "kitchen_table": {
+    "src": "polyhaven:dining_table",
+    "tris": 4000,
+    "scale_xyz": [
+      0.6,
+      0.85,
+      0.66
+    ]
+  },
+  "kitchen_chair": {
+    "src": "polyhaven:painted_wooden_chair_01",
+    "tris": 3000,
+    "yaw": 180
+  }
+}

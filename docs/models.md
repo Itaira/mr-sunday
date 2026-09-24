@@ -30,6 +30,12 @@ log, fern, rocks, the kitchen's table and chair. See `assets/models/CREDITS.md`.
 trees are millions of triangles and its stumps read as mounds, so trees, stumps, the cabin, the
 boat, the gate and every figure still wait for generated models.
 
+`tools/forge/generate.py <slot>…` generates them: FLUX.1-schnell (Apache-2.0) draws a concept from
+`tools/forge/prompts.json`, TRELLIS.2 (MIT) turns it into a textured model, and the slot is added
+to the forge manifest. Both run on free Hugging Face Spaces and need a free token in the
+environment variable `HF_TOKEN` (the anonymous GPU quota is shared and usually spent). Figures come
+out unrigged: rig them (Mixamo, AccuRig, Meshy) before they can play motions.
+
 ## Figures: rigs, motions and clips
 
 A `.glb` with a skeleton gets an **Actor** (`scenes/world/actor.gd`). Scenes never name clips; they

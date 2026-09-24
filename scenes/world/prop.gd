@@ -1,7 +1,8 @@
 ## Prop — a model slot. Every thing in the world is one: a tree, the stove, the old man.
-## It shows a placeholder built from simple shapes until a glTF file with the slot's name
-## exists in assets/models/, then it shows that, with no code change. Placeholders are honest:
-## their material is named "placeholder" and the dev bar counts them.
+## It shows, in order of preference: a glTF file with the slot's name in assets/models/; else a
+## model authored in code by the Workshop (scenes/world/workshop/); else a placeholder built from
+## simple shapes. Placeholders are honest: their material is named "placeholder" and the dev bar
+## counts them. A Workshop model is not a placeholder, and a .glb still replaces it by name.
 ## Origin at the feet (y = 0 at the bottom), Y up, metres.
 class_name Prop
 extends Node3D
@@ -14,6 +15,8 @@ static var search_paths: Array = ["res://assets/models/"]
 var model_name := ""
 var placeholder := "box"
 var is_placeholder := true
+var authored := false          ## built by the Workshop, in code
+var figure: Figure             ## set when the slot is a rigged, animated figure
 var body: StaticBody3D
 var mesh_root: Node3D
 var size := Vector3.ONE
@@ -37,6 +40,10 @@ static func make(name_: String, placeholder_: String, size_ := Vector3.ONE, colo
 		p.mesh_root.add_child(scene)
 		if blocks:
 			p._collide_trimesh(scene)
+	elif Workshop.has(name_):
+		p.is_placeholder = false
+		p.authored = true
+		p._build_authored(blocks)
 	else:
 		p.is_placeholder = true
 		p._build_placeholder(blocks)
@@ -83,6 +90,50 @@ static func unlit_material(c: Color) -> StandardMaterial3D:
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.albedo_color = c
 	return m
+
+func part(name_: String) -> Node3D:
+	## a named piece of the model (a lid, a pane, an oar), whoever made it: a node of that name in
+	## the user's glb, or a part the Workshop kept separate. Null on a placeholder.
+	var n := mesh_root.find_child(name_, true, false)
+	return n as Node3D
+
+# --- authored in code ------------------------------------------------------------
+func _build_authored(blocks: bool) -> void:
+	if Workshop.is_figure(model_name):
+		figure = Workshop.CAST.make(model_name, size)
+		mesh_root.add_child(figure)
+		if blocks:
+			var cs := CapsuleShape3D.new()
+			cs.radius = figure.girth
+			cs.height = maxf(figure.height, cs.radius * 2.0)
+			_add_shape(cs, Vector3(0, cs.height * 0.5, 0))
+		return
+	var m: Dictionary = Workshop.model(model_name, size, seed_)
+	var mi := MeshInstance3D.new()
+	mi.name = "Model"
+	mi.mesh = m.mesh
+	mesh_root.add_child(mi)
+	for name_ in m.parts:
+		var pmi := MeshInstance3D.new()
+		pmi.name = name_
+		pmi.mesh = m.parts[name_][0]
+		pmi.transform = m.parts[name_][1]
+		var holder: Node3D = mesh_root
+		if "#" in name_:
+			# "flame#0", "flame#1"...: poses of one thing, shown one at a time on the world clock
+			var group: String = name_.get_slice("#", 0)
+			holder = mesh_root.get_node_or_null(group)
+			if holder == null:
+				holder = Held.new()
+				holder.name = group
+				mesh_root.add_child(holder)
+		holder.add_child(pmi)
+	for e in m.extras:
+		mesh_root.add_child((e as Node).duplicate())
+	if blocks:
+		for sh in m.shapes:
+			_add_shape(sh[0], Vector3.ZERO)
+			(body.get_child(body.get_child_count() - 1) as CollisionShape3D).transform = sh[1]
 
 # --- placeholders --------------------------------------------------------------
 func _build_placeholder(blocks: bool) -> void:
@@ -335,6 +386,10 @@ static func mesh_of(name_: String, s: Vector3, sd: int) -> ArrayMesh:
 				_append(out, mi.mesh, si, xf, mi.mesh.surface_get_material(si))
 		scene.free()
 		return out
+	if Workshop.has(name_):
+		var wm := Workshop.mesh(name_, s, sd)
+		if wm:
+			return wm
 	for part in tree_parts(s, sd, name_):
 		_append(out, part[0], 0, part[1], part[2])
 	return out
